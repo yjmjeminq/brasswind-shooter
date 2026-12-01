@@ -64,6 +64,7 @@
 | 일반 빌드의 창 크기 | 다섯 창 크기에서 두 파일럿을 각각 실제 키로 조작 | 출격 10회, 최종 클리어 9회, 게임오버 1회, 재시작 10회 | [크기별 원본 창](Logs/NativeViewport-f576fb5f/REVIEW.md) |
 | 기계 나비 조준탄 | 날개가 접힐 때 허공에서 나타나던 탄을 몸통 코어에 연결 | 나비 70발과 다른 적 72발 확인, 세 날개 자세의 첫 표시 간격 0픽셀 | [수정 전후 Windows 프레임](qa/previews/Windows-butterfly-volley.png) |
 | 동시 폭발음 | 적 여러 기가 함께 터질 때의 중복 재생과 겹친 무기의 최대 출력을 조정 | Windows 디지털 피크 2.7631 → 0.9200 이하, 양쪽 채널 48개 상황 측정 | [효과음별 Windows 측정](Logs/BattleMix-Evidence/REVIEW.md) |
+| 교체용 스테이지 음악 | 서로 다른 음원, 빈 중간 슬롯, 연속 스테이지에서 같은 음원 사용 | 메뉴 재실행 뒤 Windows 3회에서 채널별 측정 78개 통과 | [음악 교체 실측](Logs/MusicSwap-Evidence/REVIEW.md) |
 
 </details>
 
@@ -192,6 +193,8 @@
 - **내가 아침에 직접 해야 할 일** — 실행 파일에서 1·2 키로 조종사를 바꿀 수 있다. 그림 교체는 기존 Pilot 에셋의 Damage Sprites에서 한다.
 
 ## 인스펙터 교체와 씬 생성 메뉴 검수
+
+세 스테이지의 **Music** 슬롯을 바꾼 사본도 검수했다. 선택·일시정지·결과 화면과 빈 스테이지에서는 좌우 출력이 0이었고, 재개하면 멈춘 샘플에서 이어졌다. 같은 파일을 연속 스테이지에 지정했을 때는 전환 직전과 직후 재생 위치가 모두 62,464번째 샘플이었다. 두 채널의 주파수를 구분하는 교정 WAV는 검수 사본에서만 사용했다. [세 가지 배치와 원본 측정](Logs/MusicSwap-Evidence/REVIEW.md)
 
 - **한 일** — 생성 메뉴가 시작 씬을 앞으로 가져오고, 기존에 빌드 목록에 있던 다른 씬의 순서와 활성 상태를 보존하도록 수정했다.
 - **검증 결과** — 프로젝트 사본의 인스펙터 직렬화 필드로 해린의 기체·초상화 3단계를 미나 그림으로 바꾸고 사운드 슬롯 4개를 비웠다. 항만 스테이지에는 임의 음원을 지정했다. 메뉴를 두 번 실행하고 새 Windows 테스트 플레이어에서 캐릭터의 샷·차지·폭탄·피격 두 번과 교체한 그림을 확인했다. [메뉴 검증](Logs/InspectorSwap-EditMode.xml) · [PlayMode](Logs/InspectorSwap-PlayMode.xml) · [Windows 테스트](Logs/InspectorSwap-PlayerTests.xml) · [정상 기체](Logs/InspectorSwap-Frames/swapped-normal.png) · [손상 2](Logs/InspectorSwap-Frames/swapped-damage-2.png)
