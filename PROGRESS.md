@@ -24,7 +24,15 @@
 | 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
 | 초기 통합 | 효과음·폭발 에셋, 적과 결과 연출 보정 | EditMode 16개, PlayMode 2개, Windows Player 테스트 2개 통과 | `880c638` |
 | 이동 재검수 | 두 파일럿의 기체 전체를 화면 안으로 제한 | 컴파일, EditMode 18개 통과 | `567b213` |
-| 손상 표시 재검수 | 전투 HUD 초상화, 손상·재시작·시작 스테이지 확인 | 컴파일, EditMode 18개, PlayMode 3개, Windows Player 2개 통과 | 아래 재검수 기록 |
+| 손상 표시 재검수 | 전투 HUD 초상화, 손상·재시작·시작 스테이지 확인 | 컴파일, EditMode 18개, PlayMode 3개, Windows Player 2개 통과 | `e89065e` |
+| 추가 에셋 및 최종 확인 | 황동 기계 나비 적, 씬 신규 생성, Windows x64 실행 | 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개 통과 | 아래 최종 확인 기록 |
+
+## 최종 확인 · 황동 기계 나비와 출시 빌드
+
+- **한 일** — 사인파 적에 FieraRyan의 CC0 황동 기계 나비 PNG 9장을 적용했다. 다른 이동 패턴과 보스, 두 파일럿은 기존 아트를 사용한다. 애니메이션은 적을 풀에서 다시 꺼낼 때 첫 프레임부터 시작한다. 교체하려면 `Enemy_Sine.asset`의 **Sprite**와 **Flight Frames**를 지정한다. 정지 이미지 하나만 쓰려면 Flight Frames 크기를 0으로 둔다.
+- **검증 결과** — 컴파일과 [EditMode 19개](Logs/FinalArt-EditMode.xml), [PlayMode 3개](Logs/FinalArt-PlayMode.xml), [Windows 테스트 플레이어 2개](Logs/FinalArt-PlayerTests.xml)가 통과했다. [새 씬 생성 로그](Logs/FinalArtFresh-Scene.log)에서 생성기를 확인했고, [전투 화면](qa/screenshots/player-tests/03-flight.png)에서 날개를 편 적과 접은 적을 확인했다. [Windows x64 실행 파일](Builds/Windows/Brasswind.exe)은 별도 백그라운드 데스크톱에서 창 모드로 8초간 실행되어 [입력 모듈과 어셈블리 초기화](Logs/FinalArt-WindowedLaunch.log)를 확인했다.
+- **실패·보류** — 최초 릴리스 기동 확인 명령이 batchmode 로그에서 다른 키워드를 기대해 실패를 보고했다. 실제 초기화 로그를 확인하고 일반 창 모드로 재검증했다. 물리 키보드와 스피커 청취는 검증 안 됨.
+- **내가 아침에 직접 해야 할 일** — 맨 위 실행 파일에서 파일럿을 골라 출격한다.
 
 ## 재검수 · 1단계 이동
 
@@ -66,6 +74,7 @@
 
 - [Kenney Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)의 CC0 효과음 8개를 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/KenneySciFi/LICENSE_SOURCE.txt)
 - [OpenGameArt 2D Plane Shooter Side Scrolling Game](https://opengameart.org/content/2d-plane-shooter-side-scrolling-game)의 CC0 폭발 프레임 8장을 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/OGAPlaneExplosion/LICENSE_SOURCE.txt)
+- [FieraRyan의 Steampunk Mechanical Butterflies](https://fieraryan.itch.io/steampunk-mechanical-butterflies)에서 CC0 1.0을 확인했다. 무료 그래픽 ZIP의 2번 나비에서 3프레임마다 PNG를 추출해 12fps로 재생한다. [출처 및 파일 기록](Assets/ThirdParty/FieraRyanButterfly/LICENSE_SOURCE.txt)
 - **확인 필요** — 한국풍·스팀펑크라는 두 조건을 모두 충족하는 파일럿·기체·보스·3층 배경 세트의 출처는 확보하지 못했다. [OpenGameArt의 CC0 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)은 등각 투영이고, [itch.io의 CC0 도시 패럴랙스](https://karsiori.itch.io/free-pixel-art-city-background-pack)는 사이버펑크 테마다. 현재 기체와 배경에는 프로젝트의 도형 스프라이트를 사용했다.
 
 ## 환경 및 판단

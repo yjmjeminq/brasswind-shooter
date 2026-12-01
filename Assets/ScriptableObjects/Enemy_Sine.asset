@@ -13,7 +13,18 @@ MonoBehaviour:
   m_Name: Enemy_Sine
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.EnemySpec
   movement: 1
-  sprite: {fileID: 21300000, guid: dffcb40c8d68d6b42a5eaa8b1c6fd5a5, type: 3}
+  sprite: {fileID: 21300000, guid: 7e0a5ea92acccb0488c5f71fde6ea46e, type: 3}
+  flightFrames:
+  - {fileID: 21300000, guid: 7e0a5ea92acccb0488c5f71fde6ea46e, type: 3}
+  - {fileID: 21300000, guid: da8087397ffb7544c987fd45850bb282, type: 3}
+  - {fileID: 21300000, guid: 48625cb33fe0e844ebb915e541bcf2b2, type: 3}
+  - {fileID: 21300000, guid: 553beea65a1a3df498748e0e8379823a, type: 3}
+  - {fileID: 21300000, guid: ea86d0f6e96c09d47b97e574859c5e10, type: 3}
+  - {fileID: 21300000, guid: f567636bc4716544db8bf87606842e90, type: 3}
+  - {fileID: 21300000, guid: 1bd2d8926b4c81642944b266bcd1939f, type: 3}
+  - {fileID: 21300000, guid: 69bd8873cf1aa5b488e52e6e5f90cba2, type: 3}
+  - {fileID: 21300000, guid: 71a8b4bd535347c4d83fc885854efdcd, type: 3}
+  framesPerSecond: 12
   tint: {r: 1, g: 1, b: 1, a: 1}
   health: 15
   score: 185

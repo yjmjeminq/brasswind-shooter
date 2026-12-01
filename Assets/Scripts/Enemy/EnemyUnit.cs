@@ -70,6 +70,12 @@ namespace Brasswind
 
         protected virtual void MoveAndFire(float delta, BattleWorld world, Vector2 target)
         {
+            if (art != null && spec.flightFrames != null && spec.flightFrames.Length > 0)
+            {
+                var frame = Mathf.FloorToInt(Age * spec.framesPerSecond) % spec.flightFrames.Length;
+                art.sprite = spec.flightFrames[frame] != null ? spec.flightFrames[frame] : spec.sprite;
+            }
+
             var position = Position;
             var step = spec.speed * delta;
             var canFire = true;

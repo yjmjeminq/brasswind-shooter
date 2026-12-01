@@ -74,6 +74,30 @@ namespace Brasswind.Tests
         }
 
         [Test]
+        public void MechanicalButterflyFlapsAndRestartsAtItsFirstFrameWhenReused()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<EnemyUnit>("Assets/Prefabs/Enemy.prefab");
+            var data = AssetDatabase.LoadAssetAtPath<EnemySpec>("Assets/ScriptableObjects/Enemy_Sine.asset");
+            Assert.That(data.flightFrames.Length, Is.EqualTo(9));
+            Assert.That(data.flightFrames.All(frame => frame != null), Is.True);
+            var enemy = Object.Instantiate(prefab);
+            try
+            {
+                var renderer = enemy.GetComponent<SpriteRenderer>();
+                enemy.Activate(data, Vector2.right * Playfield.HalfWidth, 1f, 1f, 1);
+                Assert.That(renderer.sprite, Is.SameAs(data.flightFrames[0]));
+                enemy.Advance(1.01f / data.framesPerSecond, null, Vector2.left);
+                Assert.That(renderer.sprite, Is.SameAs(data.flightFrames[1]));
+                enemy.Activate(data, Vector2.zero, 1f, 1f, 2);
+                Assert.That(renderer.sprite, Is.SameAs(data.flightFrames[0]));
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy.gameObject);
+            }
+        }
+
+        [Test]
         public void WideAndTallDisplaysPreserveThePlayfieldAspect()
         {
             var wide = ScreenFrame.Fit(1920, 800);

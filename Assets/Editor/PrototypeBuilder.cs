@@ -72,6 +72,14 @@ namespace Brasswind.Editor
                 EditorUtility.SetDirty(pilot);
             }
 
+            var sine = AssetDatabase.LoadAssetAtPath<EnemySpec>(Data + "/Enemy_Sine.asset");
+            if (sine != null && sine.sprite == PrototypeArt.Enemy(1, false) &&
+                (sine.flightFrames == null || sine.flightFrames.Length == 0))
+            {
+                SetButterflyFrames(sine);
+                EditorUtility.SetDirty(sine);
+            }
+
             var prefabPath = Prefabs + "/Burst.prefab";
             var effect = PrefabUtility.LoadPrefabContents(prefabPath);
             if (effect.transform.Find("Explosion sprite") == null)
@@ -243,6 +251,34 @@ namespace Brasswind.Editor
             });
         }
 
+        private static void SetButterflyFrames(EnemySpec config)
+        {
+            var frames = new Sprite[9];
+            for (var i = 0; i < frames.Length; i++)
+            {
+                var path = $"Assets/ThirdParty/FieraRyanButterfly/moth_{i * 3:000}.png";
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) return;
+
+                if (importer.textureType != TextureImporterType.Sprite ||
+                    importer.spriteImportMode != SpriteImportMode.Single || importer.spritePixelsPerUnit != 148f)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 148f;
+                    importer.alphaIsTransparency = true;
+                    importer.mipmapEnabled = false;
+                    importer.SaveAndReimport();
+                }
+
+                frames[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (frames[i] == null) return;
+            }
+
+            config.sprite = frames[0];
+            config.flightFrames = frames;
+        }
+
         private static StageSpec[] CreateStages()
         {
             var enemies = new EnemySpec[3];
@@ -253,6 +289,7 @@ namespace Brasswind.Editor
                 {
                     config.movement = (EnemyMovement)index;
                     config.sprite = PrototypeArt.Enemy(index, false);
+                    if (config.movement == EnemyMovement.Sine) SetButterflyFrames(config);
                     config.speed = 3.65f - index * 0.48f;
                     config.health = 10 + index * 5;
                     config.score = 120 + index * 65;

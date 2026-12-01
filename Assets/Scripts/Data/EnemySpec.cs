@@ -9,6 +9,8 @@ namespace Brasswind
     {
         public EnemyMovement movement;
         public Sprite sprite;
+        public Sprite[] flightFrames = System.Array.Empty<Sprite>();
+        [Min(1f)] public float framesPerSecond = 12f;
         public Color tint = Color.white;
         [Min(1)] public int health = 11;
         [Min(0)] public int score = 120;
