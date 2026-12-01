@@ -53,8 +53,8 @@ namespace Brasswind
 
         public void ResetPosition(Vector2 position)
         {
-            transform.position = position;
-            PreviousPosition = position;
+            PreviousPosition = ClampPosition(position);
+            transform.position = PreviousPosition;
             StopWeaponFields();
             nextShot = 0f;
         }
@@ -72,12 +72,23 @@ namespace Brasswind
         {
             if (!Alive || Invulnerable) return false;
 
+            var impact = Position;
             Lives--;
             HitsTaken++;
             invulnerableFor = 1.45f;
             RefreshArt();
+            if (Alive)
+            {
+                var inside = ClampPosition(impact);
+                if (inside != impact)
+                {
+                    // 교체 그림의 피벗이 달라진 경우 위치 보정을 실제 이동 경로에서 제외한다.
+                    transform.position = inside;
+                    PreviousPosition = inside;
+                }
+            }
             RefreshWeaponField();
-            world.Burst(Position, Color.white, 0.23f);
+            world.Burst(impact, Color.white, 0.23f);
             world.PlayCue(profile != null ? profile.hitSound : null);
             return true;
         }

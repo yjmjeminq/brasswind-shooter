@@ -49,6 +49,48 @@ namespace Brasswind.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReplacementSpriteFitsOnTheFirstSpawnOrDamageFrame(bool hitAtCorner)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<PlayerPilot>("Assets/Prefabs/Pilot.prefab");
+            var craft = Object.Instantiate(prefab, root.transform);
+            var profile = ScriptableObject.CreateInstance<PilotData>();
+            var image = new Texture2D(256, 128);
+            var rect = new Rect(0, 0, image.width, image.height);
+            var normal = Sprite.Create(image, rect, new Vector2(.97f, .85f), 64f, 0, SpriteMeshType.FullRect);
+            var damaged = Sprite.Create(image, rect, new Vector2(.04f, .10f), 64f, 0, SpriteMeshType.FullRect);
+            try
+            {
+                profile.damageSprites[0].flight = normal;
+                profile.damageSprites[1].flight = damaged;
+                craft.Equip(profile);
+                craft.ResetPosition(new Vector2(-7.2f, 0f));
+                if (hitAtCorner)
+                {
+                    craft.Advance(new FlightInput(Vector2.one), 10f, world);
+                    Assert.That(craft.TryHit(world), Is.True);
+                }
+
+                // 다음 이동 프레임이 오기 전에 교체 그림의 렌더링 경계를 검사한다.
+                var bounds = craft.GetComponent<SpriteRenderer>().bounds;
+                Debug.Log($"Replacement bounds at {(hitAtCorner ? "hit" : "spawn")}: min {bounds.min}, max {bounds.max}");
+                Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(-Playfield.HalfWidth - .001f));
+                Assert.That(bounds.max.x, Is.LessThanOrEqualTo(Playfield.HalfWidth + .001f));
+                Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(-5.501f));
+                Assert.That(bounds.max.y, Is.LessThanOrEqualTo(4.585f));
+                Assert.That(craft.PreviousPosition, Is.EqualTo(craft.Position));
+            }
+            finally
+            {
+                Object.DestroyImmediate(craft.gameObject);
+                Object.DestroyImmediate(profile);
+                Object.DestroyImmediate(normal);
+                Object.DestroyImmediate(damaged);
+                Object.DestroyImmediate(image);
+            }
+        }
+
         [Test]
         public void HeldFireUsesCooldownAndMovementStaysInsideTheField()
         {

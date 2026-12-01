@@ -47,6 +47,16 @@
 | HUD 손상 표시 | 두 조종사가 실제로 피격될 때 HUD 초상화의 변화를 측정 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 HUD 초상화 기록 |
 | 야간 결과표 | 회차별 Unity XML 대조, 해상도별 보스전·선택 화면과 피격 측정값 | 첫 20회차의 69개 테스트 결과 대조, 링크 22개 확인, 컴파일·EditMode 30개 통과 | 아래 결과표 기록 |
 | 스프라이트 아틀라스 교체 | 초상화의 상하 반전, 기체 바깥에 나타나는 이웃 그림 조각과 크기 보정 | 원본 Windows 7개, 아틀라스 Windows 8개씩 두 해상도 통과 | 아래 아틀라스 기록 |
+| 교체 기체 경계 | 출격 첫 프레임과 손상 그림으로 바뀌는 순간에 새 피벗을 반영 | 컴파일, EditMode 32개, PlayMode 7개, Windows 7개, 교체 전용 Windows 1개 통과 | 아래 기체 경계 기록 |
+
+## 출격과 피격 순간에 교체 그림이 잘리던 문제
+
+- **한 일** — 시작 위치와 피격 직후 위치를 현재 스프라이트 경계로 보정했다. 기체 위치 보정은 다음 충돌 검사의 이동 거리에 더하지 않으며, 피격 이펙트는 탄이 부딪힌 원래 위치에 남는다.
+- **검증 결과** — Windows 테스트 창에서 원본 해린 기체 그림을 크게 가져오고 정상·손상 그림에 서로 다른 피벗을 지정했다. 1280×720 창에서 출격 시 그림의 왼쪽 끝이 0픽셀, 모서리에서 적탄에 맞은 직후 오른쪽 끝이 1280픽셀이었다. [출격](Logs/SwapEdge-Evidence/spawn-after.png) · [피격](Logs/SwapEdge-Evidence/hit-after.png) · [픽셀 좌표와 검사 결과](Logs/SwapEdge-Evidence/after.xml)
+- **실패·보류** — 수정 전 같은 입력으로 출격 첫 프레임이 왼쪽 42.26픽셀, 피격 프레임이 오른쪽 227.28픽셀 잘렸다. Unity의 별도 경계 검사에서도 두 경우 모두 재현했다. [수정 전 출격](Logs/SwapEdge-Evidence/spawn-before.png) · [수정 전 피격](Logs/SwapEdge-Evidence/hit-before.png) · [Windows 재현](Logs/SwapEdge-Evidence/before.xml) · [EditMode 재현](Logs/SwapEdgeBefore-EditMode.xml)
+- **기본 프로젝트** — [컴파일](Logs/SwapEdge-Compile.log) · [EditMode 32개](Logs/SwapEdge-EditMode.xml) · [PlayMode 7개](Logs/SwapEdge-PlayMode.xml) · [Windows 7개](Logs/SwapEdge-PlayerTests.xml) · [Windows x64 빌드](Logs/SwapEdge-Build.log)
+- **일반 Windows 게임** — 기본 기체로는 해린이 79.77초, 미나가 72.64초에 전 스테이지를 클리어했다. 두 경우 모두 R로 재시작했다. [해린 게임 창 기록](Logs/ReleaseInput/SwapEdge-Yun/run.json) · [미나 게임 창 기록](Logs/ReleaseInput/SwapEdge-Seo/run.json)
+- **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 아틀라스에 묶인 교체용 그림
 
