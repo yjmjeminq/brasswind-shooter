@@ -5,11 +5,20 @@ namespace Brasswind
     public sealed class PlayerPilot : MonoBehaviour
     {
         private const float Padding = 0.34f;
+        public const float HitRadius = 0.21f;
+        [SerializeField] private SpriteRenderer art;
+        private float invulnerableFor;
+
         private WeaponKit kit = new();
         private float nextShot;
         private float chargeTime;
         private bool charging;
 
+        public int Lives { get; private set; } = 3;
+        public int HitsTaken { get; private set; }
+        public bool Alive => Lives > 0;
+        public bool Invulnerable => invulnerableFor > 0f;
+        public Vector2 PreviousPosition { get; private set; }
         public Vector2 Position => transform.position;
         public int Bombs { get; private set; } = 3;
         public float ChargeFraction => Mathf.Clamp01(chargeTime / kit.chargeTime);
@@ -21,15 +30,53 @@ namespace Brasswind
             chargeTime = 0f;
             charging = false;
             Bombs = kit.startingBombs;
+            Lives = 3;
+            HitsTaken = 0;
+            invulnerableFor = 0f;
+            RefreshArt();
+        }
+
+        public void ResetPosition(Vector2 position)
+        {
+            transform.position = position;
+            PreviousPosition = position;
+        }
+
+        public bool TryHit(BattleWorld world)
+        {
+            if (!Alive || Invulnerable) return false;
+
+            Lives--;
+            HitsTaken++;
+            invulnerableFor = 1.45f;
+            RefreshArt();
+            world.Burst(Position, Color.white, 0.23f);
+            return true;
+        }
+
+        private void RefreshArt()
+        {
+            if (art == null) return;
+
+            var tint = Color.white;
+            if (Invulnerable && Mathf.FloorToInt(invulnerableFor * 16f) % 2 == 1) tint.a = 0.38f;
+            art.color = tint;
+            art.enabled = Alive;
         }
 
         public void Advance(FlightInput input, float delta, BattleWorld world)
         {
+            if (!Alive) return;
+
+            PreviousPosition = Position;
+            invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
+            RefreshArt();
             transform.position = Playfield.Clamp(Position + input.Move * (kit.moveSpeed * delta), Padding);
             nextShot -= delta;
             if (input.Bomb && Bombs > 0)
             {
                 Bombs--;
+                invulnerableFor = Mathf.Max(invulnerableFor, kit.bombShield);
                 world.Bomb(kit.bombDamage, kit.bombTint);
             }
 

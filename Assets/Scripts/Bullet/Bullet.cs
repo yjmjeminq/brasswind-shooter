@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Brasswind
@@ -6,6 +7,9 @@ namespace Brasswind
     {
         [SerializeField] private SpriteRenderer art;
         private Vector2 velocity;
+        private readonly HashSet<int> hitTargets = new();
+
+        public bool RegisterHit(int targetId) => hitTargets.Add(targetId);
         public bool Friendly { get; private set; }
         public int Damage { get; private set; }
         public bool Pierces { get; private set; }
@@ -18,6 +22,7 @@ namespace Brasswind
         {
             transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
             PreviousPosition = origin;
+            hitTargets.Clear();
             velocity = direction * speed;
             Friendly = friendly;
             Damage = damage;

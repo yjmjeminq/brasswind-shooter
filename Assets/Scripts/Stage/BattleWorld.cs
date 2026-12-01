@@ -16,6 +16,7 @@ namespace Brasswind
         private ComponentPool<BurstEffect> effectPool;
         private int nextTargetId;
 
+        public int Score { get; private set; }
         public int BulletCount => bullets.Count;
         public int EnemyCount => enemies.Count;
 
@@ -83,10 +84,19 @@ namespace Brasswind
             for (var index = enemies.Count - 1; index >= 0; index--)
             {
                 var enemy = enemies[index];
-                if (!enemy.Defeated) enemy.Advance(delta, this, pilot.Position);
+                if (!enemy.Defeated)
+                {
+                    enemy.Advance(delta, this, pilot.Position);
+                    if (SweptHit.Circle(enemy.PreviousPosition, enemy.Position, pilot.PreviousPosition,
+                        pilot.Position, enemy.Radius + PlayerPilot.HitRadius, out _)) pilot.TryHit(this);
+                }
                 if (!enemy.Defeated && !enemy.Escaped) continue;
 
-                if (enemy.Defeated) Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
+                if (enemy.Defeated)
+                {
+                    Score += enemy.ScoreValue;
+                    Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
+                }
                 enemies.RemoveAt(index);
                 enemyPool.Return(enemy);
             }
@@ -95,7 +105,8 @@ namespace Brasswind
             {
                 var bullet = bullets[index];
                 bullet.Advance(delta);
-                if (Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
+                var hit = bullet.Friendly ? HitEnemy(bullet) : HitPilot(bullet, pilot);
+                if (hit || Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
             }
 
             for (var index = effects.Count - 1; index >= 0; index--)
@@ -106,6 +117,41 @@ namespace Brasswind
                 effects.RemoveAt(index);
                 effectPool.Return(effect);
             }
+        }
+
+        private bool HitEnemy(Bullet bullet)
+        {
+            EnemyUnit first = null;
+            var firstTime = float.PositiveInfinity;
+            foreach (var enemy in enemies)
+            {
+                if (enemy.Defeated || !SweptHit.Circle(bullet.PreviousPosition, bullet.Position,
+                    enemy.PreviousPosition, enemy.Position, bullet.Radius + enemy.Radius, out var entry)) continue;
+
+                if (bullet.Pierces)
+                {
+                    if (bullet.RegisterHit(enemy.TargetId)) enemy.TakeDamage(bullet.Damage);
+                }
+                else if (entry < firstTime)
+                {
+                    firstTime = entry;
+                    first = enemy;
+                }
+            }
+
+            if (first == null) return false;
+
+            first.TakeDamage(bullet.Damage);
+            return true;
+        }
+
+        private bool HitPilot(Bullet bullet, PlayerPilot pilot)
+        {
+            if (!pilot.Alive || !SweptHit.Circle(bullet.PreviousPosition, bullet.Position,
+                pilot.PreviousPosition, pilot.Position, bullet.Radius + PlayerPilot.HitRadius, out _)) return false;
+
+            pilot.TryHit(this);
+            return true;
         }
 
         private void RecycleBullet(int index)
