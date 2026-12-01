@@ -2,6 +2,8 @@
 
 [두 파일럿의 차지·폭탄과 효과음 · 8.4초 영상](qa/previews/Windows-pilot-bombs.mp4) · [현대식 조종사와 손상 3단계](qa/previews/pilot-equipment.png) · [야간 검수 결과표](Logs/Overnight/20261201-165427/REVIEW.md) · [Windows 게임플레이 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택](qa/previews/Windows-pilot-selection.png) · [3스테이지 보스](qa/previews/Windows-eclipse-foundry.png)
 
+두 파일럿의 기체·초상화와 세 스테이지의 배경·보스가 들어 있다. PNG 66장 중 48장은 이 프로젝트에서 만들었고 18장은 이용 조건을 확인한 외부 그래픽이다. 효과음 10개 중 8개를 기본으로 사용하며 2개는 새 씬을 만들 때 쓸 대체음이다.
+
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
@@ -67,8 +69,17 @@
 | 교체용 스테이지 음악 | 서로 다른 음원, 빈 중간 슬롯, 연속 스테이지에서 같은 음원 사용 | 메뉴 재실행 뒤 Windows 3회에서 채널별 측정 78개 통과 | [음악 교체 실측](Logs/MusicSwap-Evidence/REVIEW.md) |
 | 패럴랙스 이음새 | 9개 레이어의 반복 경계를 같은 그림의 연속 텍스처와 비교 | 두 해상도 144쌍에서 색 차이 20/255 초과 픽셀 0개, 의도적으로 만든 4픽셀 틈 검출 | [경계 실측](Logs/ParallaxSeam-Evidence/REVIEW.md) |
 | 파일럿별 국악풍 폭탄음 | 윤해린 보호막에 방울, 서미나 충격파에 북 연결 | EditMode 35개, PlayMode 10개, Windows 10개, 일반 게임 두 파일럿 완주와 재시작 | [효과음과 영상 검수](Logs/JoseonSound-Evidence/REVIEW.md) |
+| 일시정지와 효과음 | 전투 소리를 멈춘 위치에서 재개하고, 선택 화면에서 이전 소리를 종료 | 두 조종사 키 입력 녹화, EditMode 35개, PlayMode 11개, Windows 11개, 두 파일럿 완주 | [전환별 소리와 실제 창](Logs/PauseCue-Evidence/REVIEW.md) |
+| Windows 비행 프레임 시간 | 두 조종사의 웨이브와 세 보스전에서 메인 스레드 프레임 간격 측정 | 1280×720 무음 검수 빌드 7,990프레임, p95 17.85·18.24밀리초 | [구간별 결과와 측정 조건](Logs/FramePacing-Evidence/REVIEW.md) |
 
 </details>
+
+## 일시정지할 때의 효과음
+
+- **한 일** — `Esc`로 전투 효과음을 일시정지하고 이어 듣게 했다. `Tab`으로 파일럿 선택에 돌아가거나 다음 스테이지를 시작하면 앞선 전투의 잔향을 종료한다. 마지막 피격음과 보스 폭발음은 결과 화면에서 끝까지 재생한다.
+- **검증 결과** — 수정 전 선택 화면에서 방울·북의 최대 출력은 0.5344·0.1876이었다. 수정 후 둘 다 0이며, 재개한 효과음과 멈추지 않고 재생한 원본의 시간 차이는 0샘플이었다. 일반 Windows 출고 파일에서 두 파일럿 모두 최종 보스를 클리어하고 재시작했다. 다섯 창 크기의 Windows 검사 55개와 고정 UI 영역 175개도 통과했다. [키 입력과 실제 소리](Logs/PauseCue-Evidence/keys/verified.json) · [전체 검증](Logs/PauseCue-Evidence/REVIEW.md) · [출고 파일 완주](Logs/PauseCue-Evidence/native.json) · [창 크기별 결과](Logs/PauseCue-Evidence/viewports/verified.json)
+- **실패·보류** — 처음 만든 검사는 리스너를 처음 읽은 시점의 0을 기록했다. 여러 출력 버퍼를 읽어 정상 신호를 확인한 뒤, 수정 전 일시정지 중 0.1414가 남는 문제를 재현했다. 실제 스피커 청취는 검증 안 됨. [수정 전 회귀 검사](Logs/PauseCue-Evidence/red-calibrated/Windows.xml) · [수정 후 Windows 검사](Logs/PauseCue-Evidence/revised/Windows.xml)
+- **내가 아침에 직접 해야 할 일** — 폭탄 직후 `Esc`를 눌러 멈췄다가 다시 누르면 남은 소리와 보호막이 함께 이어진다.
 
 ## 방울 보호막과 북 충격파
 

@@ -76,6 +76,65 @@ namespace Brasswind.Tests
             Assert.That(peak, Is.GreaterThan(.02f).And.LessThan(1f));
         }
 
+        [UnityTest]
+        public IEnumerator PausedCombatCuesResumeAndAreDiscardedOnPilotSelection()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            session.BeginRun();
+
+            // 교체용 에셋의 길이와 관계없이 화면 전환 전후에 같은 소리가 남는지 측정한다.
+            const int rate = 24000;
+            var tone = AudioClip.Create("Pause test", rate * 3, 1, rate, false);
+            try
+            {
+                var pcm = new float[tone.samples];
+                for (var i = 0; i < pcm.Length; i++)
+                    pcm[i] = .2f * Mathf.Sin(2f * Mathf.PI * 375f * i / rate);
+                Assert.That(tone.SetData(pcm, 0), Is.True);
+                var samples = new float[1024];
+                ReadListenerPeak(samples);
+                world.PlayCue(tone);
+                yield return CheckCueOutput(samples, true, "Before pause");
+
+                session.TogglePause();
+                yield return CheckCueOutput(samples, false, "Paused effects");
+                session.TogglePause();
+                yield return CheckCueOutput(samples, true, "Resumed effect");
+
+                session.TogglePause();
+                session.OpenSelection();
+                session.BeginRun();
+                yield return CheckCueOutput(samples, false, "Previous sortie");
+                world.PlayCue(tone);
+                yield return CheckCueOutput(samples, true, "New sortie");
+                session.OpenSelection();
+                yield return CheckCueOutput(samples, false, "Pilot selection");
+            }
+            finally
+            {
+                Object.Destroy(tone);
+            }
+        }
+
+        private static IEnumerator CheckCueOutput(float[] samples, bool audible, string label)
+        {
+            // 장치의 이전 출력 버퍼가 빠진 후 여러 DSP 구간을 읽는다.
+            yield return new WaitForSecondsRealtime(.15f);
+            var peak = 0f;
+            var until = Time.realtimeSinceStartup + .18f;
+            do
+            {
+                yield return null;
+                peak = Mathf.Max(peak, ReadListenerPeak(samples));
+            } while (Time.realtimeSinceStartup < until);
+            if (audible) Assert.That(peak, Is.GreaterThan(.04f), label);
+            else Assert.That(peak, Is.LessThan(.0001f), label);
+        }
+
         private static float ReadListenerPeak(float[] samples, int channel = 0)
         {
             AudioListener.GetOutputData(samples, channel);

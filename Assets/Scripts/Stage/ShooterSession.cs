@@ -70,6 +70,7 @@ namespace Brasswind
             if (State != RunState.Playing) return;
 
             Paused = !Paused;
+            world.SetCuesPaused(Paused);
             if (musicSource == null) return;
             if (Paused) musicSource.Pause();
             else musicSource.UnPause();

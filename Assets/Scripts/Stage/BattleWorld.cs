@@ -75,6 +75,13 @@ namespace Brasswind
             if (clip != null && fxAudio != null) fxAudio.PlayOneShot(clip, volume);
         }
 
+        public void SetCuesPaused(bool paused)
+        {
+            if (fxAudio == null) return;
+            if (paused) fxAudio.Pause();
+            else fxAudio.UnPause();
+        }
+
         public void Bomb(int damage, Color tint, Vector2? origin = null)
         {
             BombFlash = 0.75f;
@@ -122,6 +129,7 @@ namespace Brasswind
             enemies.Clear();
 
             if (letEffectsFinish) return;
+            if (fxAudio != null) fxAudio.Stop();
             foreach (var effect in effects) effectPool.Return(effect);
             effects.Clear();
         }
