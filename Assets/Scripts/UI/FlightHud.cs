@@ -104,6 +104,7 @@ namespace Brasswind
             Fill(new Rect(0, 0, 1280, 55), Ink);
             Fill(new Rect(0, 54, 1280, 1), Frame);
             Label(new Rect(21, 8, 352, 38), $"STAGE {stage.Number:00} / {stage.Count:00}   {stage.Current.displayName}", 18, Brass, bold: true);
+            SpriteIn(new Rect(344, 3, 47, 49), session.SelectedPilot.Portrait(pilot.HitsTaken));
             Label(new Rect(398, 8, 124, 38), $"LIVES  {pilot.Lives:00}", 17, Text, bold: true);
             Label(new Rect(519, 8, 132, 38), $"BOMBS  {pilot.Bombs:00}", 17, Text, bold: true);
             Label(new Rect(661, 8, 88, 38), "CHARGE", 15, Muted);

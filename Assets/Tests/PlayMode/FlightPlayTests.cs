@@ -30,17 +30,30 @@ namespace Brasswind.Tests
             yield return Capture("02-pilot-two");
             session.BeginRun();
 
+            var renderer = session.Pilot.GetComponent<SpriteRenderer>();
+            Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
+            var lastHits = 0;
             for (var i = 0; i < 3600 && session.State == RunState.Playing; i++)
             {
                 session.Advance(default, Step);
+                var hits = session.Pilot.HitsTaken;
+                if (hits != lastHits && session.Pilot.Alive)
+                {
+                    Assert.That(hits, Is.EqualTo(lastHits + 1));
+                    Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[hits].flight));
+                    yield return Capture($"11-damage-{hits}");
+                    lastHits = hits;
+                }
                 if (i % 60 == 0) yield return null;
             }
+            Assert.That(lastHits, Is.EqualTo(2));
 
             Assert.That(session.State, Is.EqualTo(RunState.GameOver));
             Assert.That(session.Pilot.HitsTaken, Is.EqualTo(3));
             yield return Capture("06-game-over");
             session.BeginRun();
             yield return Capture("07-restart");
+            Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
             Assert.That(session.Pilot.Lives, Is.EqualTo(3));
             Assert.That(session.Pilot.Bombs, Is.EqualTo(session.SelectedPilot.weapons.startingBombs));
             Assert.That(session.Score, Is.Zero);
@@ -55,6 +68,22 @@ namespace Brasswind.Tests
             session.OpenSelection();
             Assert.That(session.State, Is.EqualTo(RunState.Selection));
         }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator InspectorCanStartAtThirdStage()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var inspector = new UnityEditor.SerializedObject(session);
+            inspector.FindProperty("editorStartStage").intValue = 3;
+            inspector.ApplyModifiedPropertiesWithoutUndo();
+            session.BeginRun();
+            Assert.That(session.Director.Number, Is.EqualTo(3));
+            Assert.That(session.Director.Current.displayName, Is.EqualTo("Eclipse Foundry"));
+        }
+#endif
 
         [UnityTest]
         public IEnumerator BothPilotsCanClearAllStagesUsingMovementAndWeapons()
