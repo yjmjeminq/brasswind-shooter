@@ -32,6 +32,14 @@
 | 보스 동작 | 비행 기관차의 추진기·연결봉, 잉어 꼬리와 지느러미, 천문 고리 회전 | 신규 씬 생성, 컴파일, EditMode 25개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 보스 동작 기록 |
 | 무기 연출 | 실제 포구에서 샷·충전 표시, 파일럿별 보호막·충격파 | 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 무기·키 입력 기록 |
 | 장소별 배경 보강 | 철도역·급수탑·열차, 항만 수리 도크·작업선, 주조소 용광로 | 960×540 실루엣 대조, 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 축소 화면 기록 |
+| 초상화 재검수 | 얼굴·제복 구분, 손상 표지와 윤곽선 정리 | 신규 씬 생성 시 6장 재생성 확인, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 초상화 기록 |
+
+## 초상화 검수
+
+- **한 일** — 미나의 얼굴 방향·턱선·헤드셋·구조대 표식을 해린의 고글·비행복과 구분했다. 정상·손상 1·손상 2 초상화 6장은 도형을 가로세로 3배로 그려 투명 경계를 부드럽게 축소했다. 피격 단계가 오르면 초상화 바깥 계기 눈금에 황동색과 주홍색 표시가 더해진다.
+- **검증 결과** — [선택 화면](qa/screenshots/player-tests/01-pilot-select.png)과 [피격 HUD](qa/screenshots/player-tests/11-damage-2.png)에서 확인했다. [신규 씬 생성](Logs/Portraits-FreshScene.log), [컴파일](Logs/Portraits-Compile.log), [EditMode 27개](Logs/Portraits-EditMode.xml), [PlayMode 3개](Logs/Portraits-PlayMode.xml), [Windows 테스트 2개](Logs/Portraits-PlayerTests.xml), [Windows 빌드](Logs/Portraits-Build.log) 통과.
+- **실패·보류** — 플레이어의 물리 키보드와 실제 스피커 감상은 검증 안 됨.
+- **내가 아침에 직접 해야 할 일** — 선택 화면에서 1과 2를 눌러 각 파일럿을 확인할 수 있다.
 
 ## 축소 화면과 장소별 배경
 

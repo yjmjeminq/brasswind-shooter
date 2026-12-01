@@ -17,7 +17,7 @@ namespace Brasswind.Editor
         private static readonly Color32 Copper = Hex(0xab6142);
 
         private static Sprite Save(string name, int width, int height, float pixelsPerUnit, Action<Pixels> render,
-            bool smooth = false)
+            bool smooth = false, int samples = 1)
         {
             var path = $"{Root}/{name}.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -26,10 +26,10 @@ namespace Brasswind.Editor
             Directory.CreateDirectory(Root);
             if (!File.Exists(path))
             {
-                var pixels = new Pixels(width, height);
+                var pixels = new Pixels(width, height, samples);
                 render(pixels);
                 var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-                texture.SetPixels32(pixels.Data);
+                texture.SetPixels32(pixels.Resolve());
                 texture.Apply();
                 File.WriteAllBytes(path, texture.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(texture);
@@ -59,52 +59,108 @@ namespace Brasswind.Editor
         {
             public int Width { get; }
             public int Height { get; }
-            public Color32[] Data { get; }
+            private readonly int samples;
+            private readonly int stride;
+            private readonly Color32[] data;
 
-            public Pixels(int width, int height)
+            public Pixels(int width, int height, int samples)
             {
                 Width = width;
                 Height = height;
-                Data = new Color32[width * height];
+                this.samples = samples;
+                stride = width * samples;
+                data = new Color32[stride * height * samples];
+            }
+
+            public Color32[] Resolve()
+            {
+                if (samples == 1) return data;
+                // 투명 경계에 어두운 테두리가 남지 않게 알파를 곱한 색으로 축소한다.
+                var result = new Color32[Width * Height];
+                for (var y = 0; y < Height; y++)
+                for (var x = 0; x < Width; x++)
+                {
+                    int red = 0, green = 0, blue = 0, alpha = 0;
+                    for (var dy = 0; dy < samples; dy++)
+                    for (var dx = 0; dx < samples; dx++)
+                    {
+                        var c = data[(y*samples+dy)*stride + x*samples+dx];
+                        red += c.r*c.a;
+                        green += c.g*c.a;
+                        blue += c.b*c.a;
+                        alpha += c.a;
+                    }
+                    if (alpha != 0)
+                        result[y*Width+x] = new Color32((byte)(red/alpha), (byte)(green/alpha),
+                            (byte)(blue/alpha), (byte)(alpha/(samples*samples)));
+                }
+                return result;
+            }
+
+            public void Mirror()
+            {
+                for (var offset = 0; offset < data.Length; offset += stride)
+                    Array.Reverse(data, offset, stride);
             }
 
             public void Rect(int x, int y, int width, int height, Color32 color)
             {
+                Fill(x*samples, y*samples, width*samples, height*samples, color);
+            }
+
+            private void Fill(int x, int y, int width, int height, Color32 color)
+            {
                 var left = Mathf.Max(0, x);
-                var right = Mathf.Min(Width, x + width);
-                for (var row = Mathf.Max(0, y); row < Mathf.Min(Height, y + height); row++)
-                    for (var col = left; col < right; col++) Data[row * Width + col] = color;
+                var right = Mathf.Min(stride, x + width);
+                for (var row = Mathf.Max(0, y); row < Mathf.Min(Height*samples, y + height); row++)
+                    for (var col = left; col < right; col++) data[row * stride + col] = color;
             }
 
             public void Disc(int x, int y, int radius, Color32 color)
             {
+                x *= samples;
+                y *= samples;
+                radius *= samples;
                 for (var row = -radius; row <= radius; row++)
                 {
                     var span = Mathf.FloorToInt(Mathf.Sqrt(radius * radius - row * row));
-                    Rect(x - span, y + row, span * 2 + 1, 1, color);
+                    Fill(x - span, y + row, span * 2 + 1, 1, color);
                 }
             }
 
             public void Oval(int x, int y, int rx, int ry, Color32 color)
             {
+                x *= samples;
+                y *= samples;
+                rx *= samples;
+                ry *= samples;
                 for (var row = -ry; row <= ry; row++)
                 {
                     var fraction = row / (float)ry;
                     var span = Mathf.RoundToInt(rx * Mathf.Sqrt(Mathf.Max(0f, 1f - fraction * fraction)));
-                    Rect(x - span, y + row, span * 2 + 1, 1, color);
+                    Fill(x - span, y + row, span * 2 + 1, 1, color);
                 }
             }
 
             public void Line(int x0, int y0, int x1, int y1, Color32 color, int width = 1)
             {
+                Stroke(x0*samples, y0*samples, x1*samples, y1*samples, color, width*samples);
+            }
+
+            private void Stroke(int x0, int y0, int x1, int y1, Color32 color, int width)
+            {
                 var steps = Mathf.Max(1, Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0)));
                 for (var i = 0; i <= steps; i++)
-                    Rect(Mathf.RoundToInt(Mathf.Lerp(x0, x1, i / (float)steps)) - width / 2,
+                    Fill(Mathf.RoundToInt(Mathf.Lerp(x0, x1, i / (float)steps)) - width / 2,
                         Mathf.RoundToInt(Mathf.Lerp(y0, y1, i / (float)steps)) - width / 2, width, width, color);
             }
 
             public void Arc(int x, int y, int rx, int ry, float start, float end, Color32 color, int width = 1)
             {
+                x *= samples;
+                y *= samples;
+                rx *= samples;
+                ry *= samples;
                 var steps = Mathf.Max(8, Mathf.CeilToInt(Mathf.Max(rx, ry) * (end - start) * Mathf.Deg2Rad));
                 var lastX = x + Mathf.RoundToInt(rx * Mathf.Cos(start * Mathf.Deg2Rad));
                 var lastY = y + Mathf.RoundToInt(ry * Mathf.Sin(start * Mathf.Deg2Rad));
@@ -113,7 +169,7 @@ namespace Brasswind.Editor
                     var angle = Mathf.Lerp(start, end, i / (float)steps) * Mathf.Deg2Rad;
                     var nextX = x + Mathf.RoundToInt(rx * Mathf.Cos(angle));
                     var nextY = y + Mathf.RoundToInt(ry * Mathf.Sin(angle));
-                    Line(lastX, lastY, nextX, nextY, color, width);
+                    Stroke(lastX, lastY, nextX, nextY, color, width*samples);
                     lastX = nextX;
                     lastY = nextY;
                 }
@@ -135,8 +191,9 @@ namespace Brasswind.Editor
 
             public void Poly(Color32 color, params int[] points)
             {
+                if (samples != 1) points = Array.ConvertAll(points, value => value*samples);
                 var intersections = new int[points.Length / 2];
-                for (var y = 0; y < Height; y++)
+                for (var y = 0; y < Height*samples; y++)
                 {
                     var count = 0;
                     for (var i = 0; i < points.Length; i += 2)
@@ -151,7 +208,7 @@ namespace Brasswind.Editor
 
                     Array.Sort(intersections, 0, count);
                     for (var i = 0; i + 1 < count; i += 2)
-                        Rect(intersections[i], y, intersections[i + 1] - intersections[i] + 1, 1, color);
+                        Fill(intersections[i], y, intersections[i + 1] - intersections[i] + 1, 1, color);
                 }
             }
 
