@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Sprites;
 
 namespace Brasswind
 {
@@ -16,6 +19,8 @@ namespace Brasswind
         private static readonly Color Red = new(1f, 0.42f, 0.36f);
         private GUIStyle label;
         private GUIStyle button;
+        private readonly Dictionary<Sprite, Mesh> atlasMeshes = new();
+        private Material atlasMaterial;
 
         public void Render()
         {
@@ -188,16 +193,63 @@ namespace Brasswind
                 Fill(new Rect(rect.x + 1, rect.y + 1, (rect.width - 2) * Mathf.Clamp01(fraction), rect.height - 2), color);
         }
 
-        private static void SpriteIn(Rect box, Sprite sprite)
+        private void SpriteIn(Rect box, Sprite sprite)
         {
             if (sprite == null) return;
-            var source = sprite.textureRect;
-            var texture = sprite.texture;
-            var ratio = Mathf.Min(box.width / source.width, box.height / source.height);
-            var inset = (box.size - source.size * ratio) * 0.5f;
-            var destination = new Rect(box.position + inset, source.size * ratio);
-            GUI.DrawTextureWithTexCoords(destination, texture,
-                new Rect(source.x / texture.width, source.y / texture.height, source.width / texture.width, source.height / texture.height));
+            var size = sprite.rect.size;
+            var scale = Mathf.Min(box.width / size.x, box.height / size.y);
+            var destination = new Rect(box.center - size * (scale * .5f), size * scale);
+            if (sprite.packed)
+            {
+                if (Event.current.type == EventType.Repaint) DrawAtlasSprite(sprite, destination, scale);
+                return;
+            }
+
+            var padding = DataUtility.GetPadding(sprite);
+            var uv = DataUtility.GetOuterUV(sprite);
+            var visible = Rect.MinMaxRect(destination.xMin + padding.x * scale, destination.yMin + padding.w * scale,
+                destination.xMax - padding.z * scale, destination.yMax - padding.y * scale);
+            GUI.DrawTextureWithTexCoords(visible, sprite.texture, Rect.MinMaxRect(uv.x, uv.y, uv.z, uv.w));
+        }
+
+        private void DrawAtlasSprite(Sprite sprite, Rect destination, float scale)
+        {
+            // 아틀라스의 회전 방향과 촘촘한 외곽선을 모두 지키려면 스프라이트의 실제 삼각형과 UV가 필요하다.
+            if (!atlasMeshes.TryGetValue(sprite, out var mesh))
+            {
+                var vertices = sprite.vertices;
+                mesh = new Mesh
+                {
+                    hideFlags = HideFlags.HideAndDontSave,
+                    vertices = Array.ConvertAll(vertices, point => (Vector3)point),
+                    uv = sprite.uv,
+                    colors32 = Array.ConvertAll(vertices, _ => (Color32)Color.white),
+                    triangles = Array.ConvertAll(sprite.triangles, index => (int)index)
+                };
+                atlasMeshes.Add(sprite, mesh);
+            }
+            if (atlasMaterial == null)
+                atlasMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.HideAndDontSave };
+            atlasMaterial.mainTexture = sprite.texture;
+            var origin = new Vector3(destination.x + sprite.pivot.x * scale, destination.yMax - sprite.pivot.y * scale);
+            var pixels = sprite.pixelsPerUnit * scale;
+            var matrix = GUI.matrix * Matrix4x4.TRS(origin, Quaternion.identity, new Vector3(pixels, -pixels, 1f));
+            GL.PushMatrix();
+            try
+            {
+                GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0);
+                if (atlasMaterial.SetPass(0)) Graphics.DrawMeshNow(mesh, matrix);
+            }
+            finally
+            {
+                GL.PopMatrix();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var mesh in atlasMeshes.Values) Destroy(mesh);
+            if (atlasMaterial != null) Destroy(atlasMaterial);
         }
 
         private void Label(Rect rect, string value, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,

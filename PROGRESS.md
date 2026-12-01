@@ -46,6 +46,16 @@
 | 현대식 조종사 | 시험비행 헬멧·하네스와 항공구조 재킷·무전기, 두 기체의 현대식 도장 | 신규 씬 생성, 컴파일, EditMode 30개, PlayMode 7개, Windows 6개, x64 빌드 통과 | 아래 현대식 조종사 기록 |
 | HUD 손상 표시 | 두 조종사가 실제로 피격될 때 HUD 초상화의 변화를 측정 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 HUD 초상화 기록 |
 | 야간 결과표 | 회차별 Unity XML 대조, 해상도별 보스전·선택 화면과 피격 측정값 | 첫 20회차의 69개 테스트 결과 대조, 링크 22개 확인, 컴파일·EditMode 30개 통과 | 아래 결과표 기록 |
+| 스프라이트 아틀라스 교체 | 초상화의 상하 반전, 기체 바깥에 나타나는 이웃 그림 조각과 크기 보정 | 원본 Windows 7개, 아틀라스 Windows 8개씩 두 해상도 통과 | 아래 아틀라스 기록 |
+
+## 아틀라스에 묶인 교체용 그림
+
+- **한 일** — 손상 그림을 포함한 조종사 이미지를 한 장에 묶었을 때 선택 카드와 전투 HUD가 스프라이트의 실제 외곽선·방향과 투명 여백을 따르도록 수정했다. Windows 테스트는 카드 네 영역을 같은 에셋의 Unity 표준 SpriteRenderer 출력과 비교한다.
+- **검증 결과** — 교체용 프로젝트 사본에서 조종사 PNG 16개를 Tight 메시로 가져와 Sprite Atlas의 Tight Packing·Allow Rotation을 켰다. 수정 후 카드의 채널당 평균 픽셀 오차는 1280×720에서 0.01, 900×900에서 0.01~0.03이었다(0~255 척도). 정상·피격 HUD를 포함한 스프라이트 아틀라스 검수와 기본 그림의 검수를 각각 통과했다. [1280×720 결과 8개](Logs/AtlasHud-Evidence/fixed-tests.xml) · [900×900 결과 8개](Logs/AtlasHud-Evidence/square-tests.xml) · [수정 후 선택 화면](Logs/AtlasHud-Evidence/selection-after.png) · [작은 창](Logs/AtlasHud-Evidence/square-after.png)
+- **실패·보류** — 수정 전 서미나 초상화가 거꾸로 그려졌고 해린 기체의 투명 영역에 다른 기체의 조각이 보였다. 카드 화면을 직접 비교하는 검사가 수정 전 빌드에서 실패하는 것을 확인했다. [수정 전 화면](Logs/AtlasHud-Evidence/selection-before.png) · [재현 테스트](Logs/AtlasHud-Evidence/legacy-tests.xml) · [기본 그림과 패킹 그림의 측정값](Logs/AtlasHud-Visual.json)
+- **일반 빌드** — [컴파일](Logs/CardRender-Compile.log) · [EditMode 30개](Logs/CardRender-EditMode.xml) · [PlayMode 7개](Logs/CardRender-PlayMode.xml) · [Windows 7개](Logs/CardRender-PlayerTests.xml) · [Windows x64 빌드](Logs/AtlasHud-Build.log). 두 조종사 모두 일반 실행 파일에서 3스테이지를 클리어하고 재시작했다. [해린 82.33초](Logs/ReleaseInput/AtlasHud-Yun/run.json) · [미나 76.33초](Logs/ReleaseInput/AtlasHud-Seo/run.json)
+- **씬 재생성** — 아틀라스가 들어 있는 사본에서 생성 메뉴를 다시 실행하고, 새 Windows 테스트 플레이어에서 8개 검사가 통과했다. [씬 생성 로그](Logs/AtlasHud-Evidence/scene.log) · [메뉴 재실행 후 결과](Logs/AtlasHud-Evidence/rebuilt-tests.xml)
+- **내가 아침에 직접 해야 할 일** — 없음. 개별 PNG와 아틀라스에 묶인 Sprite 모두 기존 Pilot 에셋의 같은 필드로 교체할 수 있다.
 
 ## 야간 결과표와 일반 실행 화면
 
@@ -60,7 +70,7 @@
 
 - **한 일** — 적탄에 맞을 때마다 두 조종사의 HUD 초상화를 게임 창에서 읽었다. 정상, 첫 피격, 두 번째 피격의 작은 원본 캡처 여섯 장을 보관했다. [실제 HUD 초상화](qa/screenshots/player-tests/hud-portraits)
 - **검증 결과** — 1280×720 실행 창에서 읽은 47×49픽셀 영역에서 직전 상태보다 RGB 한 채널 이상이 24 이상 변한 픽셀은 해린이 19개·38개, 미나가 21개·39개였다. 두 조종사 모두 세 번째 피격으로 게임오버에 도달했다. [컴파일](Logs/HudWear-Compile.log) · [EditMode 30개](Logs/HudWear-EditMode.xml) · [PlayMode 7개](Logs/HudWear-PlayMode.xml) · [Windows 테스트 6개와 측정값](Logs/HudWear-PlayerTests.xml)
-- **실패·보류** — 이 측정에서 직접 확인한 창 크기는 1280×720이다. 다른 창 크기는 야간 검수에서 같은 절차를 반복한다.
+- **추가 검증** — 야간 20~24회차의 5개 창 크기에서 두 조종사의 정상·손상 1·손상 2 실제 캡처와 Windows 테스트 XML을 다시 대조했다. 900×900 창에서 33×34픽셀인 HUD의 변화량은 해린 6·17픽셀, 미나 6·18픽셀이었다. [5개 해상도의 실제 PNG 측정값](Logs/HudWear-AllSizes.json)
 - **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 현대식 조종사와 기체
