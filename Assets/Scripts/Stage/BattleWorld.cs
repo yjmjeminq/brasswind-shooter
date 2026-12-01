@@ -7,8 +7,13 @@ namespace Brasswind
     {
         [SerializeField] private Bullet bulletPrefab;
         [SerializeField] private EnemyUnit enemyPrefab;
+        [SerializeField] private BurstEffect effectPrefab;
         private readonly List<Bullet> bullets = new();
         private readonly List<EnemyUnit> enemies = new();
+        private readonly List<BurstEffect> effects = new();
+        private ComponentPool<Bullet> bulletPool;
+        private ComponentPool<EnemyUnit> enemyPool;
+        private ComponentPool<BurstEffect> effectPool;
         private int nextTargetId;
 
         public int BulletCount => bullets.Count;
@@ -16,16 +21,8 @@ namespace Brasswind
 
         public void SetCombatPrefabs(Bullet projectile, EnemyUnit enemy)
         {
-            bulletPrefab = projectile;
+            SetBulletPrefab(projectile);
             enemyPrefab = enemy;
-        }
-
-        public EnemyUnit Spawn(EnemySpec spec, Vector2 position, float healthScale, float projectileScale)
-        {
-            var enemy = Instantiate(enemyPrefab, transform);
-            enemy.Activate(spec, position, healthScale, projectileScale, ++nextTargetId);
-            enemies.Add(enemy);
-            return enemy;
         }
 
         public void SetBulletPrefab(Bullet prefab)
@@ -33,25 +30,52 @@ namespace Brasswind
             bulletPrefab = prefab;
         }
 
-        public void Fire(Vector2 origin, Vector2 direction, float speed, bool friendly, int damage,
+        public EnemyUnit Spawn(EnemySpec spec, Vector2 position, float healthScale, float projectileScale)
+        {
+            enemyPool ??= new ComponentPool<EnemyUnit>(enemyPrefab, transform);
+            var enemy = enemyPool.Take();
+            enemy.Activate(spec, position, healthScale, projectileScale, ++nextTargetId);
+            enemy.gameObject.SetActive(true);
+            enemies.Add(enemy);
+            return enemy;
+        }
+
+        public Bullet Fire(Vector2 origin, Vector2 direction, float speed, bool friendly, int damage,
             bool pierces = false, Color? tint = null, float radius = 0.1f)
         {
-            var bullet = Instantiate(bulletPrefab, transform);
-            bullet.Launch(origin, direction, speed, friendly, damage, pierces, tint ?? (friendly ? Color.cyan : new Color(1f, 0.41f, 0.32f)), radius);
+            bulletPool ??= new ComponentPool<Bullet>(bulletPrefab, transform);
+            var bullet = bulletPool.Take();
+            bullet.Launch(origin, direction, speed, friendly, damage, pierces,
+                tint ?? (friendly ? Color.cyan : new Color(1f, 0.41f, 0.32f)), radius);
+            bullet.gameObject.SetActive(true);
             bullets.Add(bullet);
+            return bullet;
         }
 
         public void Bomb(int damage, Color tint)
         {
-            foreach (var enemy in enemies) enemy.TakeDamage(damage);
+            foreach (var enemy in enemies)
+            {
+                enemy.TakeDamage(damage);
+                Burst(enemy.Position, tint, 0.18f);
+            }
+
             for (var index = bullets.Count - 1; index >= 0; index--)
             {
-                if (bullets[index].Friendly) continue;
-
-                var bullet = bullets[index];
-                bullets.RemoveAt(index);
-                Remove(bullet.gameObject);
+                if (!bullets[index].Friendly) RecycleBullet(index);
             }
+
+            Burst(Vector2.zero, tint, 0.45f);
+        }
+
+        public void Burst(Vector2 position, Color tint, float size)
+        {
+            if (effectPrefab == null) return;
+
+            effectPool ??= new ComponentPool<BurstEffect>(effectPrefab, transform);
+            var effect = effectPool.Take();
+            effect.Begin(position, tint, size);
+            effects.Add(effect);
         }
 
         public void Advance(float delta, PlayerPilot pilot)
@@ -62,24 +86,33 @@ namespace Brasswind
                 if (!enemy.Defeated) enemy.Advance(delta, this, pilot.Position);
                 if (!enemy.Defeated && !enemy.Escaped) continue;
 
+                if (enemy.Defeated) Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
                 enemies.RemoveAt(index);
-                Remove(enemy.gameObject);
+                enemyPool.Return(enemy);
             }
+
             for (var index = bullets.Count - 1; index >= 0; index--)
             {
                 var bullet = bullets[index];
                 bullet.Advance(delta);
-                if (!Playfield.Outside(bullet.Position, 1.3f)) continue;
+                if (Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
+            }
 
-                bullets.RemoveAt(index);
-                Remove(bullet.gameObject);
+            for (var index = effects.Count - 1; index >= 0; index--)
+            {
+                var effect = effects[index];
+                if (!effect.Advance(delta)) continue;
+
+                effects.RemoveAt(index);
+                effectPool.Return(effect);
             }
         }
 
-        private static void Remove(GameObject instance)
+        private void RecycleBullet(int index)
         {
-            if (Application.isPlaying) Destroy(instance);
-            else DestroyImmediate(instance);
+            var bullet = bullets[index];
+            bullets.RemoveAt(index);
+            bulletPool.Return(bullet);
         }
     }
 }
