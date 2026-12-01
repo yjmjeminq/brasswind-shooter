@@ -199,8 +199,7 @@ namespace Brasswind.Tests
 
             foreach (var move in Moves)
             {
-                var future = Playfield.Clamp(start + move.normalized * (kit.moveSpeed * 0.22f), 0.34f);
-                future.y = Mathf.Clamp(future.y, -5.14f, 4.23f);
+                var future = pilot.ClampPosition(start + move.normalized * (kit.moveSpeed * 0.22f));
                 var risk = 0f;
                 foreach (var bullet in threats)
                 {

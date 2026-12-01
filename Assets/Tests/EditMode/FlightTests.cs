@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Brasswind.Tests
@@ -24,6 +25,28 @@ namespace Brasswind.Tests
         public void RemoveFlight()
         {
             Object.DestroyImmediate(root);
+        }
+
+        [TestCase("Yun")]
+        [TestCase("Seo")]
+        public void EntireCraftStaysInsideVisiblePlayAreaAtEveryCorner(string pilotId)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<PlayerPilot>("Assets/Prefabs/Pilot.prefab");
+            var data = AssetDatabase.LoadAssetAtPath<PilotData>($"Assets/ScriptableObjects/Pilot_{pilotId}.asset");
+            var craft = Object.Instantiate(prefab, root.transform);
+            craft.Equip(data);
+            var renderer = craft.GetComponent<SpriteRenderer>();
+
+            foreach (var corner in new[] { Vector2.one, -Vector2.one, new Vector2(-1, 1), new Vector2(1, -1) })
+            {
+                craft.ResetPosition(Vector2.zero);
+                craft.Advance(new FlightInput(corner), 10f, world);
+                var bounds = renderer.bounds;
+                Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(-Playfield.HalfWidth - 0.001f));
+                Assert.That(bounds.max.x, Is.LessThanOrEqualTo(Playfield.HalfWidth + 0.001f));
+                Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(-5.501f));
+                Assert.That(bounds.max.y, Is.LessThanOrEqualTo(4.585f));
+            }
         }
 
         [Test]

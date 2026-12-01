@@ -76,6 +76,32 @@ namespace Brasswind
             art.enabled = Alive;
         }
 
+        public Vector2 ClampPosition(Vector2 position)
+        {
+            // 상단 보스 HUD 85px, 하단 조작 안내 30px을 비행 영역에서 제외한다.
+            const float unitsPerPixel = 2f * Playfield.HalfHeight / ScreenFrame.Height;
+            var lower = new Vector2(-Playfield.HalfWidth, -Playfield.HalfHeight + 30f * unitsPerPixel);
+            var upper = new Vector2(Playfield.HalfWidth, Playfield.HalfHeight - 85f * unitsPerPixel);
+            var minimum = lower + Vector2.one * Padding;
+            var maximum = upper - Vector2.one * Padding;
+            if (art != null && art.sprite != null)
+            {
+                // 피벗 위치와 현재 손상 스프라이트의 실제 크기를 함께 반영한다.
+                var bounds = art.bounds;
+                minimum = Vector2.Max(minimum, lower + (Position - (Vector2)bounds.min));
+                maximum = Vector2.Min(maximum, upper - ((Vector2)bounds.max - Position));
+            }
+
+            return new Vector2(ClampAxis(position.x, minimum.x, maximum.x),
+                ClampAxis(position.y, minimum.y, maximum.y));
+        }
+
+        private static float ClampAxis(float value, float minimum, float maximum)
+        {
+            // 교체 이미지가 화면보다 크면 해당 축을 중앙에 고정한다.
+            return minimum <= maximum ? Mathf.Clamp(value, minimum, maximum) : (minimum + maximum) * 0.5f;
+        }
+
         public void Advance(FlightInput input, float delta, BattleWorld world)
         {
             if (!Alive) return;
@@ -83,9 +109,7 @@ namespace Brasswind
             PreviousPosition = Position;
             invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
             RefreshArt();
-            var position = Playfield.Clamp(Position + input.Move * (kit.moveSpeed * delta), Padding);
-            position.y = Mathf.Clamp(position.y, -5.14f, 4.23f);
-            transform.position = position;
+            transform.position = ClampPosition(Position + input.Move * (kit.moveSpeed * delta));
             nextShot -= delta;
             if (input.Bomb && Bombs > 0)
             {
