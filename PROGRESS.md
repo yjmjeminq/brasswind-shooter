@@ -54,6 +54,8 @@
 - **실패·보류** — 진행 중인 회차는 총계에서 제외한다. 목표 시각이 지나고 검수 프로세스에 종료 기록이 남으면 결과표에 완료 시각이 표시된다.
 - **내가 아침에 직접 해야 할 일** — 맨 위의 야간 검수 결과표를 열면 된다.
 
+일반 Windows 게임에서 서미나로 다시 출격해 77.08초에 세 번째 보스를 클리어하고 R로 재시작했다. 전투 중 원본 화면은 [신호장의 증기 기관차](qa/previews/Windows-signal-yard.png), [항만의 황동 물고기](qa/previews/Windows-furnace-port.png), [주조장의 일식 기관](qa/previews/Windows-eclipse-foundry.png)에서 볼 수 있다. [실행 기록](Logs/ReleaseInput/NativeAction-Seo/run.json) · [컴파일](Logs/WindowsStills-Compile.log) · [EditMode 결과](Logs/WindowsStills-EditMode.xml)
+
 ## 실제 전투 HUD 초상화
 
 - **한 일** — 적탄에 맞을 때마다 두 조종사의 HUD 초상화를 게임 창에서 읽었다. 정상, 첫 피격, 두 번째 피격의 작은 원본 캡처 여섯 장을 보관했다. [실제 HUD 초상화](qa/screenshots/player-tests/hud-portraits)
