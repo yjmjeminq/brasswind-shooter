@@ -1,6 +1,6 @@
 # 아침에 할 일
 
-[현대식 조종사 두 명과 손상 3단계 비교](qa/previews/pilot-equipment.png) · [야간 검수 현재 상태](Logs/Overnight/status.json) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
+[현대식 조종사 두 명과 손상 3단계 비교](qa/previews/pilot-equipment.png) · [야간 검수 결과표](Logs/Overnight/20261201-165427/REVIEW.md) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/previews/Windows-pilot-selection.png) · [3스테이지 보스](qa/previews/Windows-eclipse-foundry.png)
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -45,6 +45,14 @@
 | 교체 및 메뉴 재실행 | 이미지·음원 슬롯과 추가 빌드 씬을 보존 | 메뉴 2회, 교체 사본 Windows 실행, 원본 컴파일·EditMode 30개·씬 생성·빌드 통과 | 아래 교체 검수 기록 |
 | 현대식 조종사 | 시험비행 헬멧·하네스와 항공구조 재킷·무전기, 두 기체의 현대식 도장 | 신규 씬 생성, 컴파일, EditMode 30개, PlayMode 7개, Windows 6개, x64 빌드 통과 | 아래 현대식 조종사 기록 |
 | HUD 손상 표시 | 두 조종사가 실제로 피격될 때 HUD 초상화의 변화를 측정 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 HUD 초상화 기록 |
+| 야간 결과표 | 회차별 Unity XML 대조, 해상도별 보스전·선택 화면과 피격 측정값 | 첫 20회차의 69개 테스트 결과 대조, 링크 22개 확인, 컴파일·EditMode 30개 통과 | 아래 결과표 기록 |
+
+## 야간 결과표와 일반 실행 화면
+
+- **한 일** — 한국 시각 기준의 종료 예정 시각, 실제 통과 회차, 해상도별 최근 캡처와 테스트 근거를 한 페이지에 모았다. 결과표가 검수 프로세스의 상태 기록을 읽어 갱신된다. 일반 Windows 실행 파일에서 캡처한 선택 화면과 세 번째 보스전을 맨 위에 연결했다. [야간 결과표](Logs/Overnight/20261201-165427/REVIEW.md)
+- **검증 결과** — 첫 20회차에서 Unity XML의 개별 테스트 69건을 원기록과 대조하고 보고서의 링크 22개를 열 수 있는지 확인했다. 종료 시각 전 완료 처리, 회차 수 불일치, 실패한 테스트를 포함한 XML을 각각 거부하는지도 확인했다. [검수 결과표 검사](Logs/Overnight-ReportChecks.json) · [컴파일](Logs/MorningReport-Compile.log) · [EditMode 30개](Logs/MorningReport-EditMode.xml)
+- **실패·보류** — 진행 중인 회차는 총계에서 제외한다. 목표 시각이 지나고 검수 프로세스에 종료 기록이 남으면 결과표에 완료 시각이 표시된다.
+- **내가 아침에 직접 해야 할 일** — 맨 위의 야간 검수 결과표를 열면 된다.
 
 ## 실제 전투 HUD 초상화
 
