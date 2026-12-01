@@ -110,31 +110,37 @@ namespace Brasswind.Tests
             session.enabled = false;
             Assert.That(session.State, Is.EqualTo(RunState.Selection));
             yield return Capture("01-pilot-select");
-            session.Select(1);
-            yield return Capture("02-pilot-two");
-            session.BeginRun();
 
             var renderer = session.Pilot.GetComponent<SpriteRenderer>();
-            Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
-            var lastHits = 0;
             var renderInterval = ExtendedReview ? 2 : 60;
-            for (var i = 0; i < 3600 && session.State == RunState.Playing; i++)
+            for (var pilot = 0; pilot < session.PilotCount; pilot++)
             {
-                session.Advance(default, Step);
-                var hits = session.Pilot.HitsTaken;
-                if (hits != lastHits && session.Pilot.Alive)
+                session.OpenSelection();
+                session.Select(pilot);
+                if (pilot == 1) yield return Capture("02-pilot-two");
+                session.BeginRun();
+                Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
+                var samples = new Color32[3][];
+                yield return ReadHudPortrait(pilot, 0, samples);
+                var lastHits = 0;
+                for (var i = 0; i < 3600 && session.State == RunState.Playing; i++)
                 {
-                    Assert.That(hits, Is.EqualTo(lastHits + 1));
-                    Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[hits].flight));
-                    yield return Capture($"11-damage-{hits}");
-                    lastHits = hits;
+                    session.Advance(default, Step);
+                    var hits = session.Pilot.HitsTaken;
+                    if (hits != lastHits && session.Pilot.Alive)
+                    {
+                        Assert.That(hits, Is.EqualTo(lastHits + 1));
+                        Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[hits].flight));
+                        yield return ReadHudPortrait(pilot, hits, samples);
+                        if (pilot == 1) yield return Capture($"11-damage-{hits}");
+                        lastHits = hits;
+                    }
+                    if (i % renderInterval == 0) yield return null;
                 }
-                if (i % renderInterval == 0) yield return null;
+                Assert.That(lastHits, Is.EqualTo(2));
+                Assert.That(session.State, Is.EqualTo(RunState.GameOver));
+                Assert.That(session.Pilot.HitsTaken, Is.EqualTo(3));
             }
-            Assert.That(lastHits, Is.EqualTo(2));
-
-            Assert.That(session.State, Is.EqualTo(RunState.GameOver));
-            Assert.That(session.Pilot.HitsTaken, Is.EqualTo(3));
             yield return Capture("06-game-over");
             session.BeginRun();
             yield return Capture("07-restart");
@@ -254,6 +260,53 @@ namespace Brasswind.Tests
                     session.Advance(default, 0.65f);
                     yield return Capture("09-clear");
                 }
+            }
+        }
+
+        private static IEnumerator ReadHudPortrait(int pilot, int damage, Color32[][] samples)
+        {
+            if (Application.isEditor) yield break;
+            yield return new WaitForEndOfFrame();
+            var viewport = ScreenFrame.Fit(Screen.width, Screen.height);
+            var scale = viewport.width / ScreenFrame.Width;
+            var x = Mathf.RoundToInt(viewport.x + 344f * scale);
+            var y = Mathf.RoundToInt(Screen.height - viewport.y - 52f * scale);
+            var width = Mathf.Max(1, Mathf.RoundToInt(47f * scale));
+            var height = Mathf.Max(1, Mathf.RoundToInt(49f * scale));
+            var icon = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = null;
+                icon.ReadPixels(new Rect(x, y, width, height), 0, 0);
+                icon.Apply();
+                samples[damage] = icon.GetPixels32();
+                var output = System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SHOTS");
+                if (!string.IsNullOrEmpty(output))
+                {
+                    var directory = Path.Combine(output, "hud-portraits");
+                    Directory.CreateDirectory(directory);
+                    File.WriteAllBytes(Path.Combine(directory, $"pilot-{pilot + 1}-damage-{damage}.png"), icon.EncodeToPNG());
+                }
+                if (damage > 0)
+                {
+                    // 불투명도 97%인 HUD 뒤 배경의 움직임은 24단계의 색차를 만들 수 없다.
+                    var changed = 0;
+                    for (var i = 0; i < samples[damage].Length; i++)
+                    {
+                        var before = samples[damage - 1][i];
+                        var after = samples[damage][i];
+                        if (Mathf.Max(Mathf.Abs(after.r - before.r), Mathf.Abs(after.g - before.g),
+                            Mathf.Abs(after.b - before.b)) >= 24) changed++;
+                    }
+                    Debug.Log($"HUD portrait {pilot + 1}, damage {damage}, {width}x{height}: {changed} changed pixels");
+                    Assert.That(changed, Is.GreaterThanOrEqualTo(3), "Visible damage state in the rendered HUD");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                Object.Destroy(icon);
             }
         }
 
