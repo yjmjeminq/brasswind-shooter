@@ -61,6 +61,30 @@ namespace Brasswind.Tests
             Assert.That(world.BulletCount, Is.EqualTo(6));
         }
 
+        [TestCase("Yun")]
+        [TestCase("Seo")]
+        public void ChargeAndBombArtworkFollowThePilotAndClearWhenCombatEnds(string pilotId)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<PlayerPilot>("Assets/Prefabs/Pilot.prefab");
+            var data = AssetDatabase.LoadAssetAtPath<PilotData>($"Assets/ScriptableObjects/Pilot_{pilotId}.asset");
+            var craft = Object.Instantiate(prefab, root.transform);
+            craft.Equip(data);
+            craft.ResetPosition(new Vector2(-4f, 1.5f));
+            var field = craft.transform.Find("Weapon field").GetComponent<SpriteRenderer>();
+            Assert.That(field.enabled, Is.False);
+            craft.Advance(new FlightInput(Vector2.zero, charge: true), data.weapons.chargeTime, world);
+            Assert.That(field.enabled, Is.True);
+            Assert.That(field.sprite, Is.SameAs(data.chargeField));
+            Assert.That((Vector2)field.transform.localPosition, Is.EqualTo(data.weapons.muzzleOffset));
+            craft.Advance(default, .01f, world);
+            Assert.That(field.enabled, Is.False);
+            craft.Advance(new FlightInput(Vector2.zero, bomb: true), .01f, world);
+            Assert.That(field.sprite, Is.SameAs(data.bombField));
+            Assert.That(field.transform.position, Is.EqualTo(craft.transform.position));
+            craft.StopWeaponFields();
+            Assert.That(field.enabled, Is.False);
+        }
+
         [Test]
         public void OnlyFullChargeFiresOnReleaseAndBombSweepsHostileProjectiles()
         {

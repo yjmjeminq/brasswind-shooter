@@ -7,6 +7,7 @@ namespace Brasswind
         private const float Padding = 0.34f;
         public const float HitRadius = 0.21f;
         [SerializeField] private SpriteRenderer art;
+        [SerializeField] private SpriteRenderer weaponField;
         private float invulnerableFor;
 
         private PilotData profile;
@@ -14,6 +15,8 @@ namespace Brasswind
         private float nextShot;
         private float chargeTime;
         private bool charging;
+        private float bombFieldTime;
+        private float fieldAngle;
 
         public int Lives { get; private set; } = 3;
         public int HitsTaken { get; private set; }
@@ -40,6 +43,9 @@ namespace Brasswind
             Lives = 3;
             HitsTaken = 0;
             invulnerableFor = 0f;
+            bombFieldTime = 0f;
+            fieldAngle = 0f;
+            RefreshWeaponField();
             RefreshArt();
         }
 
@@ -47,9 +53,16 @@ namespace Brasswind
         {
             transform.position = position;
             PreviousPosition = position;
+            StopWeaponFields();
+            nextShot = 0f;
+        }
+
+        public void StopWeaponFields()
+        {
             charging = false;
             chargeTime = 0f;
-            nextShot = 0f;
+            bombFieldTime = 0f;
+            RefreshWeaponField();
         }
 
         public bool TryHit(BattleWorld world)
@@ -60,6 +73,7 @@ namespace Brasswind
             HitsTaken++;
             invulnerableFor = 1.45f;
             RefreshArt();
+            RefreshWeaponField();
             world.Burst(Position, Color.white, 0.23f);
             world.PlayCue(profile != null ? profile.hitSound : null);
             return true;
@@ -74,6 +88,27 @@ namespace Brasswind
             if (Invulnerable && Mathf.FloorToInt(invulnerableFor * 16f) % 2 == 1) tint.a = 0.38f;
             art.color = tint;
             art.enabled = Alive;
+        }
+
+        private void RefreshWeaponField()
+        {
+            if (weaponField == null) return;
+            var bomb = bombFieldTime > 0f;
+            var sprite = profile == null ? null : bomb ? profile.bombField : profile.chargeField;
+            weaponField.enabled = Alive && sprite != null && (bomb || charging);
+            if (!weaponField.enabled) return;
+
+            var fraction = bomb ? Mathf.Clamp01(1f - bombFieldTime / kit.bombShield) : ChargeFraction;
+            var scale = bomb ? Mathf.Lerp(0.8f, profile.bombFieldScale, Mathf.Sqrt(fraction))
+                : Mathf.Lerp(.18f, .52f, fraction);
+            var tint = bomb ? kit.bombTint : kit.glow;
+            tint.a = bomb ? 1f - fraction * fraction : Mathf.Lerp(.5f, 1f, fraction);
+            weaponField.sprite = sprite;
+            weaponField.color = tint;
+            var pivot = weaponField.transform;
+            pivot.localPosition = bomb ? Vector3.zero : (Vector3)kit.muzzleOffset;
+            pivot.localRotation = Quaternion.Euler(0f, 0f, fieldAngle);
+            pivot.localScale = Vector3.one * scale;
         }
 
         public Vector2 ClampPosition(Vector2 position)
@@ -108,6 +143,8 @@ namespace Brasswind
 
             PreviousPosition = Position;
             invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
+            bombFieldTime = Mathf.Max(0f, bombFieldTime - delta);
+            fieldAngle = Mathf.Repeat(fieldAngle + delta * 92f, 360f);
             RefreshArt();
             transform.position = ClampPosition(Position + input.Move * (kit.moveSpeed * delta));
             nextShot -= delta;
@@ -115,7 +152,8 @@ namespace Brasswind
             {
                 Bombs--;
                 invulnerableFor = Mathf.Max(invulnerableFor, kit.bombShield);
-                world.Bomb(kit.bombDamage, kit.bombTint);
+                bombFieldTime = kit.bombShield;
+                world.Bomb(kit.bombDamage, kit.bombTint, Position);
                 world.PlayCue(profile != null ? profile.bombSound : null);
             }
 
@@ -123,10 +161,11 @@ namespace Brasswind
             {
                 charging = true;
                 chargeTime = Mathf.Min(chargeTime + delta, kit.chargeTime);
+                RefreshWeaponField();
                 return;
             }
 
-            var muzzle = Position + Vector2.right * 0.45f;
+            var muzzle = Position + kit.muzzleOffset;
             if (charging)
             {
                 if (chargeTime >= kit.chargeTime)
@@ -141,13 +180,14 @@ namespace Brasswind
                 chargeTime = 0f;
             }
 
+            RefreshWeaponField();
             if (!input.Fire || nextShot > 0f) return;
 
             nextShot = kit.shotInterval;
             world.PlayCue(profile != null ? profile.shotSound : null, 0.38f);
             for (var lane = 0; lane < kit.shotLanes; lane++)
             {
-                var offset = (lane - (kit.shotLanes - 1) * 0.5f) * 0.29f;
+                var offset = (lane - (kit.shotLanes - 1) * 0.5f) * kit.shotLaneSpacing;
                 world.Fire(muzzle + Vector2.up * offset, Vector2.right, kit.shotSpeed, true, kit.shotDamage, tint: kit.glow);
             }
 

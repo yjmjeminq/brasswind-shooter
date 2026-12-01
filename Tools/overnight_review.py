@@ -24,7 +24,8 @@ LOGS = ROOT / "Logs" / "Overnight"
 SIZES = ("1024x768", "1280x600", "960x540", "900x900", "1280x720")
 SCREENS = ("01-pilot-select", "02-pilot-two", "03-flight", "03-flight-seo", "04-boss", "04-boss-2",
            "04-boss-3", "05-pause", "06-game-over", "07-restart", "08-stage-2",
-           "08-stage-3", "09-clear", "10-bomb", "11-damage-1", "11-damage-2")
+           "08-stage-3", "09-clear", "10-bomb", "10-bomb-seo", "11-damage-1", "11-damage-2",
+           "12-charge-1", "12-charge-2")
 
 
 def now():
@@ -65,6 +66,14 @@ def write_status(**data):
 def run_cycle(editor, until, index, folder):
     revision = git("rev-parse", "HEAD").decode().strip()
     project = snapshot(revision)
+    # 검수 창 크기가 사용자가 실행하는 일반 게임의 창 크기 설정에 기록되지 않게 한다.
+    settings = project / "ProjectSettings" / "ProjectSettings.asset"
+    original = settings.read_bytes()
+    separate = original.replace(b"  productName: Brasswind Yard Patrol\n", b"  productName: Brasswind Standalone QA\n")
+    if b"  productName: Brasswind Standalone QA\n" not in separate:
+        raise RuntimeError("Cannot isolate the test player's display settings")
+    if original != separate:
+        settings.write_bytes(separate)
     size = SIZES[index % len(SIZES)]
     prefix = folder / f"{index:04}-{revision[:8]}-{size}"
     shots = folder / "frames" / revision[:8] / size
@@ -130,6 +139,7 @@ def main():
     parser.add_argument("--until", required=True, type=datetime.fromisoformat)
     parser.add_argument("--editor", type=Path, default=Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.27f1\Editor\Unity.exe"))
     parser.add_argument("--interval-minutes", type=int, default=6)
+    parser.add_argument("--resume", type=Path)
     options = parser.parse_args()
     if options.until.tzinfo is None or options.until <= now() or options.interval_minutes <= 0:
         parser.error("A future timezone-aware deadline and positive interval are required.")
@@ -143,9 +153,11 @@ def main():
     lock = kernel.CreateMutexW(None, False, "Local\\BrasswindReview" + identity)
     if not lock or ctypes.get_last_error() == 183:
         parser.error("Another review is running or the mutex is unavailable.")
-    folder = LOGS / now().strftime("%Y%m%d-%H%M%S")
-    folder.mkdir(parents=True)
-    index = 0
+    folder = options.resume.resolve() if options.resume else LOGS / now().strftime("%Y%m%d-%H%M%S")
+    folder.relative_to(LOGS)
+    folder.mkdir(parents=True, exist_ok=options.resume is not None)
+    ledger = folder / "cycles.jsonl"
+    index = len(ledger.read_text(encoding="utf-8").splitlines()) if ledger.exists() else 0
     latest = None
     try:
         while now() < options.until:

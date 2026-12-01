@@ -24,8 +24,8 @@ namespace Brasswind.Tests
         [UnitySetUp]
         public IEnumerator FitReviewWindow()
         {
-            if (!ExtendedReview) yield break;
-            var requested = System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE").Split('x');
+            if (Application.isEditor) yield break;
+            var requested = (System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE") ?? "1280x720").Split('x');
             var width = int.Parse(requested[0]);
             var height = int.Parse(requested[1]);
             Screen.SetResolution(width, height, FullScreenMode.Windowed);
@@ -153,6 +153,7 @@ namespace Brasswind.Tests
                     }
 
                     if (pilot == 0 && frames == 390) yield return Capture("03-flight");
+                    if (frames == 195) yield return Capture($"12-charge-{pilot+1}");
                     if (pilot == 1 && frames == 390) yield return Capture("03-flight-seo");
                     if (pilot == 0 && director.Number > lastCapturedBoss && director.Phase == StagePhase.Boss && director.Boss.Phase == 2)
                     {
@@ -166,9 +167,9 @@ namespace Brasswind.Tests
                     }
 
                     session.Advance(new FlightInput(move, fire: true, charge: charge, bomb: bomb), Step);
-                    if (pilot == 0 && bomb && !bombCapture)
+                    if (bomb && !bombCapture)
                     {
-                        yield return Capture("10-bomb");
+                        yield return Capture(pilot == 0 ? "10-bomb" : "10-bomb-seo");
                         bombCapture = true;
                     }
                     if (frames % renderInterval == 0) yield return null;

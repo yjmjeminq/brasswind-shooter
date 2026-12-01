@@ -18,6 +18,8 @@ MonoBehaviour:
   description: Harbor rescue pilot. Steady handling and wider coverage.
   accent: {r: 1, g: 0.68, b: 0.39, a: 1}
   weapons:
+    muzzleOffset: {x: 0.84, y: 0}
+    shotLaneSpacing: 0.48
     moveSpeed: 6.2
     shotInterval: 0.19
     shotLanes: 2
@@ -41,6 +43,9 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 60ba6cc6612361e438429a8850d96412, type: 3}
   - flight: {fileID: 21300000, guid: 6f1a4352fe4114f4485272408ff41e2b, type: 3}
     portrait: {fileID: 21300000, guid: 3395e459291ab8c4f9128c967a535ba4, type: 3}
+  chargeField: {fileID: 21300000, guid: d446df1001714b94782493d06186cd3b, type: 3}
+  bombField: {fileID: 21300000, guid: 08dc3113f2bbfdd4985b459678b70f6e, type: 3}
+  bombFieldScale: 3.1
   shotSound: {fileID: 8300000, guid: a36a0a331ce213e4b9872a10be5c4c24, type: 3}
   chargeSound: {fileID: 8300000, guid: dccc40f849701534bbb3b610080b63dd, type: 3}
   bombSound: {fileID: 8300000, guid: 4835fc6cf95a090448f339fd38436c3d, type: 3}

@@ -4,7 +4,7 @@
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
-- [ ] 알려진 사항을 확인한다. 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 실제 키보드로 조작하는 검사는 창 포커스가 잡히지 않아 끝까지 검증하지 못했다.
+- [ ] 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 일반 Windows 실행 파일에서 키 메시지로 두 파일럿의 완주를 확인했다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
 ## 단계별 완료 현황
 
@@ -30,6 +30,15 @@
 | 파노라마·HUD 재검수 | 천체 중복 및 키 안내 겹침 수정 | 신규 씬 생성, EditMode 22개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 배경 검수 기록 |
 | 장시간 검수 준비 | 실제 Windows 창 크기 변경, 검은 여백 픽셀 검사, 반복 검수 도구 | 컴파일, EditMode 22개, PlayMode 3개, 1024×768 Windows 테스트 2개 통과 | 아래 장시간 검수 기록 |
 | 보스 동작 | 비행 기관차의 추진기·연결봉, 잉어 꼬리와 지느러미, 천문 고리 회전 | 신규 씬 생성, 컴파일, EditMode 25개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 보스 동작 기록 |
+| 무기 연출 | 실제 포구에서 샷·충전 표시, 파일럿별 보호막·충격파 | 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 무기·키 입력 기록 |
+
+## 무기 연출과 일반 Windows 키 입력
+
+- **한 일** — 기체 앞의 포구에 차지 표시를 붙이고 쌍포 발사 위치를 두 총열에 맞췄다. 해린의 보호막은 동심 호, 미나의 충격파는 방사형으로 그렸다. 폭탄 섬광이 기체 위치에서 발생하며 전투 전환과 재시작 때 무기 이펙트를 초기화한다. 그림은 파일럿 데이터의 Charge Field와 Bomb Field에서 교체한다.
+- **검증 결과** — [새 씬 생성](Logs/WeaponFields-FreshScene.log), [컴파일](Logs/WeaponDisplay-Compile.log), [EditMode 27개](Logs/WeaponDisplay-EditMode.xml), [PlayMode 3개](Logs/WeaponDisplay-PlayMode.xml), [Windows 테스트 2개](Logs/WeaponDisplay-PlayerTests.xml), [Windows 빌드](Logs/WeaponDisplay-Build.log) 통과. [충전 화면](qa/screenshots/player-tests/12-charge-1.png)과 [미나 폭탄](qa/screenshots/player-tests/10-bomb-seo.png)을 캡처했다. 야간 검수는 일반 게임과 창 크기 저장 설정을 분리하고, 표준 증거 캡처는 1280×720으로 다시 맞춘다.
+- **일반 실행 검수** — 보스 동작 빌드에서 별도 Windows 데스크톱의 게임 창에 직접 키 메시지를 보내고 화면 픽셀을 읽었다. 실제 선택·출격·일시정지·전투를 거쳐 [해린 3스테이지 클리어](Logs/ReleaseInput/Yun-02/09-clear.png), [미나 3스테이지 클리어](Logs/ReleaseInput/Seo-01/09-clear.png)를 확인했다.
+- **실패·보류** — 첫 화면 인식 자동 플레이는 2스테이지에서 게임오버였다. 일반 실행 파일은 그대로 두고 화면 인식기의 웨이브 회피 입력을 수정해 두 파일럿으로 완주했다. 최신 무기 연출의 일반 키 입력 재검수와 아침까지의 누적 검수는 진행 중이다.
+- **내가 아침에 직접 해야 할 일** — X를 길게 눌러 포구의 충전 표시를 확인하고, C로 두 파일럿의 다른 폭탄 효과를 볼 수 있다.
 
 ## 보스 동작 검수
 

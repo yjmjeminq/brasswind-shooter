@@ -62,6 +62,7 @@ namespace Brasswind
                     if (Boss.Defeated && !Boss.gameObject.activeSelf)
                     {
                         world.ClearBullets();
+                        pilot.StopWeaponFields();
                         Phase = Number == Count ? StagePhase.Clear : StagePhase.Transfer;
                         wait = 1.8f;
                     }

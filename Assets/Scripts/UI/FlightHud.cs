@@ -124,7 +124,14 @@ namespace Brasswind
             Fill(footer, Ink);
             Fill(new Rect(0, 690, 1280, 1), Frame);
             Label(new Rect(20, 690, 475, 29), $"{session.SelectedPilot.displayName}  /  {session.SelectedPilot.craftName}", 14, accent, bold: true);
-            Label(new Rect(510, 690, 625, 29), "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE", 14, Muted, TextAnchor.MiddleRight);
+            var footerRight = 1258f;
+            if (Debug.isDebugBuild && !Application.isEditor)
+            {
+                // 개발 빌드 표식은 창 픽셀 크기가 일정하므로 가상 좌표로 환산한다.
+                var viewport = ScreenFrame.Fit(Screen.width, Screen.height);
+                footerRight = ScreenFrame.Width - 142f * ScreenFrame.Width / Mathf.Max(1f, viewport.width);
+            }
+            Label(new Rect(480, 690, footerRight - 480, 29), "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE", 14, Muted, TextAnchor.MiddleRight);
 
             if (session.State != RunState.Playing || session.Paused) return;
             if (stage.Phase == StagePhase.Intro) Banner($"STAGE {stage.Number:00}", stage.Current.displayName, Brass);

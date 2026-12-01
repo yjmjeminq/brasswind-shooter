@@ -75,7 +75,7 @@ namespace Brasswind
             if (clip != null && fxAudio != null) fxAudio.PlayOneShot(clip, volume);
         }
 
-        public void Bomb(int damage, Color tint)
+        public void Bomb(int damage, Color tint, Vector2? origin = null)
         {
             BombFlash = 0.75f;
             BombTint = tint;
@@ -90,7 +90,7 @@ namespace Brasswind
                 if (!bullets[index].Friendly) RecycleBullet(index);
             }
 
-            Burst(Vector2.zero, tint, 0.45f);
+            Burst(origin ?? Vector2.zero, tint, 0.18f);
         }
 
         public void Burst(Vector2 position, Color tint, float size)

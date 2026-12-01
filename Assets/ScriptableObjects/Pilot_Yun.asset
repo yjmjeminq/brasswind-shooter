@@ -18,6 +18,8 @@ MonoBehaviour:
   description: Rail-yard test pilot. Fast turns and a focused cannon.
   accent: {r: 0.41, g: 0.92, b: 0.81, a: 1}
   weapons:
+    muzzleOffset: {x: 0.84, y: 0}
+    shotLaneSpacing: 0.48
     moveSpeed: 7.2
     shotInterval: 0.14
     shotLanes: 1
@@ -41,6 +43,9 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 99f4c2d6119959d42ae126811ed911d2, type: 3}
   - flight: {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
     portrait: {fileID: 21300000, guid: fcdbcc7ae8087da44a6e6c85b9b15e96, type: 3}
+  chargeField: {fileID: 21300000, guid: 4a16c05a8fd943049b9b308a4a2adf67, type: 3}
+  bombField: {fileID: 21300000, guid: c46d5f0fcde7a234faec990766e98c8a, type: 3}
+  bombFieldScale: 1.35
   shotSound: {fileID: 8300000, guid: 4dc0323f3a719524da85c1f0c5c249df, type: 3}
   chargeSound: {fileID: 8300000, guid: bec77c08c1c97764da8b773d8e5fcff5, type: 3}
   bombSound: {fileID: 8300000, guid: 12e9e72557ee26d42a1a7efb360bab3d, type: 3}

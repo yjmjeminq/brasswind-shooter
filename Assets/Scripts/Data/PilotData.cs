@@ -21,6 +21,9 @@ namespace Brasswind
         public WeaponKit weapons = new();
         // 순서: 정상, 손상 1단계, 손상 2단계.
         public DamageSpriteSet[] damageSprites = new DamageSpriteSet[3];
+        public Sprite chargeField;
+        public Sprite bombField;
+        [Min(1f)] public float bombFieldScale = 1.25f;
         public AudioClip shotSound;
         public AudioClip chargeSound;
         public AudioClip bombSound;

@@ -69,7 +69,25 @@ namespace Brasswind.Editor
             {
                 var pilot = CreatePilot(i);
                 AssignDefaultCues(pilot, i);
+                AssignWeaponFields(pilot, i);
                 EditorUtility.SetDirty(pilot);
+            }
+
+            var pilotPath = Prefabs + "/Pilot.prefab";
+            var pilotRoot = PrefabUtility.LoadPrefabContents(pilotPath);
+            try
+            {
+                var pilot = pilotRoot.GetComponent<PlayerPilot>();
+                var current = new SerializedObject(pilot).FindProperty("weaponField");
+                if (current.objectReferenceValue == null)
+                {
+                    AddWeaponRenderer(pilot);
+                    PrefabUtility.SaveAsPrefabAsset(pilotRoot, pilotPath);
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(pilotRoot);
             }
 
             var sine = AssetDatabase.LoadAssetAtPath<EnemySpec>(Data + "/Enemy_Sine.asset");
@@ -251,6 +269,7 @@ namespace Brasswind.Editor
                         glow = copper, bombTint = new Color(1f, 0.56f, 0.30f)
                     };
                 AssignDefaultCues(pilot, index);
+                AssignWeaponFields(pilot, index);
                 for (var damage = 0; damage < pilot.damageSprites.Length; damage++)
                     pilot.damageSprites[damage] = new DamageSpriteSet
                     {
@@ -286,6 +305,16 @@ namespace Brasswind.Editor
 
             config.sprite = frames[0];
             config.flightFrames = frames;
+        }
+
+        private static void AssignWeaponFields(PilotData pilot, int index)
+        {
+            if (pilot.chargeField == null) pilot.chargeField = PrototypeArt.WeaponField(index, false);
+            if (pilot.bombField == null)
+            {
+                pilot.bombField = PrototypeArt.WeaponField(index, true);
+                pilot.bombFieldScale = index == 0 ? 1.35f : 3.1f;
+            }
         }
 
         private static StageSpec[] CreateStages()
@@ -395,8 +424,17 @@ namespace Brasswind.Editor
                 renderer.sprite = data.FlightSprite(0);
                 var pilot = root.AddComponent<PlayerPilot>();
                 Apply(pilot, so => Ref(so, "art", renderer));
+                AddWeaponRenderer(pilot);
                 return pilot;
             });
+        }
+
+        private static void AddWeaponRenderer(PlayerPilot pilot)
+        {
+            var field = Child("Weapon field", pilot.transform).AddComponent<SpriteRenderer>();
+            field.sortingOrder = 11;
+            field.enabled = false;
+            Apply(pilot, so => Ref(so, "weaponField", field));
         }
 
         private static T CreateActor<T>(string name, string group, int order) where T : EnemyUnit
