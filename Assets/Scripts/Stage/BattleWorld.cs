@@ -22,10 +22,11 @@ namespace Brasswind
         public int BulletCount => bullets.Count;
         public int EnemyCount => enemies.Count;
 
-        public void SetCombatPrefabs(Bullet projectile, EnemyUnit enemy)
+        public void SetCombatPrefabs(Bullet projectile, EnemyUnit enemy, BossUnit boss = null)
         {
             SetBulletPrefab(projectile);
             enemyPrefab = enemy;
+            bossPrefab = boss;
         }
 
         public void SetBulletPrefab(Bullet prefab)
@@ -89,6 +90,27 @@ namespace Brasswind
             var effect = effectPool.Take();
             effect.Begin(position, tint, size);
             effects.Add(effect);
+        }
+
+        public void ResetScore() => Score = 0;
+
+        public void ClearBullets()
+        {
+            for (var index = bullets.Count - 1; index >= 0; index--) RecycleBullet(index);
+        }
+
+        public void ClearBattle()
+        {
+            ClearBullets();
+            foreach (var enemy in enemies)
+            {
+                if (enemy is BossUnit boss) bossPool.Return(boss);
+                else enemyPool.Return(enemy);
+            }
+            enemies.Clear();
+
+            foreach (var effect in effects) effectPool.Return(effect);
+            effects.Clear();
         }
 
         public void Advance(float delta, PlayerPilot pilot)
