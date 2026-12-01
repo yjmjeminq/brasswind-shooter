@@ -332,6 +332,8 @@ namespace Brasswind.Editor
 
             config.sprite = frames[0];
             config.flightFrames = frames;
+            // 나비는 날개가 접혀도 몸통 한가운데의 코어에서 조준탄을 발사한다.
+            config.muzzleOffsetInRadii = Vector2.zero;
         }
 
         private static void AssignWeaponFields(PilotData pilot, int index)

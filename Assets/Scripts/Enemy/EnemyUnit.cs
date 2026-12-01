@@ -110,7 +110,7 @@ namespace Brasswind
             if (fireIn > 0f || position.x > Playfield.HalfWidth - 0.3f) return;
 
             fireIn = spec.fireInterval;
-            var muzzle = position + Vector2.left * Radius;
+            var muzzle = position + spec.muzzleOffsetInRadii * Radius;
             world.Fire(muzzle, Aim(muzzle, target), spec.bulletSpeed * BulletSpeedScale, false, 1,
                 radius: 0.15f);
         }

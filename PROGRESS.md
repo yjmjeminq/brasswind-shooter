@@ -62,12 +62,21 @@
 | 보스 처치와 동시 피격 | 스테이지 전환·최종 클리어에서도 피격 점멸과 무적 시간이 끝나도록 수정 | 수정 전 증상 재현, EditMode 33개·PlayMode 9개·Windows 9개 통과 | [기체 밝기 전후 비교](Logs/BossRecovery-Evidence/ship-comparison.png) |
 | 외부 에셋 없는 생성 | C# 소스와 프로젝트 설정에서 실제 메뉴로 씬·프리팹·도형을 생성 | 도형 48장 일치, 빈 사운드 12칸과 기본 파티클 확인, 두 파일럿 Windows 완주 | [실행 기록](Logs/ShapeOnly-Evidence/REVIEW.md) |
 | 일반 빌드의 창 크기 | 다섯 창 크기에서 두 파일럿을 각각 실제 키로 조작 | 출격 10회, 최종 클리어 9회, 게임오버 1회, 재시작 10회 | [크기별 원본 창](Logs/NativeViewport-f576fb5f/REVIEW.md) |
+| 기계 나비 조준탄 | 날개가 접힐 때 허공에서 나타나던 탄을 몸통 코어에 연결 | 나비 70발과 다른 적 72발 확인, 세 날개 자세의 첫 표시 간격 0픽셀 | [수정 전후 Windows 프레임](qa/previews/Windows-butterfly-volley.png) |
 
 </details>
 
+## 기계 나비가 발사하는 첫 프레임
+
+- **한 일** — 적 데이터에 인스펙터에서 바꿀 수 있는 발사 위치를 추가했다. 기계 나비는 몸통의 황동 코어를 사용하고, 전투기와 포대는 기체 왼쪽의 포구를 사용한다.
+- **검증 결과** — 세 웨이브의 등장 37건을 Windows에서 실행하고 적 조준탄 142발을 추적했다. 나비가 쏜 70발 모두 발사 원점이 몸통 그림과 겹쳤다. 실제 첫 표시 프레임에서 세 날개 자세의 탄과 몸체 사이 간격은 각각 11.0·5.8·1.0픽셀에서 0픽셀이 됐다. 화면 안에 들어온 적의 위치와 애니메이션 자세 14,692건도 대조했다. [Windows 전후 비교](qa/previews/Windows-butterfly-volley.png) · [원본 측정](Logs/EnemyRendering-Evidence/original/measurements.json) · [수정 후 측정](Logs/EnemyRendering-Evidence/verified.json)
+- **실패·보류** — 수정 전에는 나비의 발사 원점이 코어에서 0.45 월드 단위 떨어져 회귀 검사에 실패했다. 수정 후 batchmode 컴파일, EditMode 34개, PlayMode 9개, Windows 테스트 9개 및 x64 빌드가 통과했다. 새 프로젝트의 생성 메뉴가 나비의 코어를 연결하고, 재실행 시 사용자가 바꾼 발사 위치도 보존하는지 확인했다. [수정 전 실패](Logs/ButterflyHubRed-EditMode.xml) · [EditMode](Logs/ButterflyHub-EditMode.xml) · [PlayMode](Logs/ButterflyHub-PlayMode.xml) · [Windows](Logs/ButterflyHub-PlayerTests.xml) · [새 씬 메뉴](Logs/EnemyRendering-Evidence/fresh/menu.log) · [빌드](Logs/ButterflyHub-Build.log)
+- **일반 Windows 실행 파일** — 실제 키 입력으로 윤해린은 77.27초, 서미나는 73.44초에 최종 보스를 격파하고 각각 R로 1스테이지를 재시작했다. [출격 결과](Logs/EnemyRendering-Evidence/native.json) · [윤해린 클리어](Logs/ReleaseInput/ButterflyHub-Pilot1-Yun/09-clear.png) · [서미나 클리어](Logs/ReleaseInput/ButterflyHub-Pilot2-Seo/09-clear.png)
+- **내가 아침에 직접 해야 할 일** — 적 그림을 교체할 때 포구도 옮기려면 `Enemy_*.asset`의 **Muzzle Offset In Radii**를 조절한다. (0, 0)은 기체 중심이고 (−1, 0)은 왼쪽으로 충돌 반경 하나만큼 떨어진 지점이다.
+
 ## 다섯 가지 크기의 실제 게임 창
 
-- **한 일** — 제공 Windows 빌드와 파일 141개가 일치하는 사본을 실행해 1280×720, 1024×768, 1280×600, 960×540, 900×900에서 두 파일럿으로 각각 출격했다. 원래 창 크기의 캡처를 보존했다. [실제 창 비교](Logs/NativeViewport-f576fb5f/windows.png) · [빌드 파일 대조](Logs/NativeViewport-f576fb5f/build.json)
+- **한 일** — 검수 당시 Windows 빌드 `f576fb5`와 파일 141개가 일치하는 사본을 실행해 1280×720, 1024×768, 1280×600, 960×540, 900×900에서 두 파일럿으로 각각 출격했다. 원래 창 크기의 캡처를 보존했다. [실제 창 비교](Logs/NativeViewport-f576fb5f/windows.png) · [빌드 파일 대조](Logs/NativeViewport-f576fb5f/build.json)
 - **검증 결과** — 10회 모두 3스테이지에 도달하고 결과 화면에서 R로 재시작했다. 9회는 마지막 보스를 격파했고 1024×768에서 윤해린으로 진행한 1회는 게임오버였다. 실제 창 109장의 UI 영역 158개를 대조했다. 화면에 검은 여백이 생긴 65장은 여백의 밝기도 확인했다. [회차별 결과와 화면](Logs/NativeViewport-f576fb5f/REVIEW.md) · [정량 기록](Logs/NativeViewport-f576fb5f/verified.json)
 - **실패·보류** — 일반 빌드 출격은 무음으로 진행했다. 본 프로젝트에서 batchmode 컴파일과 EditMode 33개를 다시 통과했다. [컴파일](Logs/NativeViewportReview-Compile.log) · [EditMode](Logs/NativeViewportReview-EditMode.xml)
 - **내가 아침에 직접 해야 할 일** — 없음.

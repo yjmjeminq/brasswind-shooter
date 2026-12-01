@@ -30,6 +30,7 @@ MonoBehaviour:
   score: 185
   speed: 3.17
   radius: 0.45
+  muzzleOffsetInRadii: {x: 0, y: 0}
   amplitude: 1.1
   frequency: 3.4
   stopX: 0.48
