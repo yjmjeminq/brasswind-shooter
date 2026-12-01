@@ -112,6 +112,7 @@ namespace Brasswind
             if (backdrop != null) backdrop.Advance(delta);
             if (State != RunState.Playing)
             {
+                if (State == RunState.Clear && pilot.Invulnerable) pilot.AdvanceRecovery(delta);
                 world.AdvanceCosmetics(delta);
                 return;
             }
@@ -123,6 +124,8 @@ namespace Brasswind
                 delta -= step;
                 if (Director.CombatActive)
                     pilot.Advance(input, step, world);
+                else if (pilot.Invulnerable)
+                    pilot.AdvanceRecovery(step);
 
                 world.Advance(step, pilot);
                 if (!pilot.Alive)

@@ -139,6 +139,57 @@ namespace Brasswind.Tests
         }
 
         [UnityTest]
+        public IEnumerator DamageBlinkExpiresAfterTheBossFalls()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            var recovered = new List<int>();
+
+            foreach (var stage in new[] { 1, 3 })
+            {
+                session.Select(stage == 1 ? 0 : 1);
+                session.BeginRun();
+                session.Director.Begin(stage);
+                // 웨이브만 빨리 넘기고 보스 처치와 기체 피격은 실제 탄 충돌로 동시에 일으킨다.
+                for (var tick = 0; tick < 2400 && session.Director.Phase != StagePhase.Boss; tick++)
+                {
+                    world.ClearBullets();
+                    foreach (var enemy in world.GetComponentsInChildren<EnemyUnit>()) enemy.TakeDamage(enemy.Health);
+                    session.Advance(default, Step);
+                }
+                Assert.That(session.Director.Phase, Is.EqualTo(StagePhase.Boss));
+                session.Advance(default, 1f);
+                var boss = session.Director.Boss;
+                var pilot = session.Pilot;
+                var art = pilot.GetComponent<SpriteRenderer>();
+                world.Fire(boss.Position, Vector2.zero, 0f, true, boss.Health);
+                world.Fire(pilot.Position, Vector2.zero, 0f, false, 1);
+                session.Advance(default, Step);
+                Assert.That(session.Director.Phase, Is.EqualTo(stage == 1 ? StagePhase.Transfer : StagePhase.Clear));
+                Assert.That(pilot.Lives, Is.EqualTo(2));
+                Assert.That(pilot.Invulnerable, Is.True);
+                Assert.That(art.color.a, Is.LessThan(0.5f));
+
+                if (stage == 1)
+                {
+                    session.TogglePause();
+                    session.Advance(default, 2f);
+                    Assert.That(art.color.a, Is.LessThan(0.5f));
+                    Assert.That(pilot.Invulnerable, Is.True);
+                    session.TogglePause();
+                }
+                session.Advance(default, 1.6f);
+                Debug.Log($"Boss {stage} recovery: invulnerable {pilot.Invulnerable}, opacity {art.color.a}");
+                Assert.That(art.sprite, Is.SameAs(session.SelectedPilot.FlightSprite(1)));
+                if (!pilot.Invulnerable && Mathf.Approximately(art.color.a, 1f)) recovered.Add(stage);
+            }
+            Assert.That(recovered, Is.EqualTo(new[] { 1, 3 }), "The damaged ship must regain normal opacity");
+        }
+
+        [UnityTest]
         public IEnumerator IdleRunLosesAllLivesAndCanRestart()
         {
             yield return SceneManager.LoadSceneAsync("Brasswind");

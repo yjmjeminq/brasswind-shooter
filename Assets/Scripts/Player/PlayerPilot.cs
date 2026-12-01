@@ -104,6 +104,12 @@ namespace Brasswind
             art.enabled = Alive;
         }
 
+        public void AdvanceRecovery(float delta)
+        {
+            invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
+            RefreshArt();
+        }
+
         private void RefreshWeaponField()
         {
             if (weaponField == null) return;
@@ -156,10 +162,9 @@ namespace Brasswind
             if (!Alive) return;
 
             PreviousPosition = Position;
-            invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
+            AdvanceRecovery(delta);
             bombFieldTime = Mathf.Max(0f, bombFieldTime - delta);
             fieldAngle = Mathf.Repeat(fieldAngle + delta * 92f, 360f);
-            RefreshArt();
             transform.position = ClampPosition(Position + input.Move * (kit.moveSpeed * delta));
             if (steam != null) steam.Advance(delta, HitsTaken * .44f);
             nextShot -= delta;

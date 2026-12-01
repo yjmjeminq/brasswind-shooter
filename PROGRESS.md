@@ -59,12 +59,21 @@
 | 폭발 프레임 | 8장의 PNG를 각각 한 스프라이트로 가져와 중심과 크기를 통일 | 실제 Windows 8프레임과 원본 윤곽 대조, 새 프로젝트에서 씬 생성 및 EditMode 33개 통과 | 아래 폭발 기록 |
 | 교체용 배경 | 9개 배경의 투명 여백·피벗·아틀라스 패킹 확인 | Windows의 진입·스크롤 화면 36쌍 대조 | 아래 배경 교체 기록 |
 | 연속 출격 | 한 번 실행한 Windows 게임에서 두 파일럿으로 번갈아 16회 플레이 | 최종 클리어 14회, 게임오버 2회, 결과 화면에서 재시작 16회 | [출격별 실제 창](Logs/CampaignSoak/20261201-203524-b4407b26/REVIEW.md) |
+| 보스 처치와 동시 피격 | 스테이지 전환·최종 클리어에서도 피격 점멸과 무적 시간이 끝나도록 수정 | 수정 전 증상 재현, EditMode 33개·PlayMode 9개·Windows 9개 통과 | [기체 밝기 전후 비교](Logs/BossRecovery-Evidence/ship-comparison.png) |
 
 </details>
 
+## 보스와 같은 순간에 맞은 기체
+
+- **한 일** — 보스에게 마지막 탄이 명중한 순간 기체도 맞으면, 스테이지 전환과 최종 클리어 화면에서 피격 점멸이 멈추던 문제를 고쳤다. 게임을 일시정지한 동안에는 무적 시간도 함께 멈춘다.
+- **검증 결과** — 1스테이지 윤해린과 3스테이지 서미나 모두 피격 직후 불투명도는 38%였다. 1.6초 뒤 수정 전에는 둘 다 38%에 머물렀고, 수정 후에는 손상 1단계 그림을 유지하면서 100%로 돌아왔다. 실제 Windows 화면에서 기체와 옆 하늘을 각각 대조했다. [수정 전 XML](Logs/BossRecovery-Evidence/before/Windows.xml) · [수정 후 XML](Logs/BossRecovery-Evidence/after/Windows.xml) · [화면 측정](Logs/BossRecovery-Evidence/measurements.json)
+- **실패·보류** — 동시 피격은 웨이브를 앞당긴 통제 검사에서 실제 탄 충돌로 재현했다. 수정 전에는 에디터와 Windows에서 해당 회귀 검사에 실패했다. 수정 후 batchmode 컴파일, EditMode 33개, PlayMode 9개, 독립 Windows 테스트 9개, x64 빌드가 통과했다. [컴파일](Logs/BossRecovery-Compile.log) · [EditMode](Logs/BossRecovery-EditMode.xml) · [PlayMode](Logs/BossRecovery-PlayMode.xml) · [Windows](Logs/BossRecovery-PlayerTests.xml) · [빌드](Logs/BossRecovery-Build.log)
+- **일반 실행 파일** — 선택 카드의 테두리로 실제 조종사를 확인했다. 키 입력만으로 윤해린은 78.36초, 서미나는 72.75초에 마지막 보스를 격파하고 R로 재시작했다. 서미나는 앞선 출격에서 3스테이지 게임오버와 재시작도 확인했다. 자동 입력 도구에 잘못 지정한 조종사 번호는 수정했고, 번호를 바로잡기 전의 출격은 이 수치에서 제외했다. [윤해린](Logs/ReleaseInput/BossRecovery-Pilot1-Yun/run.json) · [서미나](Logs/ReleaseInput/BossRecovery-Pilot2-Seo-02/run.json) · [게임오버 기록](Logs/ReleaseInput/BossRecovery-Pilot2-Seo/run.json)
+- **내가 아침에 직접 해야 할 일** — 없음.
+
 ## 한 Windows 프로세스에서 연속 출격
 
-- **한 일** — 22분 23초 동안 일반 Windows 빌드를 실행한 채로 윤해린과 서미나를 번갈아 선택했다. 매 출격 후 R로 재시작하고 Esc와 Tab으로 선택 화면에 돌아갔다. 실행 파일과 데이터 141개의 SHA-256이 제공 빌드와 일치한다. [출격별 결과와 실행 로그](Logs/CampaignSoak/20261201-203524-b4407b26/REVIEW.md)
+- **한 일** — 22분 23초 동안 일반 Windows 빌드를 실행한 채로 윤해린과 서미나를 번갈아 선택했다. 매 출격 후 R로 재시작하고 Esc와 Tab으로 선택 화면에 돌아갔다. 실행 파일과 데이터 141개의 SHA-256이 검수 당시 빌드 `b4407b26`과 일치한다. [출격별 결과와 실행 로그](Logs/CampaignSoak/20261201-203524-b4407b26/REVIEW.md)
 - **검증 결과** — 두 파일럿 모두 8회 중 7회 마지막 보스를 격파했고 1회씩 3스테이지에서 게임오버가 됐다. 16회 모두 재시작했다. 선택·일시정지·결과·재시작 화면 64장의 고정 영역을 대조했다. 세 번째 출격부터 선택 화면의 프로세스 전용 메모리는 360.66~360.99 MiB, 핸들은 705~707개였다. [검사 수치](Logs/CampaignSoak/20261201-203524-b4407b26/verified.json) · [게임오버](Logs/CampaignSoak/20261201-203524-b4407b26/09-Yun/09-gameover.png) · [재시작](Logs/CampaignSoak/20261201-203524-b4407b26/10-Seo/10-restart.png)
 - **실패·보류** — 무음으로 실행했다. 스피커에서 들리는 효과음의 음량과 키보드 조작감은 검증 안 됨.
 - **내가 아침에 직접 해야 할 일** — 조작감과 음량은 첫 출격에서 직접 확인할 수 있다.
