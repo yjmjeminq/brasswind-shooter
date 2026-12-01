@@ -42,6 +42,14 @@
 | 일시정지 연출 | 폭발 섬광과 배기 증기가 게임 시간에 맞춰 멈추고 재개 | 수정 전 두 현상 재현, EditMode 30개, PlayMode 6개, Windows 5개, 일반 실행 파일 픽셀 대조 | 아래 일시정지 기록 |
 | 화면 크기별 UI 검수 | 같은 커밋에서 캡처한 초상화·HUD·버튼과 Windows 실측 화면 비교 | 5개 창 크기 13회, 455영역 대조, 결함 예시 4종 검출 | 아래 화면 대조 기록 |
 | 반복 출격 | 한 게임 세션에서 두 조종사를 번갈아 12회 선택·출격·중단 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 반복 출격 기록 |
+| 교체 및 메뉴 재실행 | 이미지·음원 슬롯과 추가 빌드 씬을 보존 | 메뉴 2회, 교체 사본 Windows 실행, 원본 컴파일·EditMode 30개·씬 생성·빌드 통과 | 아래 교체 검수 기록 |
+
+## 인스펙터 교체와 씬 생성 메뉴 검수
+
+- **한 일** — 생성 메뉴가 시작 씬을 앞으로 가져오고, 기존에 빌드 목록에 있던 다른 씬의 순서와 활성 상태를 보존하도록 수정했다.
+- **검증 결과** — 프로젝트 사본의 인스펙터 직렬화 필드로 해린의 기체·초상화 3단계를 미나 그림으로 바꾸고 사운드 슬롯 4개를 비웠다. 항만 스테이지에는 임의 음원을 지정했다. 메뉴를 두 번 실행하고 새 Windows 테스트 플레이어에서 캐릭터의 샷·차지·폭탄·피격 두 번과 교체한 그림을 확인했다. [메뉴 검증](Logs/InspectorSwap-EditMode.xml) · [PlayMode](Logs/InspectorSwap-PlayMode.xml) · [Windows 테스트](Logs/InspectorSwap-PlayerTests.xml) · [정상 기체](Logs/InspectorSwap-Frames/swapped-normal.png) · [손상 2](Logs/InspectorSwap-Frames/swapped-damage-2.png)
+- **실패·보류** — 기존 메뉴가 활성 전시 씬과 비활성 작업 씬을 빌드 목록에서 삭제하는 현상을 사본에서 재현했다. 수정 후 메뉴를 두 번 실행해도 세 씬과 각각의 활성 상태가 보존됐다. [수정 전](Logs/SceneListBefore-EditMode.xml) · [수정 후](Logs/SceneList-EditMode.xml) · [본 프로젝트 컴파일](Logs/SceneEntries-Compile.log) · [EditMode 30개](Logs/SceneEntries-EditMode.xml) · [씬 생성](Logs/SceneEntries-Scene.log) · [Windows 빌드](Logs/SceneEntries-Build.log)
+- **내가 아침에 직접 해야 할 일** — 본 프로젝트에는 두 파일럿의 실제 기본 그림이 연결되어 있다. 원하는 슬롯만 인스펙터에서 교체할 수 있다.
 
 ## 반복 출격 및 오브젝트 풀 검수
 

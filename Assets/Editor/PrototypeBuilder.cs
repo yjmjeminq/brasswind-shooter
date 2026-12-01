@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -36,7 +37,11 @@ namespace Brasswind.Editor
             else
                 BuildScene();
 
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            // 시작 씬만 앞에 두고 사용자가 추가한 씬의 순서와 활성 상태를 보존한다.
+            var buildScenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            buildScenes.RemoveAll(entry => entry.path == ScenePath);
+            buildScenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = buildScenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log($"Brasswind scene ready: {ScenePath}");
         }
