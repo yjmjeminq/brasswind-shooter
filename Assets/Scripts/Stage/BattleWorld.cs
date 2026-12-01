@@ -127,16 +127,26 @@ namespace Brasswind
 
         public void Advance(float delta, PlayerPilot pilot)
         {
-            BombFlash = Mathf.Max(BombFlash - delta * 2.8f, 0f);
+            foreach (var enemy in enemies)
+            {
+                if (enemy.Defeated) continue;
+
+                enemy.Advance(delta, this, pilot.Position);
+                if (SweptHit.Circle(enemy.PreviousPosition, enemy.Position, pilot.PreviousPosition,
+                    pilot.Position, enemy.Radius + PlayerPilot.HitRadius, out _)) pilot.TryHit(this);
+            }
+
+            for (var index = bullets.Count - 1; index >= 0; index--)
+            {
+                var bullet = bullets[index];
+                bullet.Advance(delta);
+                var hit = bullet.Friendly ? HitEnemy(bullet) : HitPilot(bullet, pilot);
+                if (hit || Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
+            }
+
             for (var index = enemies.Count - 1; index >= 0; index--)
             {
                 var enemy = enemies[index];
-                if (!enemy.Defeated)
-                {
-                    enemy.Advance(delta, this, pilot.Position);
-                    if (SweptHit.Circle(enemy.PreviousPosition, enemy.Position, pilot.PreviousPosition,
-                        pilot.Position, enemy.Radius + PlayerPilot.HitRadius, out _)) pilot.TryHit(this);
-                }
                 if (!enemy.Defeated && !enemy.Escaped) continue;
 
                 if (enemy.Defeated)
@@ -150,14 +160,12 @@ namespace Brasswind
                 else enemyPool.Return(enemy);
             }
 
-            for (var index = bullets.Count - 1; index >= 0; index--)
-            {
-                var bullet = bullets[index];
-                bullet.Advance(delta);
-                var hit = bullet.Friendly ? HitEnemy(bullet) : HitPilot(bullet, pilot);
-                if (hit || Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
-            }
+            AdvanceCosmetics(delta);
+        }
 
+        public void AdvanceCosmetics(float delta)
+        {
+            BombFlash = Mathf.Max(BombFlash - delta * 2.8f, 0f);
             for (var index = effects.Count - 1; index >= 0; index--)
             {
                 var effect = effects[index];
@@ -174,7 +182,7 @@ namespace Brasswind
             var firstTime = float.PositiveInfinity;
             foreach (var enemy in enemies)
             {
-                if (enemy.Defeated || !SweptHit.Circle(bullet.PreviousPosition, bullet.Position,
+                if (enemy.Defeated || enemy.Escaped || !SweptHit.Circle(bullet.PreviousPosition, bullet.Position,
                     enemy.PreviousPosition, enemy.Position, bullet.Radius + enemy.Radius, out var entry)) continue;
 
                 if (bullet.Pierces)

@@ -1,0 +1,234 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Brasswind.Tests
+{
+    public sealed class FlightPlayTests
+    {
+        private const float Step = 1f / 60f;
+        private static readonly Vector2[] Moves =
+        {
+            Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down,
+            new(-1, -1), new(-1, 1), new(1, -1), new(1, 1)
+        };
+
+        [UnityTest]
+        public IEnumerator IdleRunLosesAllLivesAndCanRestart()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            session.enabled = false;
+            Assert.That(session.State, Is.EqualTo(RunState.Selection));
+            yield return Capture("01-pilot-select");
+            session.Select(1);
+            yield return Capture("02-pilot-two");
+            session.BeginRun();
+
+            for (var i = 0; i < 3600 && session.State == RunState.Playing; i++)
+            {
+                session.Advance(default, Step);
+                if (i % 60 == 0) yield return null;
+            }
+
+            Assert.That(session.State, Is.EqualTo(RunState.GameOver));
+            Assert.That(session.Pilot.HitsTaken, Is.EqualTo(3));
+            yield return Capture("06-game-over");
+            session.BeginRun();
+            yield return Capture("07-restart");
+            Assert.That(session.Pilot.Lives, Is.EqualTo(3));
+            Assert.That(session.Pilot.Bombs, Is.EqualTo(session.SelectedPilot.weapons.startingBombs));
+            Assert.That(session.Score, Is.Zero);
+            Assert.That(session.Director.Number, Is.EqualTo(1));
+            session.TogglePause();
+            yield return Capture("05-pause");
+            session.Advance(new FlightInput(Vector2.right, fire: true), 2f);
+            Assert.That(session.Director.Phase, Is.EqualTo(StagePhase.Intro));
+            session.TogglePause();
+            session.Advance(default, 2f);
+            Assert.That(session.Director.Phase, Is.EqualTo(StagePhase.Waves));
+            session.OpenSelection();
+            Assert.That(session.State, Is.EqualTo(RunState.Selection));
+        }
+
+        [UnityTest]
+        public IEnumerator BothPilotsCanClearAllStagesUsingMovementAndWeapons()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            var threats = new List<Bullet>();
+            var enemies = new List<EnemyUnit>();
+
+            for (var pilot = 0; pilot < 2; pilot++)
+            {
+                session.OpenSelection();
+                session.Select(pilot);
+                session.BeginRun();
+                var usedBomb = false;
+                var releasedCharge = false;
+                var bossPhases = 0;
+                var frames = 0;
+                var bossCapture = false;
+                var bombCapture = false;
+                var lastCapturedStage = 1;
+                for (; frames < 7200 && session.State == RunState.Playing; frames++)
+                {
+                    var director = session.Director;
+                    var flying = director.CombatActive;
+                    bool charge = flying && director.Number == 1 && director.Phase == StagePhase.Waves &&
+                        frames >= 120 && frames <= 195;
+                    if (flying && !charge && session.Pilot.ChargeFraction >= 0.99f) releasedCharge = true;
+                    if (director.Phase == StagePhase.Boss) bossPhases |= 1 << director.Boss.Phase;
+
+                    var move = Vector2.zero;
+                    var bomb = false;
+                    if (flying)
+                    {
+                        world.GetComponentsInChildren(true, threats);
+                        world.GetComponentsInChildren(true, enemies);
+                        move = ChooseMove(session, enemies, threats, out var risk);
+                        if ((!usedBomb && director.Number == 1 && director.Phase == StagePhase.Boss && director.Boss.Phase == 2)
+                            || risk > 3f && !session.Pilot.Invulnerable)
+                        {
+                            bomb = session.Pilot.Bombs > 0;
+                            usedBomb |= bomb;
+                        }
+                    }
+
+                    if (pilot == 0 && frames == 390) yield return Capture("03-flight");
+                    if (pilot == 0 && !bossCapture && director.Phase == StagePhase.Boss && director.Boss.Phase == 2)
+                    {
+                        yield return Capture("04-boss");
+                        bossCapture = true;
+                    }
+                    if (pilot == 0 && director.Number > lastCapturedStage && director.Phase == StagePhase.Waves)
+                    {
+                        yield return Capture($"08-stage-{director.Number}");
+                        lastCapturedStage = director.Number;
+                    }
+
+                    session.Advance(new FlightInput(move, fire: true, charge: charge, bomb: bomb), Step);
+                    if (pilot == 0 && bomb && !bombCapture)
+                    {
+                        yield return Capture("10-bomb");
+                        bombCapture = true;
+                    }
+                    if (frames % 36 == 0) yield return null;
+                }
+
+                Debug.Log($"Pilot {pilot + 1}: {session.State}, stage {session.Director.Number}, " +
+                    $"phase {session.Director.Phase}, lives {session.Pilot.Lives}, score {session.Score}, simulation frames {frames}");
+                Assert.That(releasedCharge, Is.True, "Charge input never reached release");
+                Assert.That(usedBomb, Is.True, "Bomb path was not exercised");
+                Assert.That(session.State, Is.EqualTo(RunState.Clear));
+                Assert.That(session.Director.Number, Is.EqualTo(3));
+                Assert.That(session.Score, Is.GreaterThanOrEqualTo(13500));
+                Assert.That(bossPhases, Is.EqualTo(14), "Expected to see all three boss phases");
+                if (pilot == 0)
+                {
+                    session.Advance(default, 0.65f);
+                    yield return Capture("09-clear");
+                }
+            }
+        }
+
+        private static IEnumerator Capture(string name)
+        {
+            var directory = System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SHOTS");
+            if (Application.isEditor || string.IsNullOrEmpty(directory)) yield break;
+
+            yield return new WaitForEndOfFrame();
+            var texture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = null;
+                texture.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0);
+                texture.Apply();
+                var middle = texture.GetPixel(texture.width / 2, texture.height / 2);
+                var upper = texture.GetPixel(texture.width / 4, texture.height * 3 / 4);
+                var lower = texture.GetPixel(texture.width / 4, texture.height / 4);
+                Assert.That(middle.maxColorComponent + upper.maxColorComponent + lower.maxColorComponent,
+                    Is.GreaterThan(0.05f), $"No rendered frame for {name}");
+                Directory.CreateDirectory(directory);
+                File.WriteAllBytes(Path.Combine(directory, name + ".png"), texture.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                Object.Destroy(texture);
+            }
+        }
+
+        private static Vector2 ChooseMove(ShooterSession session, List<EnemyUnit> enemies, List<Bullet> threats,
+            out float minimumRisk)
+        {
+            var pilot = session.Pilot;
+            var start = pilot.Position;
+            var kit = session.SelectedPilot.weapons;
+            EnemyUnit target = null;
+            var priority = float.PositiveInfinity;
+            foreach (var enemy in enemies)
+            {
+                if (!enemy.gameObject.activeSelf || enemy.Defeated || enemy.Position.x < start.x + 0.65f) continue;
+                var value = Mathf.Abs(start.y - enemy.Position.y) * 0.45f + (enemy.Position.x - start.x) * 0.29f;
+                if (value >= priority) continue;
+                priority = value;
+                target = enemy;
+            }
+
+            var best = Vector2.zero;
+            var bestScore = float.PositiveInfinity;
+            minimumRisk = float.PositiveInfinity;
+            var boss = session.Director.Phase == StagePhase.Boss;
+            var desired = new Vector2(boss ? 0.45f : -4.0f, 0f);
+            if (target != null)
+            {
+                var travel = Mathf.Max(0f, target.Position.x - desired.x) / kit.shotSpeed;
+                var targetVelocity = (target.Position - target.PreviousPosition) / Step;
+                desired.y = Mathf.Clamp(target.Position.y + targetVelocity.y * travel * 0.75f, -4.75f, 4.15f);
+            }
+
+            foreach (var move in Moves)
+            {
+                var future = Playfield.Clamp(start + move.normalized * (kit.moveSpeed * 0.22f), 0.34f);
+                future.y = Mathf.Clamp(future.y, -5.14f, 4.23f);
+                var risk = 0f;
+                foreach (var bullet in threats)
+                {
+                    if (!bullet.gameObject.activeSelf || bullet.Friendly || (bullet.Position - start).sqrMagnitude > 36f)
+                        continue;
+
+                    var end = bullet.Position + (bullet.Position - bullet.PreviousPosition) * (0.33f / Step);
+                    if (SweptHit.Circle(start, future, bullet.Position, end, bullet.Radius + 0.29f, out var impact))
+                        risk += 9f - impact * 4f;
+                }
+
+                foreach (var enemy in enemies)
+                {
+                    if (!enemy.gameObject.activeSelf || enemy.Defeated) continue;
+                    var end = enemy.Position + (enemy.Position - enemy.PreviousPosition) * (0.26f / Step);
+                    if (SweptHit.Circle(start, future, enemy.Position, end, enemy.Radius + 0.35f, out _))
+                        risk += 12f;
+                }
+
+                minimumRisk = Mathf.Min(minimumRisk, risk);
+                var difference = future - desired;
+                var cost = risk + Mathf.Abs(difference.x) * 0.22f + Mathf.Abs(difference.y) * 0.76f;
+                if (cost >= bestScore) continue;
+
+                bestScore = cost;
+                best = move;
+            }
+            return best;
+        }
+    }
+}

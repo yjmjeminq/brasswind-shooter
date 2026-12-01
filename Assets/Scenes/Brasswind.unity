@@ -876,7 +876,7 @@ MonoBehaviour:
   bossPrefab: {fileID: 5579527333066477551, guid: 1d261906379bed147a05e3f6dad06540, type: 3}
   effectPrefab: {fileID: 6880068571725006964, guid: 8f100ad5b69c8494cb2dbb637de82bf6, type: 3}
   fxAudio: {fileID: 84688401}
-  enemyBurstSound: {fileID: 0}
+  enemyBurstSound: {fileID: 8300000, guid: 7724fd5aa140fb845b9ce25f559c7394, type: 3}
 --- !u!4 &1600418164
 Transform:
   m_ObjectHideFlags: 0

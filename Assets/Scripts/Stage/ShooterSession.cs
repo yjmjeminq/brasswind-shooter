@@ -109,7 +109,11 @@ namespace Brasswind
         {
             if (Paused) return;
             if (backdrop != null) backdrop.Advance(delta);
-            if (State != RunState.Playing) return;
+            if (State != RunState.Playing)
+            {
+                world.AdvanceCosmetics(delta);
+                return;
+            }
 
             // 한 프레임의 폭탄 입력은 한 번만 소비하며 화면 지연 시에도 충돌 단계를 제한한다.
             while (delta > 0.000001f && State == RunState.Playing)

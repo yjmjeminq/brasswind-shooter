@@ -41,7 +41,7 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 99f4c2d6119959d42ae126811ed911d2, type: 3}
   - flight: {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
     portrait: {fileID: 21300000, guid: fcdbcc7ae8087da44a6e6c85b9b15e96, type: 3}
-  shotSound: {fileID: 0}
-  chargeSound: {fileID: 0}
-  bombSound: {fileID: 0}
-  hitSound: {fileID: 0}
+  shotSound: {fileID: 8300000, guid: 4dc0323f3a719524da85c1f0c5c249df, type: 3}
+  chargeSound: {fileID: 8300000, guid: bec77c08c1c97764da8b773d8e5fcff5, type: 3}
+  bombSound: {fileID: 8300000, guid: 12e9e72557ee26d42a1a7efb360bab3d, type: 3}
+  hitSound: {fileID: 8300000, guid: 3d259c64f492cf749a5588fe10040344, type: 3}

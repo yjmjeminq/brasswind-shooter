@@ -72,6 +72,7 @@ namespace Brasswind
         {
             var position = Position;
             var step = spec.speed * delta;
+            var canFire = true;
             switch (spec.movement)
             {
                 case EnemyMovement.Sine:
@@ -81,8 +82,9 @@ namespace Brasswind
                     break;
                 case EnemyMovement.Sentry:
                     var stop = spec.stopX * Playfield.HalfWidth;
+                    canFire = position.x <= stop && haltRemaining > 0f;
                     if (position.x > stop) position.x = Mathf.Max(stop, position.x - step);
-                    else if (haltRemaining > 0f) haltRemaining -= delta;
+                    else if (canFire) haltRemaining -= delta;
                     else position.x -= step * 1.25f;
                     break;
                 default:
@@ -91,6 +93,8 @@ namespace Brasswind
             }
 
             transform.position = position;
+            if (!canFire) return;
+
             fireIn -= delta;
             if (fireIn > 0f || position.x > Playfield.HalfWidth - 0.3f) return;
 

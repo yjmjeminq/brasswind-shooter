@@ -54,6 +54,49 @@ namespace Brasswind.Editor
             Debug.Log($"Brasswind Windows build succeeded: {report.summary.totalSize} bytes");
         }
 
+        public static void InstallVerifiedAssets()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            Apply(world, so =>
+            {
+                var property = so.FindProperty("enemyBurstSound");
+                if (property.objectReferenceValue == null)
+                    property.objectReferenceValue = Clip("explosionCrunch_000");
+            });
+
+            for (var i = 0; i < 2; i++)
+            {
+                var pilot = CreatePilot(i);
+                AssignDefaultCues(pilot, i);
+                EditorUtility.SetDirty(pilot);
+            }
+
+            var prefabPath = Prefabs + "/Burst.prefab";
+            var effect = PrefabUtility.LoadPrefabContents(prefabPath);
+            if (effect.transform.Find("Explosion sprite") == null)
+            {
+                ApplyExplosionArt(effect.GetComponent<BurstEffect>());
+                PrefabUtility.SaveAsPrefabAsset(effect, prefabPath);
+            }
+            PrefabUtility.UnloadPrefabContents(effect);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static AudioClip Clip(string name)
+        {
+            return AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/ThirdParty/KenneySciFi/{name}.ogg");
+        }
+
+        private static void AssignDefaultCues(PilotData data, int index)
+        {
+            if (data.shotSound == null) data.shotSound = Clip(index == 0 ? "laserSmall_000" : "laserSmall_003");
+            if (data.chargeSound == null) data.chargeSound = Clip(index == 0 ? "laserLarge_002" : "laserLarge_004");
+            if (data.bombSound == null) data.bombSound = Clip(index == 0 ? "forceField_002" : "lowFrequency_explosion_000");
+            if (data.hitSound == null) data.hitSound = Clip("impactMetal_003");
+        }
+
         private static void BuildScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -105,6 +148,7 @@ namespace Brasswind.Editor
                 Ref(so, "bossPrefab", CreateActor<BossUnit>("Boss", "ShooterEnemy", 7));
                 Ref(so, "effectPrefab", CreateEffect());
                 Ref(so, "fxAudio", cues);
+                Ref(so, "enemyBurstSound", Clip("explosionCrunch_000"));
             });
 
             var session = new GameObject("Shooter Session").AddComponent<ShooterSession>();
@@ -189,6 +233,7 @@ namespace Brasswind.Editor
                         chargeDamage = 15, chargePierces = false, bombDamage = 82, bombShield = 0.65f,
                         glow = copper, bombTint = new Color(1f, 0.56f, 0.30f)
                     };
+                AssignDefaultCues(pilot, index);
                 for (var damage = 0; damage < pilot.damageSprites.Length; damage++)
                     pilot.damageSprites[damage] = new DamageSpriteSet
                     {
@@ -359,7 +404,41 @@ namespace Brasswind.Editor
                 renderer.sharedMaterial = material;
                 var effect = root.AddComponent<BurstEffect>();
                 Apply(effect, so => Ref(so, "particles", particle));
+                ApplyExplosionArt(effect);
                 return effect;
+            });
+        }
+
+        private static void ApplyExplosionArt(BurstEffect effect)
+        {
+            var frames = new Sprite[8];
+            for (var i = 0; i < frames.Length; i++)
+            {
+                var path = $"Assets/ThirdParty/OGAPlaneExplosion/explosion_{i:00}.png";
+                if (!File.Exists(path)) return;
+
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sprite == null)
+                {
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 125f;
+                    importer.mipmapEnabled = false;
+                    importer.alphaIsTransparency = true;
+                    importer.SaveAndReimport();
+                    sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                }
+
+                frames[i] = sprite;
+            }
+
+            var renderer = Child("Explosion sprite", effect.transform).AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 13;
+            Apply(effect, so =>
+            {
+                Ref(so, "explosion", renderer);
+                Refs(so, "explosionFrames", frames);
             });
         }
 

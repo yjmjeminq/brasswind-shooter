@@ -1,87 +1,152 @@
 # 아침에 할 일
 
-- 현재 자동 검증을 위해 프로젝트를 구성 중이다.
-- 프로젝트 폴더는 `BrasswindShooter`다.
+- [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
+- [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다.
+- [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
+- [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
+- [ ] 알려진 사항을 확인한다. 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 실제 키보드로 조작하는 검사는 창 포커스가 잡히지 않아 끝까지 검증하지 못했다.
+
+## 단계별 완료 현황
+
+| 단계 | 구현 | Unity 검증 | 커밋 |
+|---|---|---|---|
+| 00 | 설치된 2D 템플릿 설정과 별도 Git 초기화 | batchmode 컴파일 통과 | `547c46f` |
+| 01 | 화면 제한 이동과 기본 샷 | 컴파일, EditMode 2개 통과 | `576b89b` |
+| 02 | 부채꼴 보조탄, 차지, 폭탄 | 컴파일, EditMode 3개 통과 | `2e49913` |
+| 03 | 3개 패럴랙스 레이어 | 컴파일, EditMode 4개 통과 | `4437e70` |
+| 04 | 적 이동 3종과 조준탄 | 컴파일, EditMode 7개 통과 | `47079a9` |
+| 05 | 탄·적·이펙트 풀링 | 컴파일, EditMode 8개 통과 | `122a2ce` |
+| 06 | 충돌·피격·무적시간·목숨 | 컴파일, EditMode 10개 통과 | `0d0b994` |
+| 07 | 시간·장소 기반 웨이브 에셋 | 컴파일, EditMode 11개 통과 | `cf1bfe1` |
+| 08 | 3단계 보스 탄막과 데이터 | 컴파일, EditMode 12개 통과 | `868c9fe` |
+| 09 | 3스테이지 진행과 난이도 상승 | 컴파일, EditMode 13개 통과 | `7f26e99` |
+| 10 | 파일럿 2종과 피격 이미지 교체 | 컴파일, EditMode 14개 통과 | `c155c52` |
+| 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
+| 최종 | 효과음·폭발 에셋, 적과 결과 연출 보정 | EditMode 16개, PlayMode 2개, Windows Player 테스트 2개 통과 | Git 마지막 커밋 |
+
+## 최종 빌드 및 검증
+
+- **한 일** — Windows x64 빌드, 원본 도형 그래픽, 각각 다른 무기를 쓰는 성인 파일럿 두 명, 3개 스테이지를 준비했다. 정지 사격 적이 정지 지점에 도착하기 전에 발사하던 문제를 수정했다. 마지막 보스가 쓰러진 뒤에도 폭발 애니메이션이 끝나도록 했으며, 같은 프레임에 받은 피격과 적 처치 점수를 모두 반영한다.
+- **검증 결과** — 두 파일럿 모두 실제 Unity 씬과 Windows 테스트 플레이어에서 이동·발사·차지·폭탄 입력으로 3스테이지를 클리어했다. Yun Haerin은 목숨 3개와 19,910점, Seo Mina는 목숨 2개와 20,030점을 기록했다. 입력 없이 진행한 별도 테스트는 목숨 3개 소진, 게임오버, 재시작 시 점수·목숨·폭탄 초기화, 일시정지와 선택 화면 복귀를 확인했다. 자동 플레이는 게임의 입력 경로에 `FlightInput`을 전달했다.
+- **생성 검증** — 기존 씬에서 빌드 메뉴를 재실행했고, 씬·프리팹·스테이지 에셋 없이 별도 복사본에서 새로 생성했다. 둘 다 통과했다. 최종 컴파일 및 테스트 로그는 [Logs](Logs)에 있다.
+- **화면 증거** — [선택](qa/screenshots/player-tests/01-pilot-select.png), [전투](qa/screenshots/player-tests/03-flight.png), [보스](qa/screenshots/player-tests/04-boss.png), [폭탄](qa/screenshots/player-tests/10-bomb.png), [게임오버](qa/screenshots/player-tests/06-game-over.png), [클리어](qa/screenshots/player-tests/09-clear.png). Windows 테스트 플레이어 화면이라 우측 하단에 Development Build 표기가 있다.
+- **실패·보류** — QA 중 스크린샷 API가 초기 모듈 구성에 없어 컴파일이 한 차례 실패했다. 프레임 버퍼 읽기로 바꾸고 최종 테스트를 통과했다. 릴리스 빌드는 백그라운드에서 6.5초 동안 실행되어 초기화 로그를 남겼다. 실물 키보드 입력과 소리의 청취 검수는 검증 안 됨. 화면 캡처에서 마지막 폭발이 남던 현상은 보정 뒤 다시 캡처해 해소를 확인했다.
+- **내가 아침에 직접 해야 할 일** — Windows 실행 파일을 열어 플레이한다. 아트·사운드 교체는 아래 슬롯이 필요할 때만 한다.
+
+## 교체용 에셋
+
+| 용도 | 권장 위치와 파일명 | Unity 설정 |
+|---|---|---|
+| 파일럿 비행 스프라이트 | `Assets/ThirdParty/CustomPilots/{Yun,Seo}/pilot_<id>_flight_<normal/damage_01/damage_02>.png` · 256×128 투명 PNG | Sprite (2D and UI), Single, 중앙 Pivot, 128 Pixels Per Unit |
+| 파일럿 초상화 | 같은 폴더의 `pilot_<id>_portrait_<normal/damage_01/damage_02>.png` · 384×456 투명 PNG | Sprite (2D and UI), Single, Full Rect |
+| 배경 | `Assets/ThirdParty/CustomStages/stage_<01/02/03>_band_<01/02/03>.png` · 1536×864 | 왼쪽과 오른쪽 끝이 이어지는 이미지. `Stage_*`의 Background Sprites에서 원경·중경·근경 순으로 연결 |
+| 적·보스·탄 | `Assets/ThirdParty/CustomCombat/` 아래에 영문 소문자와 밑줄 사용 | `Enemy_*`, `Boss_*`의 Sprite 및 Bullet 프리팹의 Friendly/Hostile Sprite에 연결 |
+| 음악·효과음 | `Assets/ThirdParty/CustomAudio/` 아래의 `stage_01_music.ogg`, `pilot_yun_shot.ogg` 형식 | Stage 에셋의 Music 및 Pilot 에셋의 Shot/Charge/Bomb/Hit Sound에 연결 |
+
+`Assets/ScriptableObjects/Pilot_Yun.asset`과 `Pilot_Seo.asset`의 **Damage Sprites**에 정상 → 손상 1 → 손상 2 순으로 넣는다. 각 단계에 Flight와 Portrait가 있다. 빈 슬롯은 앞 단계 이미지로 표시된다. 성인 파일럿의 자체 교체용 폴더는 필요한 때 만들면 된다.
+
+## 외부 에셋
+
+- [Kenney Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)의 CC0 효과음 8개를 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/KenneySciFi/LICENSE_SOURCE.txt)
+- [OpenGameArt 2D Plane Shooter Side Scrolling Game](https://opengameart.org/content/2d-plane-shooter-side-scrolling-game)의 CC0 폭발 프레임 8장을 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/OGAPlaneExplosion/LICENSE_SOURCE.txt)
+- **확인 필요** — 한국풍·스팀펑크라는 두 조건을 모두 충족하는 파일럿·기체·보스·3층 배경 세트의 출처는 확보하지 못했다. [OpenGameArt의 CC0 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)은 등각 투영이고, [itch.io의 CC0 도시 패럴랙스](https://karsiori.itch.io/free-pixel-art-city-background-pack)는 사이버펑크 테마다. 현재 기체와 배경에는 프로젝트의 도형 스프라이트를 사용했다.
 
 ## 환경 및 판단
 
-- 기존 Unity 프로젝트가 있는 상위 폴더와 분리해 새 Git 저장소를 생성했다.
-- 설치된 Unity 6000.3.27f1과 해당 에디터에 포함된 2D 템플릿을 확인했다. 2D 기본 모드를 가져오고, Built-in 렌더러와 에디터 기본 패키지로 PC 프로젝트를 구성했다.
-- 로그인, 글로벌 설치, 새 프로그램 다운로드 없이 진행한다.
+- 상위 폴더의 기존 Unity 프로젝트와 분리해 `BrasswindShooter` Git 저장소를 생성했다.
+- 설치된 Unity 6000.3.27f1의 2D 기본 편집 설정과 내장 렌더러를 사용했다. Windows에서 명령줄 컴파일이 가능했다.
+- 스테이지 작업은 처음부터 1회차씩 컴파일·EditMode 테스트·커밋을 마친 뒤 진행했다. 프로젝트에 자체 제작 C#과 원본 도형 리소스를 사용했다. CC0 다운로드 ZIP에서는 명시한 Ogg와 PNG만 추출했다.
+- 프로토타입 이름은 **Brasswind Yard Patrol**로 정했다. 첫 파일럿은 좁은 부채꼴과 관통 차지 및 긴 보호 시간, 두 번째는 넓은 부채꼴과 산탄 차지 및 높은 폭탄 피해를 갖는다.
+- 기본 조작을 단순하게 유지하기 위해 `Z` 한 키로 기본탄과 보조탄을 함께 발사한다. 풀 차지까지 채웠을 때만 `X`를 떼어 차지 공격을 낼 수 있다.
+
+## 다시 검증하기
+
+프로젝트 루트에서 아래 명령을 실행한다.
+
+```powershell
+./Tools/Verify-Unity.ps1 -Stage Local -Mode Compile
+./Tools/Verify-Unity.ps1 -Stage Local -Mode EditMode
+./Tools/Verify-Unity.ps1 -Stage Local -Mode PlayMode
+./Tools/Verify-Unity.ps1 -Stage Local -Mode PlayerTests
+./Tools/Verify-Unity.ps1 -Stage Local -Mode Scene
+./Tools/Verify-Unity.ps1 -Stage Local -Mode Build
+```
+
+## 단계별 작업 기록
 
 ## 단계 01
 
 - 한 일 — 방향키/WASD 입력, 대각선 속도 보정, 화면 경계 제한, Z 기본 샷과 발사 간격을 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 2개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 02
 
 - 한 일 — 부채꼴 보조탄, X 충전 후 발사, C 폭탄과 적탄 제거를 구현했다. 적 피해는 적 추가 단계에서 연결한다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 3개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 03
 
 - 한 일 — 세 배경 레이어를 서로 다른 속도로 움직이고, 두 타일을 이어 반복하도록 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 4개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 04
 
 - 한 일 — 직선·사인파·정지 후 사격 적과 플레이어 위치 기반 조준탄을 구현했다. 폭탄을 적 체력에 연결했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 7개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 05
 
 - 한 일 — 탄·적·입자 이펙트의 재사용 풀과 적 처치 이펙트 진입점을 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 8개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 06
 
 - 한 일 — 탄과 기체의 상대 이동 충돌, 관통탄 중복 피해 방지, 피격 점멸, 무적시간, 목숨, 적 처치 점수를 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 10개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 07
 
 - 한 일 — ScriptableObject 웨이브에 등장 시간과 위치를 지정하고 같은 시간의 편대를 누락 없이 소환하도록 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 11개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 08
 
 - 한 일 — 보스 체력·탄속·패턴 속도를 조절하는 데이터를 추가하고, 세 체력 구간에 각각 다른 탄막을 구현했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 12개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 09
 
 - 한 일 — 스테이지 에셋 형식과 웨이브→보스→다음 스테이지 흐름, 마지막 클리어 상태, 에디터 시작 스테이지 설정을 구현했다. 실제 세 에셋은 씬 생성기에서 연결한다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 13개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 10
 
 - 한 일 — 성인 파일럿 선택 흐름과 기체·초상화의 정상/손상 1/손상 2 슬롯, 무기와 사운드 교체용 필드를 연결했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 14개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
 
 ## 단계 11
 
 - 한 일 — 선택·HUD·일시정지·게임오버·재시작·클리어 UI와 한 번 클릭으로 프리팹·데이터·씬을 생성하는 메뉴를 추가했다. 첫 씬 생성과 두 파일럿·세 스테이지 연결을 확인했다.
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 16개 통과. 로그는 Logs/에 있다.
-- 실패·보류 — 개별 기능의 전체 플레이 검증은 완성 씬에서 진행한다.
+- 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.

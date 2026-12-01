@@ -40,6 +40,14 @@ namespace Brasswind.Tests
             battle.Advance(0.6f, pilot);
             Assert.That(enemy.Health, Is.EqualTo(16));
             Assert.That(enemy.Position.x, Is.LessThan(8f));
+            if (movement == EnemyMovement.Sentry)
+            {
+                Assert.That(battle.BulletCount, Is.Zero, "Sentry fired before stopping");
+                battle.Advance(1f, pilot);
+                var stopped = enemy.Position;
+                battle.Advance(0.6f, pilot);
+                Assert.That(enemy.Position, Is.EqualTo(stopped));
+            }
             Assert.That(battle.BulletCount, Is.EqualTo(1));
             Assert.That(enemy.Position.y, movement == EnemyMovement.Sine ? Is.Not.EqualTo(0f) : Is.EqualTo(0f));
             Assert.That(EnemyUnit.Aim(new Vector2(3f, 4f), Vector2.zero), Is.EqualTo(new Vector2(-0.6f, -0.8f)));

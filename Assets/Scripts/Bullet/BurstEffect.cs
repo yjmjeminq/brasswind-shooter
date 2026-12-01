@@ -5,13 +5,28 @@ namespace Brasswind
     public sealed class BurstEffect : MonoBehaviour
     {
         [SerializeField] private ParticleSystem particles;
+        [SerializeField] private SpriteRenderer explosion;
+        [SerializeField] private Sprite[] explosionFrames;
+        private const float Duration = 0.48f;
         private float remaining;
+        private bool animateExplosion;
 
         public void Begin(Vector2 position, Color tint, float size)
         {
             transform.position = position;
-            remaining = 0.48f;
+            remaining = Duration;
             gameObject.SetActive(true);
+            animateExplosion = explosion != null && explosionFrames != null && explosionFrames.Length > 0 && size >= 0.21f;
+            if (explosion != null)
+            {
+                explosion.transform.localScale = Vector3.one * (size * 4f);
+                explosion.enabled = animateExplosion;
+                if (animateExplosion)
+                {
+                    explosion.sprite = explosionFrames[0];
+                    explosion.color = new Color(1f, 0.95f, 0.83f, 0.8f);
+                }
+            }
             if (particles == null) return;
 
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -23,6 +38,13 @@ namespace Brasswind
         public bool Advance(float delta)
         {
             remaining -= delta;
+            if (animateExplosion)
+            {
+                var frame = Mathf.FloorToInt((Duration - remaining) * 20f);
+                explosion.enabled = frame < explosionFrames.Length;
+                if (explosion.enabled) explosion.sprite = explosionFrames[frame];
+            }
+
             return remaining <= 0f;
         }
     }

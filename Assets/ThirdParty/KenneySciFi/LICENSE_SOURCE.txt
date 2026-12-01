@@ -1,0 +1,8 @@
+Kenney — Sci-fi Sounds, version 1.0
+출처: https://kenney.nl/assets/sci-fi-sounds
+라이선스: CC0 1.0 Universal
+라이선스 원문: https://creativecommons.org/publicdomain/zero/1.0/
+확인 날짜: 2026-12-01
+
+공식 다운로드에서 Audio/ 폴더의 Ogg 파일 여덟 개를 사용한다.
+제작자: Kenney
