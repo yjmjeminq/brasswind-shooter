@@ -10,6 +10,7 @@ namespace Brasswind
         private static readonly Color Violet = new(0.84f, 0.50f, 1f);
         private BossSpec spec;
         private float fireIn;
+        private float flightAngle;
         private int volley;
 
         public int Phase => Health * 3 > MaxHealth * 2 ? 1 : Health * 3 > MaxHealth ? 2 : 3;
@@ -20,6 +21,7 @@ namespace Brasswind
             spec = config;
             if (steam != null) steam.Clear();
             fireIn = 0.65f;
+            flightAngle = 0f;
             volley = 0;
             Begin(new Vector2(Playfield.HalfWidth + 2.2f, 0f), spec.health, spec.score, spec.radius,
                 projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
@@ -30,7 +32,9 @@ namespace Brasswind
             const float anchor = 7.5f;
             var position = Position;
             position.x = Mathf.MoveTowards(position.x, anchor, 4f * delta);
-            position.y = Mathf.Sin(Age * (1.05f + Phase * 0.12f)) * spec.verticalTravel;
+            // 패턴이 바뀌어도 현재 비행 각도에서 이어서 움직인다.
+            flightAngle = Mathf.Repeat(flightAngle + delta * (1.05f + Phase * 0.12f), 2f * Mathf.PI);
+            position.y = Mathf.Sin(flightAngle) * spec.verticalTravel;
             transform.position = position;
             if (steam != null && spec.emitsSteam) steam.Advance(delta, .45f + Phase*.15f);
             if (position.x > anchor + 0.05f) return;

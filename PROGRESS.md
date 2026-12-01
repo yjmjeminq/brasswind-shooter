@@ -37,6 +37,14 @@
 | 초상화 재검수 | 얼굴·제복 구분, 손상 표지와 윤곽선 정리 | 신규 씬 생성 시 6장 재생성 확인, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 초상화 기록 |
 | 증기 입자 | 기관차 굴뚝과 손상 기체의 배기구, CC0 이미지 1장 연결 | 신규 씬 생성, 수정 후 컴파일, EditMode 28개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 증기 검수 기록 |
 | 전투 표시와 효과음 | 피격 중심 리벳·충전 완료 표시·보스 패턴 경계·키보드 복귀 | EditMode 29개, PlayMode 4개, Windows 테스트 3개 통과 | 아래 전투 표시 검수 기록 |
+| 보스 비행 | 체력 경계에서 한 프레임에 수직으로 튀던 현상 수정 | 수정 전 재현, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개, x64 빌드 통과 | 아래 보스 비행 기록 |
+
+## 보스 비행 경로 검수
+
+- **한 일** — 보스가 체력 경계를 통과할 때 기존 위치에서 비행을 이어가고, 다음 패턴에서는 속도만 바뀌도록 수정했다. 풀에서 재사용할 때는 비행 각도를 초기화한다.
+- **검증 결과** — 60fps에서 비행 10초 뒤 패턴을 바꾸는 실험으로 전환 프레임의 수직 이동이 2.3304에서 0.0296 월드 단위로 줄었다. 1280×720에서 약 140픽셀에서 2픽셀로 줄어든 값이다. 다음 패턴 전환은 0.0086 단위였다. [수정 전 재현](Logs/ArcBefore-EditMode.xml) · [컴파일](Logs/Arc-Compile.log) · [EditMode 30개](Logs/Arc-EditMode.xml) · [PlayMode 4개](Logs/Arc-PlayMode.xml) · [Windows 테스트 3개](Logs/Arc-PlayerTests.xml) · [x64 빌드](Logs/Arc-Build.log)
+- **실패·보류** — 직전 빌드의 일반 창에서 윤해린을 조작한 두 차례는 3스테이지에서 게임오버였다. 각각 재시작은 동작했다. 자동 조작의 패배 원인과 보스 경로 결함의 인과 관계는 확인되지 않았다. [첫 시도](Logs/ReleaseInput/Preview-Yun/run.json) · [두 번째 시도](Logs/ReleaseInput/Preview-Yun-02/run.json)
+- **내가 아침에 직접 해야 할 일** — 보스 체력이 막대의 구분선에 닿을 때 비행 방향이 자연스럽게 이어지는지 볼 수 있다.
 
 ## 전투 표시 및 효과음 검수
 
