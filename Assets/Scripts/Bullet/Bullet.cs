@@ -1,0 +1,28 @@
+using UnityEngine;
+
+namespace Brasswind
+{
+    public sealed class Bullet : MonoBehaviour
+    {
+        private Vector2 velocity;
+        public bool Friendly { get; private set; }
+        public int Damage { get; private set; }
+        public Vector2 Position => transform.position;
+        public Vector2 PreviousPosition { get; private set; }
+
+        public void Launch(Vector2 origin, Vector2 direction, float speed, bool friendly, int damage)
+        {
+            transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
+            PreviousPosition = origin;
+            velocity = direction * speed;
+            Friendly = friendly;
+            Damage = damage;
+        }
+
+        public void Advance(float delta)
+        {
+            PreviousPosition = Position;
+            transform.position = Position + velocity * delta;
+        }
+    }
+}
