@@ -16,6 +16,7 @@ import zipfile
 
 import win32event
 import win32process
+from review_frames import failures, measure
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,7 +128,14 @@ def run_cycle(editor, until, index, folder):
         if path.stat().st_mtime < started.timestamp() or header[1:4] != b"PNG" or (
                 int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) != (width, height):
             raise RuntimeError(f"Missing or stale frame at the requested resolution. {path}")
-    state.update(finished=now().isoformat(), passed=int(report.get("passed")), captures=len(SCREENS))
+    scores = measure(revision, shots)
+    visual = prefix.with_suffix(".ui.json")
+    visual.write_text(json.dumps(scores, indent=2), encoding="utf-8")
+    missing = failures(scores)
+    if missing:
+        raise RuntimeError(f"Rendered UI differs in {', '.join(missing)}. {visual}")
+    state.update(finished=now().isoformat(), passed=int(report.get("passed")),
+                 captures=len(SCREENS), uiChecks=len(scores), uiReport=str(visual))
     with (folder / "cycles.jsonl").open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(state, ensure_ascii=False) + "\n")
     write_status(state="round_passed", **state)
