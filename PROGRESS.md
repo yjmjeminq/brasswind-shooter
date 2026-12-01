@@ -26,6 +26,14 @@
 | 이동 재검수 | 두 파일럿의 기체 전체를 화면 안으로 제한 | 컴파일, EditMode 18개 통과 | `567b213` |
 | 손상 표시 재검수 | 전투 HUD 초상화, 손상·재시작·시작 스테이지 확인 | 컴파일, EditMode 18개, PlayMode 3개, Windows Player 2개 통과 | `e89065e` |
 | 추가 에셋 및 최종 확인 | 황동 기계 나비 적, 씬 신규 생성, Windows x64 실행 | 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개 통과 | 아래 최종 확인 기록 |
+| 아트 재제작 | 원본 도형 29장, 보스 3종과 장소별 배경 재제작 | 신규 씬 생성, 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 아트 검수 기록 |
+
+## 아트 검수 · 기체, 인물, 보스와 배경
+
+- **한 일** — 두 기체의 날개와 추진부를 단발 매형기와 쌍동 구조기로 그렸다. 두 파일럿의 초상화·피격 상태, 철도 보스의 연결봉, 항만 보스의 비늘, 주조소 보스의 천문 고리를 제작했다. 세 지역에는 철교·기와지붕, 항만 기중기·돛배, 주조로·관측탑을 각각 배치했다. 이후 사용자가 바꾼 슬롯을 보호하기 위해 깨끗한 사본에서 C#으로 29장 PNG를 생성한 뒤 원본과 이름이 일치하는 파일만 반영했다.
+- **검증 결과** — [신규 씬 생성](Logs/GeometryFresh-Scene.log), [EditMode 19개](Logs/Geometry-EditMode.xml), [PlayMode 3개](Logs/Geometry-PlayMode.xml), [Windows 테스트 2개](Logs/Geometry-PlayerTests.xml), [Windows 빌드](Logs/Geometry-Build.log) 통과. [조종사](qa/screenshots/player-tests/01-pilot-select.png), [철도](qa/screenshots/player-tests/04-boss.png), [항만](qa/screenshots/player-tests/04-boss-2.png), [주조소](qa/screenshots/player-tests/04-boss-3.png) 실전 화면을 저장했다.
+- **실패·보류** — 항만 보스전 캡처에서 배경 타일 양 끝에 태양이 동시에 보였다. Windows 개발 빌드 표식과 하단 키 안내도 일부 겹친다. 다음 검수에서 수정한다.
+- **내가 아침에 직접 해야 할 일** — 상단 Windows 실행 파일에서 두 번째 기체까지 선택해 볼 수 있다.
 
 ## 최종 확인 · 황동 기계 나비와 출시 빌드
 

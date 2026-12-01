@@ -105,7 +105,7 @@ namespace Brasswind.Tests
                 var releasedCharge = false;
                 var bossPhases = 0;
                 var frames = 0;
-                var bossCapture = false;
+                var lastCapturedBoss = 0;
                 var bombCapture = false;
                 var lastCapturedStage = 1;
                 for (; frames < 7200 && session.State == RunState.Playing; frames++)
@@ -133,10 +133,11 @@ namespace Brasswind.Tests
                     }
 
                     if (pilot == 0 && frames == 390) yield return Capture("03-flight");
-                    if (pilot == 0 && !bossCapture && director.Phase == StagePhase.Boss && director.Boss.Phase == 2)
+                    if (pilot == 1 && frames == 390) yield return Capture("03-flight-seo");
+                    if (pilot == 0 && director.Number > lastCapturedBoss && director.Phase == StagePhase.Boss && director.Boss.Phase == 2)
                     {
-                        yield return Capture("04-boss");
-                        bossCapture = true;
+                        yield return Capture(director.Number == 1 ? "04-boss" : $"04-boss-{director.Number}");
+                        lastCapturedBoss = director.Number;
                     }
                     if (pilot == 0 && director.Number > lastCapturedStage && director.Phase == StagePhase.Waves)
                     {
