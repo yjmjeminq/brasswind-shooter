@@ -33,6 +33,14 @@
 | 무기 연출 | 실제 포구에서 샷·충전 표시, 파일럿별 보호막·충격파 | 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 무기·키 입력 기록 |
 | 장소별 배경 보강 | 철도역·급수탑·열차, 항만 수리 도크·작업선, 주조소 용광로 | 960×540 실루엣 대조, 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 축소 화면 기록 |
 | 초상화 재검수 | 얼굴·제복 구분, 손상 표지와 윤곽선 정리 | 신규 씬 생성 시 6장 재생성 확인, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 초상화 기록 |
+| 증기 입자 | 기관차 굴뚝과 손상 기체의 배기구, CC0 이미지 1장 연결 | 신규 씬 생성, 수정 후 컴파일, EditMode 28개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 증기 검수 기록 |
+
+## 증기 입자 검수
+
+- **한 일** — 첫 보스의 굴뚝과 피격된 기체의 엔진에서 증기가 흩어지도록 했다. 정상 기체와 다른 두 보스는 증기를 내지 않는다. 파일럿과 보스 프리팹의 Steam vent에서 위치와 흐르는 방향을, Steam 머티리얼에서 이미지를 교체할 수 있다.
+- **검증 결과** — [기관차 전투 화면](qa/screenshots/player-tests/04-boss.png)에 굴뚝에서 퍼지는 입자가 보인다. 피격 전 0개, 피격 후 생성, 새 게임 시작 후 0개를 확인했다. [신규 씬 생성](Logs/Steam-FreshScene.log), 수정 후 [컴파일](Logs/SteamFix-Compile.log), [EditMode 28개](Logs/SteamFix-EditMode.xml), [PlayMode 3개](Logs/SteamFix-PlayMode.xml), [Windows 테스트 2개](Logs/SteamFix-PlayerTests.xml), [Windows 빌드](Logs/SteamFix-Build.log) 통과.
+- **실패·보류** — 첫 컴파일에서 EmitParams의 회전 속성 이름이 잘못되어 수정했다. 첫 입자 테스트가 0개를 반환해 [Unity 상태별 실험](Logs/Steam-Probe.log)으로 재현했다. 정지된 시스템을 처음 방출할 때 초기화한 뒤 다시 통과했다.
+- **내가 아침에 직접 해야 할 일** — 첫 보스 굴뚝 위나 피격 뒤 기체 꼬리 쪽에서 확인할 수 있다.
 
 ## 초상화 검수
 
@@ -233,3 +241,4 @@
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 16개 통과. 로그는 Logs/에 있다.
 - 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
+- Kenney의 Particle Pack에서 원본 PNG 한 장을 가져와 회색 밝기를 알파로 가져오는 임포트 설정을 적용했다. 저작자가 올린 두 페이지에서 CC0를 확인했다. [Kenney](https://kenney.nl/assets/particle-pack) · [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites) · [출처 및 라이선스 기록](Assets/ThirdParty/KenneyParticles/LICENSE_SOURCE.txt)

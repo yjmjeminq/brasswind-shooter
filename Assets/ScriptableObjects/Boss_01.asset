@@ -23,6 +23,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 1d6eb55b5c1a7ad40a1215ad8a469bb4, type: 3}
   framesPerSecond: 9
   tint: {r: 1, g: 1, b: 1, a: 1}
+  emitsSteam: 1
   health: 182
   score: 2800
   radius: 1.15

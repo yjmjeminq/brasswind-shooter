@@ -78,16 +78,38 @@ namespace Brasswind.Editor
             try
             {
                 var pilot = pilotRoot.GetComponent<PlayerPilot>();
-                var current = new SerializedObject(pilot).FindProperty("weaponField");
-                if (current.objectReferenceValue == null)
-                {
-                    AddWeaponRenderer(pilot);
-                    PrefabUtility.SaveAsPrefabAsset(pilotRoot, pilotPath);
-                }
+                var fields = new SerializedObject(pilot);
+                var needsWeapon = fields.FindProperty("weaponField").objectReferenceValue == null;
+                var needsSteam = fields.FindProperty("steam").objectReferenceValue == null;
+                if (needsWeapon) AddWeaponRenderer(pilot);
+                if (needsSteam) AddSteam(pilot, new Vector2(-.68f,0f), new Vector2(-1.45f,.58f));
+                if (needsWeapon || needsSteam) PrefabUtility.SaveAsPrefabAsset(pilotRoot, pilotPath);
             }
             finally
             {
                 PrefabUtility.UnloadPrefabContents(pilotRoot);
+            }
+
+            var bossPath = Prefabs + "/Boss.prefab";
+            var bossRoot = PrefabUtility.LoadPrefabContents(bossPath);
+            try
+            {
+                var boss = bossRoot.GetComponent<BossUnit>();
+                if (new SerializedObject(boss).FindProperty("steam").objectReferenceValue == null)
+                {
+                    AddSteam(boss, new Vector2(-.68f,.74f), new Vector2(1.15f,.96f));
+                    PrefabUtility.SaveAsPrefabAsset(bossRoot, bossPath);
+                    var warden = AssetDatabase.LoadAssetAtPath<BossSpec>(Data + "/Boss_01.asset");
+                    if (warden != null && warden.sprite == PrototypeArt.Enemy(0, true))
+                    {
+                        warden.emitsSteam = true;
+                        EditorUtility.SetDirty(warden);
+                    }
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(bossRoot);
             }
 
             var sine = AssetDatabase.LoadAssetAtPath<EnemySpec>(Data + "/Enemy_Sine.asset");
@@ -351,6 +373,7 @@ namespace Brasswind.Editor
                 {
                     config.displayName = bosses[index];
                     config.sprite = PrototypeArt.Enemy(index, true);
+                    config.emitsSteam = index == 0;
                     AssignBossFrames(config, index);
                     config.health = 182 + index * 69;
                     config.score = 2800 + index * 1700;
@@ -425,6 +448,7 @@ namespace Brasswind.Editor
                 var pilot = root.AddComponent<PlayerPilot>();
                 Apply(pilot, so => Ref(so, "art", renderer));
                 AddWeaponRenderer(pilot);
+                AddSteam(pilot, new Vector2(-.68f,0f), new Vector2(-1.45f,.58f));
                 return pilot;
             });
         }
@@ -445,8 +469,60 @@ namespace Brasswind.Editor
                 renderer.sortingOrder = order;
                 var unit = root.AddComponent<T>();
                 Apply(unit, so => Ref(so, "art", renderer));
+                if (unit is BossUnit boss) AddSteam(boss, new Vector2(-.68f,.74f), new Vector2(1.15f,.96f));
                 return unit;
             });
+        }
+
+        private static void AddSteam(MonoBehaviour actor, Vector2 outlet, Vector2 drift)
+        {
+            const string texturePath = "Assets/ThirdParty/KenneyParticles/smoke_06.png";
+            var importer = AssetImporter.GetAtPath(texturePath) as TextureImporter;
+            if (importer == null) return;
+            if (importer.alphaSource != TextureImporterAlphaSource.FromGrayScale)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaSource = TextureImporterAlphaSource.FromGrayScale;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = 256;
+                importer.SaveAndReimport();
+            }
+            const string materialPath = "Assets/PrototypeArt/Steam.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Sprites/Default"));
+                material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            var vent = Child("Steam vent", actor.transform);
+            vent.transform.localPosition = outlet;
+            var system = vent.AddComponent<ParticleSystem>();
+            var main = system.main;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 12;
+            var emission = system.emission;
+            emission.enabled = false;
+            var shape = system.shape;
+            shape.enabled = false;
+            var fade = system.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white,0f), new GradientColorKey(Color.white,1f) },
+                new[] { new GradientAlphaKey(.55f,0f), new GradientAlphaKey(1f,.15f), new GradientAlphaKey(0f,1f) });
+            fade.color = gradient;
+            var size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f,.35f,1f,1f));
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = actor.GetComponent<SpriteRenderer>().sortingOrder - 1;
+            var steam = vent.AddComponent<SteamVent>();
+            Apply(steam, so => so.FindProperty("drift").vector2Value = drift);
+            Apply(actor, so => Ref(so, "steam", steam));
         }
 
         private static Bullet CreateBullet()

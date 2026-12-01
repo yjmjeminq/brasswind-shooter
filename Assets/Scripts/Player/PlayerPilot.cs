@@ -8,6 +8,7 @@ namespace Brasswind
         public const float HitRadius = 0.21f;
         [SerializeField] private SpriteRenderer art;
         [SerializeField] private SpriteRenderer weaponField;
+        [SerializeField] private SteamVent steam;
         private float invulnerableFor;
 
         private PilotData profile;
@@ -45,6 +46,7 @@ namespace Brasswind
             invulnerableFor = 0f;
             bombFieldTime = 0f;
             fieldAngle = 0f;
+            if (steam != null) steam.Clear();
             RefreshWeaponField();
             RefreshArt();
         }
@@ -62,6 +64,7 @@ namespace Brasswind
             charging = false;
             chargeTime = 0f;
             bombFieldTime = 0f;
+            if (steam != null) steam.Clear();
             RefreshWeaponField();
         }
 
@@ -147,6 +150,7 @@ namespace Brasswind
             fieldAngle = Mathf.Repeat(fieldAngle + delta * 92f, 360f);
             RefreshArt();
             transform.position = ClampPosition(Position + input.Move * (kit.moveSpeed * delta));
+            if (steam != null) steam.Advance(delta, HitsTaken * .44f);
             nextShot -= delta;
             if (input.Bomb && Bombs > 0)
             {

@@ -4,6 +4,7 @@ namespace Brasswind
 {
     public sealed class BossUnit : EnemyUnit
     {
+        [SerializeField] private SteamVent steam;
         private static readonly Color Amber = new(1f, 0.68f, 0.28f);
         private static readonly Color Vermilion = new(1f, 0.36f, 0.40f);
         private static readonly Color Violet = new(0.84f, 0.50f, 1f);
@@ -17,6 +18,7 @@ namespace Brasswind
         public void Activate(BossSpec config, float projectileScale, int id)
         {
             spec = config;
+            if (steam != null) steam.Clear();
             fireIn = 0.65f;
             volley = 0;
             Begin(new Vector2(Playfield.HalfWidth + 2.2f, 0f), spec.health, spec.score, spec.radius,
@@ -30,6 +32,7 @@ namespace Brasswind
             position.x = Mathf.MoveTowards(position.x, anchor, 4f * delta);
             position.y = Mathf.Sin(Age * (1.05f + Phase * 0.12f)) * spec.verticalTravel;
             transform.position = position;
+            if (steam != null && spec.emitsSteam) steam.Advance(delta, .45f + Phase*.15f);
             if (position.x > anchor + 0.05f) return;
 
             fireIn -= delta * spec.patternSpeed;

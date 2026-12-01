@@ -100,5 +100,23 @@ namespace Brasswind.Tests
             Assert.That(world.BulletCount, Is.EqualTo(1));
             Assert.That(pilot.Bombs, Is.EqualTo(2));
         }
+
+        [Test]
+        public void DamagedEngineEmitsSteamAndANewRunPurgesThePlume()
+        {
+            var template = AssetDatabase.LoadAssetAtPath<PlayerPilot>("Assets/Prefabs/Pilot.prefab");
+            var craft = Object.Instantiate(template, root.transform);
+            var pilotData = AssetDatabase.LoadAssetAtPath<PilotData>("Assets/ScriptableObjects/Pilot_Yun.asset");
+            var clouds = craft.GetComponentInChildren<SteamVent>().GetComponent<ParticleSystem>();
+            craft.Equip(pilotData);
+            craft.Advance(default, .10f, world);
+            Assert.That(clouds.particleCount, Is.Zero);
+            Assert.That(craft.TryHit(world), Is.True);
+            craft.Advance(default, .10f, world);
+            craft.Advance(default, .10f, world);
+            Assert.That(clouds.particleCount, Is.Positive);
+            craft.Equip(pilotData);
+            Assert.That(clouds.particleCount, Is.Zero);
+        }
     }
 }

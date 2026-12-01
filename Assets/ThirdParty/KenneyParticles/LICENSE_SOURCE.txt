@@ -1,0 +1,9 @@
+Kenney — Particle Pack
+Creator's page: https://kenney.nl/assets/particle-pack
+Author's OpenGameArt upload: https://opengameart.org/content/particle-pack-80-sprites
+Archive: https://opengameart.org/sites/default/files/kenney_particlePack.zip
+License: Creative Commons CC0 1.0 Universal
+License URI: https://creativecommons.org/publicdomain/zero/1.0/
+Verified on both asset pages on 2026-12-01 (Asia/Seoul).
+Included PNG/smoke_06.png as smoke_06.png without changing the file.
+Unity derives particle opacity from grayscale during import.

@@ -10,6 +10,7 @@ namespace Brasswind
         public Sprite[] flightFrames = System.Array.Empty<Sprite>();
         [Min(1f)] public float framesPerSecond = 9f;
         public Color tint = Color.white;
+        public bool emitsSteam;
         [Min(1)] public int health = 190;
         [Min(1)] public int score = 2500;
         [Min(0.1f)] public float radius = 1.15f;
