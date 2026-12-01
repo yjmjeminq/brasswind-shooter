@@ -37,9 +37,48 @@ namespace Brasswind.Tests
             Assert.That(shot, Is.GreaterThan(.002f), "Pilot shot");
         }
 
-        private static float ReadListenerPeak(float[] samples)
+        [UnityTest]
+        public IEnumerator BombingEightEnemiesKeepsTheStereoMixWithinFullScale()
         {
-            AudioListener.GetOutputData(samples, 0);
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            session.Select(1);
+            session.BeginRun();
+            session.Director.Begin(3);
+            var stage = session.Director.Current;
+            var expectedScore = 0;
+            for (var index = 0; index < 8; index++)
+            {
+                var enemy = stage.wave.spawns[index].enemy;
+                world.Spawn(enemy, new Vector2(3f + index * .45f, (index % 3) - 1f),
+                    stage.enemyHealthScale, stage.projectileSpeedScale);
+                expectedScore += enemy.score;
+            }
+
+            yield return new WaitForSecondsRealtime(.2f);
+            const float step = 1f / 60f;
+            session.Pilot.Advance(new FlightInput(Vector2.zero, bomb: true), step, world);
+            world.Advance(step, session.Pilot);
+            Assert.That(world.EnemyCount, Is.Zero);
+            Assert.That(world.Score, Is.EqualTo(expectedScore));
+            var samples = new float[8192];
+            var peak = 0f;
+            var until = Time.realtimeSinceStartup + .8f;
+            do
+            {
+                yield return null;
+                peak = Mathf.Max(peak, ReadListenerPeak(samples), ReadListenerPeak(samples, 1));
+            } while (Time.realtimeSinceStartup < until);
+            Debug.Log($"Eight-enemy bomb, stereo peak {peak:F4}");
+            Assert.That(peak, Is.GreaterThan(.02f).And.LessThan(1f));
+        }
+
+        private static float ReadListenerPeak(float[] samples, int channel = 0)
+        {
+            AudioListener.GetOutputData(samples, channel);
             var peak = 0f;
             foreach (var sample in samples) peak = Mathf.Max(peak, Mathf.Abs(sample));
             return peak;

@@ -145,6 +145,7 @@ namespace Brasswind
                 if (hit || Playfield.Outside(bullet.Position, 1.3f)) RecycleBullet(index);
             }
 
+            var enemiesDestroyed = false;
             for (var index = enemies.Count - 1; index >= 0; index--)
             {
                 var enemy = enemies[index];
@@ -152,8 +153,8 @@ namespace Brasswind
 
                 if (enemy.Defeated)
                 {
+                    enemiesDestroyed = true;
                     Score += enemy.ScoreValue;
-                    PlayCue(enemyBurstSound, 0.55f);
                     Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
                 }
                 enemies.RemoveAt(index);
@@ -161,6 +162,8 @@ namespace Brasswind
                 else enemyPool.Return(enemy);
             }
 
+            // 같은 순간의 처치는 폭발음을 한 번 재생하고, 점수와 불꽃은 각 적에 적용한다.
+            if (enemiesDestroyed) PlayCue(enemyBurstSound, 0.55f);
             AdvanceCosmetics(delta);
         }
 

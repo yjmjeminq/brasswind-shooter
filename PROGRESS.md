@@ -63,8 +63,17 @@
 | 외부 에셋 없는 생성 | C# 소스와 프로젝트 설정에서 실제 메뉴로 씬·프리팹·도형을 생성 | 도형 48장 일치, 빈 사운드 12칸과 기본 파티클 확인, 두 파일럿 Windows 완주 | [실행 기록](Logs/ShapeOnly-Evidence/REVIEW.md) |
 | 일반 빌드의 창 크기 | 다섯 창 크기에서 두 파일럿을 각각 실제 키로 조작 | 출격 10회, 최종 클리어 9회, 게임오버 1회, 재시작 10회 | [크기별 원본 창](Logs/NativeViewport-f576fb5f/REVIEW.md) |
 | 기계 나비 조준탄 | 날개가 접힐 때 허공에서 나타나던 탄을 몸통 코어에 연결 | 나비 70발과 다른 적 72발 확인, 세 날개 자세의 첫 표시 간격 0픽셀 | [수정 전후 Windows 프레임](qa/previews/Windows-butterfly-volley.png) |
+| 동시 폭발음 | 적 여러 기가 함께 터질 때의 중복 재생과 겹친 무기의 최대 출력을 조정 | Windows 디지털 피크 2.7631 → 0.9200 이하, 양쪽 채널 48개 상황 측정 | [효과음별 Windows 측정](Logs/BattleMix-Evidence/REVIEW.md) |
 
 </details>
+
+## 적 여러 기가 함께 터질 때의 효과음
+
+- **한 일** — 같은 시뮬레이션 틱에 처치한 적은 폭발음을 한 번 재생한다. 각 적의 불꽃과 점수는 개별로 처리한다. 동시에 차지 공격과 폭탄을 쓰거나 폭탄을 연속 사용해도 두 채널의 균형을 유지하도록 카메라의 오디오 리스너에 피크 리미터를 연결했다.
+- **검증 결과** — 실제 스테이지의 적 5·7·8기를 폭탄 하나로 처치해 수정 전후 점수 730·1,360·1,545점을 대조했다. Windows 출력의 최대 피크는 2.7631에서 0.9200으로 줄었다. 기본탄·차지·피격·폭탄을 따로 사용했을 때와 적 한 기의 폭발음은 개별 피크가 그대로였다. [수정 전후와 연속 입력](Logs/BattleMix-Evidence/REVIEW.md) · [컴파일](Logs/CombatMix-Compile.log) · [EditMode 34개](Logs/CombatMix-EditMode.xml) · [PlayMode 10개](Logs/CombatMix-PlayMode.xml) · [Windows 10개](Logs/CombatMix-PlayerTests.xml) · [Windows 빌드](Logs/CombatMix-Build.log)
+- **실패·보류** — 폭발음만 하나로 합친 첫 수정에서도 미나의 폭탄과 적 폭발이 겹치면 1.0535였다. 최종 수정 후 실측한 좌우 채널 48개 상황에서 1.0을 넘는 샘플은 0개였다. 물리 스피커 청취는 검증 안 됨. [중간 재현](Logs/BattleMix-Evidence/adjusted/pcm/mix.csv) · [최종 측정](Logs/BattleMix-Evidence/verified.json)
+- **일반 Windows 실행 파일** — 최종 빌드에서 윤해린은 77.36초, 서미나는 72.97초에 세 번째 보스를 격파하고 R로 재시작했다. [출격 기록](Logs/BattleMix-Evidence/native.json) · [윤해린 클리어](Logs/ReleaseInput/CombatMix-Pilot1-Yun/09-clear.png) · [서미나 클리어](Logs/ReleaseInput/CombatMix-Pilot2-Seo/09-clear.png)
+- **내가 아침에 직접 해야 할 일** — 스피커로 확인하려면 미나를 선택하고 여러 적이 모였을 때 C를 누른다. 외부 음원이 없는 프로젝트에서도 메뉴로 생성한 씬이 열리며 빈 슬롯은 무음으로 동작했다. [빈 슬롯 확인](Logs/BattleMix-Evidence/fresh/Windows.xml)
 
 ## 기계 나비가 발사하는 첫 프레임
 
@@ -73,6 +82,7 @@
 - **실패·보류** — 수정 전에는 나비의 발사 원점이 코어에서 0.45 월드 단위 떨어져 회귀 검사에 실패했다. 수정 후 batchmode 컴파일, EditMode 34개, PlayMode 9개, Windows 테스트 9개 및 x64 빌드가 통과했다. 새 프로젝트의 생성 메뉴가 나비의 코어를 연결하고, 재실행 시 사용자가 바꾼 발사 위치도 보존하는지 확인했다. [수정 전 실패](Logs/ButterflyHubRed-EditMode.xml) · [EditMode](Logs/ButterflyHub-EditMode.xml) · [PlayMode](Logs/ButterflyHub-PlayMode.xml) · [Windows](Logs/ButterflyHub-PlayerTests.xml) · [새 씬 메뉴](Logs/EnemyRendering-Evidence/fresh/menu.log) · [빌드](Logs/ButterflyHub-Build.log)
 - **일반 Windows 실행 파일** — 실제 키 입력으로 윤해린은 77.27초, 서미나는 73.44초에 최종 보스를 격파하고 각각 R로 1스테이지를 재시작했다. [출격 결과](Logs/EnemyRendering-Evidence/native.json) · [윤해린 클리어](Logs/ReleaseInput/ButterflyHub-Pilot1-Yun/09-clear.png) · [서미나 클리어](Logs/ReleaseInput/ButterflyHub-Pilot2-Seo/09-clear.png)
 - **내가 아침에 직접 해야 할 일** — 적 그림을 교체할 때 포구도 옮기려면 `Enemy_*.asset`의 **Muzzle Offset In Radii**를 조절한다. (0, 0)은 기체 중심이고 (−1, 0)은 왼쪽으로 충돌 반경 하나만큼 떨어진 지점이다.
+- 세 보스의 여섯 비행 자세와 세 체력 구간을 별도 Windows 플레이어에서 확인했다. 위·아래 발사구를 포함한 72개 탄군이 첫 프레임에 기체와 닿아 있다. [보스 발사 화면](Logs/BossRendering-Evidence/original-full/first-volleys.png) · [측정과 첫 시도의 한계](Logs/BossRendering-Evidence/REVIEW.md)
 
 ## 다섯 가지 크기의 실제 게임 창
 
