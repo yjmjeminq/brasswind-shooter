@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Sprites;
 
 namespace Brasswind
 {
@@ -19,8 +18,8 @@ namespace Brasswind
         private static readonly Color Red = new(1f, 0.42f, 0.36f);
         private GUIStyle label;
         private GUIStyle button;
-        private readonly Dictionary<Sprite, Mesh> atlasMeshes = new();
-        private Material atlasMaterial;
+        private readonly Dictionary<Sprite, Mesh> spriteMeshes = new();
+        private Material spriteMaterial;
 
         public void Render()
         {
@@ -195,27 +194,12 @@ namespace Brasswind
 
         private void SpriteIn(Rect box, Sprite sprite)
         {
-            if (sprite == null) return;
+            if (sprite == null || Event.current.type != EventType.Repaint) return;
             var size = sprite.rect.size;
             var scale = Mathf.Min(box.width / size.x, box.height / size.y);
             var destination = new Rect(box.center - size * (scale * .5f), size * scale);
-            if (sprite.packed)
-            {
-                if (Event.current.type == EventType.Repaint) DrawAtlasSprite(sprite, destination, scale);
-                return;
-            }
-
-            var padding = DataUtility.GetPadding(sprite);
-            var uv = DataUtility.GetOuterUV(sprite);
-            var visible = Rect.MinMaxRect(destination.xMin + padding.x * scale, destination.yMin + padding.w * scale,
-                destination.xMax - padding.z * scale, destination.yMax - padding.y * scale);
-            GUI.DrawTextureWithTexCoords(visible, sprite.texture, Rect.MinMaxRect(uv.x, uv.y, uv.z, uv.w));
-        }
-
-        private void DrawAtlasSprite(Sprite sprite, Rect destination, float scale)
-        {
-            // 아틀라스의 회전 방향과 촘촘한 외곽선을 모두 지키려면 스프라이트의 실제 삼각형과 UV가 필요하다.
-            if (!atlasMeshes.TryGetValue(sprite, out var mesh))
+            // 원본 메시와 UV를 그대로 그려 창 배율과 아틀라스 패킹에 관계없이 같은 실루엣을 유지한다.
+            if (!spriteMeshes.TryGetValue(sprite, out var mesh))
             {
                 var vertices = sprite.vertices;
                 mesh = new Mesh
@@ -226,11 +210,11 @@ namespace Brasswind
                     colors32 = Array.ConvertAll(vertices, _ => (Color32)Color.white),
                     triangles = Array.ConvertAll(sprite.triangles, index => (int)index)
                 };
-                atlasMeshes.Add(sprite, mesh);
+                spriteMeshes.Add(sprite, mesh);
             }
-            if (atlasMaterial == null)
-                atlasMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.HideAndDontSave };
-            atlasMaterial.mainTexture = sprite.texture;
+            if (spriteMaterial == null)
+                spriteMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.HideAndDontSave };
+            spriteMaterial.mainTexture = sprite.texture;
             var origin = new Vector3(destination.x + sprite.pivot.x * scale, destination.yMax - sprite.pivot.y * scale);
             var pixels = sprite.pixelsPerUnit * scale;
             var matrix = GUI.matrix * Matrix4x4.TRS(origin, Quaternion.identity, new Vector3(pixels, -pixels, 1f));
@@ -238,7 +222,7 @@ namespace Brasswind
             try
             {
                 GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0);
-                if (atlasMaterial.SetPass(0)) Graphics.DrawMeshNow(mesh, matrix);
+                if (spriteMaterial.SetPass(0)) Graphics.DrawMeshNow(mesh, matrix);
             }
             finally
             {
@@ -248,8 +232,8 @@ namespace Brasswind
 
         private void OnDestroy()
         {
-            foreach (var mesh in atlasMeshes.Values) Destroy(mesh);
-            if (atlasMaterial != null) Destroy(atlasMaterial);
+            foreach (var mesh in spriteMeshes.Values) Destroy(mesh);
+            if (spriteMaterial != null) Destroy(spriteMaterial);
         }
 
         private void Label(Rect rect, string value, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,

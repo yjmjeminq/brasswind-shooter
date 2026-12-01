@@ -61,7 +61,21 @@ def write_status(**data):
     path = LOGS / "status.json"
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    if data["state"] == "failed":
+        folder = Path(data["folder"])
+        stamp = datetime.fromisoformat(data["updated"]).strftime("%Y%m%d-%H%M%S-%f")
+        (folder / f'failed-{data["round"]:04}-{stamp}.json').write_bytes(temp.read_bytes())
     temp.replace(path)
+
+
+def attempt_prefix(folder, index, revision, size):
+    base = folder / f"{index:04}-{revision[:8]}-{size}"
+    prefix = base
+    attempt = 1
+    while prefix.with_suffix(".log").exists() or prefix.with_suffix(".xml").exists():
+        attempt += 1
+        prefix = folder / f"{base.name}-attempt{attempt}"
+    return prefix
 
 
 def run_cycle(editor, until, index, folder):
@@ -76,7 +90,7 @@ def run_cycle(editor, until, index, folder):
     if original != separate:
         settings.write_bytes(separate)
     size = SIZES[index % len(SIZES)]
-    prefix = folder / f"{index:04}-{revision[:8]}-{size}"
+    prefix = attempt_prefix(folder, index, revision, size)
     shots = folder / "frames" / revision[:8] / size
     shots.mkdir(parents=True, exist_ok=True)
     log = prefix.with_suffix(".log")
@@ -178,7 +192,14 @@ def main():
                 time.sleep(remaining)
         write_status(state="finished", rounds=index, until=options.until.isoformat(), folder=str(folder), last=latest)
     except Exception as error:
-        write_status(state="failed", round=index + 1, reason=str(error), folder=str(folder))
+        failure = dict(round=index + 1, reason=str(error), folder=str(folder))
+        path = LOGS / "status.json"
+        if path.exists():
+            running = json.loads(path.read_text(encoding="utf-8"))
+            if (running.get("state") == "running" and running.get("round") == index + 1 and
+                    Path(running["xml"]).parent == folder):
+                failure.update({key: running[key] for key in ("size", "revision", "started", "xml")})
+        write_status(state="failed", **failure)
         raise
     finally:
         kernel.CloseHandle(lock)

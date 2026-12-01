@@ -44,6 +44,23 @@ def verified_rounds(folder):
     return rows
 
 
+def incident_lines(folder, rows):
+    incidents = sorted(folder.glob("failed-*.json"))
+    if not incidents:
+        return []
+    lines = ["", "## 중단과 재검수", ""]
+    for path in incidents:
+        issue = json.loads(path.read_text(encoding="utf-8"))
+        recovered = next((r for r in rows if r["round"] == issue["round"] and
+                          datetime.fromisoformat(r["finished"]) > datetime.fromisoformat(issue["updated"])), None)
+        outcome = f'재검수 통과 (`{recovered["revision"][:8]}`)' if recovered else "재검수 대기"
+        proof = f'[중단 기록]({path.name})'
+        if issue.get("xml") and Path(issue["xml"]).is_file():
+            proof += f' · [실패한 테스트]({relative(folder, issue["xml"])})'
+        lines.append(f'- {clock(issue["updated"])} · {issue["round"]}회차 · {outcome} · {proof}')
+    return lines
+
+
 def summary(folder, state, rows, interrupted):
     lines = ["# 야간 Windows 플레이 검수", "",
              f'마지막 상태 기록은 {clock(state["updated"])}입니다.']
@@ -64,7 +81,7 @@ def summary(folder, state, rows, interrupted):
     else:
         raise ValueError(f"알 수 없는 검수 상태 {phase}")
     if not rows:
-        return "\n\n".join(line for line in lines if line) + "\n"
+        return "\n".join(lines + incident_lines(folder, rows)) + "\n"
     first, last = rows[0], rows[-1]
     groups = defaultdict(list)
     for row in rows:
@@ -92,6 +109,7 @@ def summary(folder, state, rows, interrupted):
                   "", "| 실제 창 크기 | 해린 첫 피격 | 해린 두 번째 | 미나 첫 피격 | 미나 두 번째 |",
                   "|---|---:|---:|---:|---:|"]
         lines += [f'| {row["size"]} | {" | ".join(row["hud"])} |' for row in measured]
+    lines.extend(incident_lines(folder, rows))
     lines.extend(["", "실물 키보드의 감촉과 스피커를 통한 청취는 검증 안 됨.",
                   "", "[전체 회차 기록](cycles.jsonl) · [마지막 상태 원본](../status.json)", ""])
     return "\n".join(lines)

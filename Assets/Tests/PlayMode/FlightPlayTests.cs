@@ -22,18 +22,7 @@ namespace Brasswind.Tests
             !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE"));
 
         [UnitySetUp]
-        public IEnumerator FitReviewWindow()
-        {
-            if (Application.isEditor) yield break;
-            var requested = (System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE") ?? "1280x720").Split('x');
-            var width = int.Parse(requested[0]);
-            var height = int.Parse(requested[1]);
-            Screen.SetResolution(width, height, FullScreenMode.Windowed);
-            for (var frame = 0; frame < 60 && (Screen.width != width || Screen.height != height); frame++)
-                yield return null;
-            Assert.That(Screen.width, Is.EqualTo(width));
-            Assert.That(Screen.height, Is.EqualTo(height));
-        }
+        public IEnumerator FitReviewWindow() => ReviewWindow.Fit();
 
         [UnityTest]
         public IEnumerator BurstSparksFreezeWithTheExplosionAndResetWhenReused()

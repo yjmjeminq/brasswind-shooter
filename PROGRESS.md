@@ -48,6 +48,14 @@
 | 야간 결과표 | 회차별 Unity XML 대조, 해상도별 보스전·선택 화면과 피격 측정값 | 첫 20회차의 69개 테스트 결과 대조, 링크 22개 확인, 컴파일·EditMode 30개 통과 | 아래 결과표 기록 |
 | 스프라이트 아틀라스 교체 | 초상화의 상하 반전, 기체 바깥에 나타나는 이웃 그림 조각과 크기 보정 | 원본 Windows 7개, 아틀라스 Windows 8개씩 두 해상도 통과 | 아래 아틀라스 기록 |
 | 교체 기체 경계 | 출격 첫 프레임과 손상 그림으로 바뀌는 순간에 새 피벗을 반영 | 컴파일, EditMode 32개, PlayMode 7개, Windows 7개, 교체 전용 Windows 1개 통과 | 아래 기체 경계 기록 |
+| 1280×600 축소 표시 | 개별 PNG와 아틀라스의 카드 그림을 같은 스프라이트 메시로 렌더링 | 야간 27회차 실패 재현, 같은 창 크기에서 수정 후 Windows 7개 통과 | 아래 축소 표시 기록 |
+
+## 1280×600 창의 기체 미리보기
+
+- **한 일** — 창 배율이 소수일 때도 개별 PNG의 선택 화면 실루엣이 전투의 SpriteRenderer와 일치하도록 원본 메시와 UV를 사용했다. 단독 테스트로 실행할 때도 실제 창을 지정된 가로·세로 크기에 맞추고 확인한다.
+- **검증 결과** — 1280×600의 동일 조건에서 해린 기체의 채널당 평균 픽셀 오차가 7.99에서 0.00으로 줄었다. 두 조종사의 초상화와 기체 네 영역 모두 기존 기준(5 미만)을 통과했다. [수정 후 Windows 7개](Logs/HudScale-Evidence/1280x600-full.xml) · [실제 선택 화면](Logs/HudScale-Evidence/1280x600-selection.png) · [컴파일](Logs/ReviewWindow-Compile.log) · [EditMode 32개](Logs/ReviewWindow-EditMode.xml) · [PlayMode 7개](Logs/ReviewWindow-PlayMode.xml) · [Windows 빌드](Logs/HudScale-Build.log)
+- **실패·보류** — 최초 야간 27회차는 7개 중 1개가 실패해 중단됐다. 독립적인 새 회차당 실패 기록과 재시도 파일 이름을 남기며, 결과표에 같은 회차의 재검수 통과 여부를 함께 표시한다. [실패 원본](Logs/Overnight/20261201-165427/0026-7ef0a1b1-1280x600.xml) · [실패 기록 보존 검사](Logs/HudScale-IncidentChecks.json)
+- **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 출격과 피격 순간에 교체 그림이 잘리던 문제
 

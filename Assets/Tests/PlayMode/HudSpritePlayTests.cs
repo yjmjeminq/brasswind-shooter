@@ -12,6 +12,7 @@ namespace Brasswind.Tests
         [UnityTest]
         public IEnumerator PilotCardsMatchTheSpriteRendererForBothPortraitsAndCraft()
         {
+            yield return ReviewWindow.Fit();
             yield return SceneManager.LoadSceneAsync("Brasswind");
             yield return null;
             yield return new WaitForEndOfFrame();
