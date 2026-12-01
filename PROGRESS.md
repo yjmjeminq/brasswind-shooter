@@ -54,7 +54,8 @@
 
 - **한 일** — 창 배율이 소수일 때도 개별 PNG의 선택 화면 실루엣이 전투의 SpriteRenderer와 일치하도록 원본 메시와 UV를 사용했다. 단독 테스트로 실행할 때도 실제 창을 지정된 가로·세로 크기에 맞추고 확인한다.
 - **검증 결과** — 1280×600의 동일 조건에서 해린 기체의 채널당 평균 픽셀 오차가 7.99에서 0.00으로 줄었다. 두 조종사의 초상화와 기체 네 영역 모두 기존 기준(5 미만)을 통과했다. [수정 후 Windows 7개](Logs/HudScale-Evidence/1280x600-full.xml) · [실제 선택 화면](Logs/HudScale-Evidence/1280x600-selection.png) · [컴파일](Logs/ReviewWindow-Compile.log) · [EditMode 32개](Logs/ReviewWindow-EditMode.xml) · [PlayMode 7개](Logs/ReviewWindow-PlayMode.xml) · [Windows 빌드](Logs/HudScale-Build.log)
-- **실패·보류** — 최초 야간 27회차는 7개 중 1개가 실패해 중단됐다. 독립적인 새 회차당 실패 기록과 재시도 파일 이름을 남기며, 결과표에 같은 회차의 재검수 통과 여부를 함께 표시한다. [실패 원본](Logs/Overnight/20261201-165427/0026-7ef0a1b1-1280x600.xml) · [실패 기록 보존 검사](Logs/HudScale-IncidentChecks.json)
+- **실패·보류** — 최초 야간 27회차는 7개 중 1개가 실패해 중단됐다. 실패 시각과 당시 테스트 XML을 보관하고, 같은 회차를 재시도하면 별도 로그를 쓴다. [실패 원본](Logs/Overnight/20261201-165427/0026-7ef0a1b1-1280x600.xml) · [실패 기록 보존 검사](Logs/HudScale-IncidentChecks.json)
+- **재검수** — 같은 27회차가 Windows 7개, 캡처 19장, 정적 영역 35개 대조를 통과했다. 다섯 가지 실제 창 크기에서 단독으로 실행한 카드 영역 20개의 최대 평균 RGB 오차는 0.04였다. 일반 실행 파일에서도 두 조종사가 완주하고 재시작했다. [27회차 재실행](Logs/Overnight/20261201-165427/0026-a9f1e680-1280x600.xml) · [다섯 창 크기 측정값](Logs/HudScale-Evidence/five-windows.json) · [미나 75.33초](Logs/ReleaseInput/HudScale-Seo/run.json) · [해린 79.58초](Logs/ReleaseInput/HudScale-Yun/run.json)
 - **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 출격과 피격 순간에 교체 그림이 잘리던 문제
