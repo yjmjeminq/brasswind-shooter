@@ -77,6 +77,10 @@
 
 </details>
 
+## 세 스테이지의 배경 반복
+
+실제 Windows 테스트 플레이어에서 각 스테이지의 원경·중경·근경을 따로 촬영했다. 두 해상도에서 화면 중앙에 타일 경계가 보이는 순간과 반복 직전·직후 등 90장을 기준 그림과 대조한 결과, RGB가 다른 픽셀은 48,522,240개 중 0개였다. 대조용으로 타일 사이에 8픽셀 틈을 넣은 18개 조건에서는 모두 틈이 검출됐다. 스크롤 속도는 원경 0.28, 중경 1.12, 근경 3.15 월드 단위/초였다. [실제 프레임과 측정표](Logs/BackdropWrap-Evidence/REVIEW.md) · [Unity 컴파일](Logs/BackdropWrap-Compile.log) · [EditMode 35개](Logs/BackdropWrap-EditMode.xml)
+
 ## 야간 검사 종료 시 남은 플레이어
 
 34회차에서 Windows 테스트 8개가 끝난 뒤 해당 회차의 테스트 플레이어가 계속 실행 중이었다. 에디터의 빌드 로그에 기록된 임시 실행 경로, 부모 프로세스, 생성 시각을 대조해 해당 플레이어를 종료했다. 연결된 Unity 오류 보고 프로세스도 종료됐다. 기존 테스트 XML과 화면 대조 JSON의 SHA-256은 처리 전후에 일치했다. [종료 전후와 세 가지 제외 조건](Logs/ReviewProcess-Evidence/historical.json)
