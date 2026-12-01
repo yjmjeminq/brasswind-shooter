@@ -127,7 +127,9 @@ namespace Brasswind
                 world.Advance(step, pilot);
                 if (!pilot.Alive)
                 {
-                    world.ClearBattle();
+                    // 기체의 잔류 증기와 충전은 끄고 마지막 피격 폭발은 결과 화면에서 끝까지 재생한다.
+                    pilot.StopWeaponFields();
+                    world.ClearBattle(letEffectsFinish: true);
                     ChangeMusic(null);
                     State = RunState.GameOver;
                     break;

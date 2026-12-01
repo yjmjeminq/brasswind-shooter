@@ -49,6 +49,16 @@
 | 스프라이트 아틀라스 교체 | 초상화의 상하 반전, 기체 바깥에 나타나는 이웃 그림 조각과 크기 보정 | 원본 Windows 7개, 아틀라스 Windows 8개씩 두 해상도 통과 | 아래 아틀라스 기록 |
 | 교체 기체 경계 | 출격 첫 프레임과 손상 그림으로 바뀌는 순간에 새 피벗을 반영 | 컴파일, EditMode 32개, PlayMode 7개, Windows 7개, 교체 전용 Windows 1개 통과 | 아래 기체 경계 기록 |
 | 1280×600 축소 표시 | 개별 PNG와 아틀라스의 카드 그림을 같은 스프라이트 메시로 렌더링 | 야간 27회차 실패 재현, 같은 창 크기에서 수정 후 Windows 7개 통과 | 아래 축소 표시 기록 |
+| 마지막 피격 | 마지막 폭발을 재생하고 파괴된 기체의 충전·배기 증기를 해제 | 수정 전 현상 재현, EditMode 32개, PlayMode 8개, Windows 8개 통과 | 아래 게임오버 기록 |
+
+## 게임오버 직후의 기체와 조작 안내
+
+- **한 일** — 마지막 피격의 폭발이 기체가 있던 자리에서 끝까지 재생되게 했다. 전투를 끝낼 때 탄·적·충전·배기 증기를 정리하고, 결과 화면에는 바로 사용할 수 있는 재시작·조종사 선택 키가 표시된다.
+- **검증 결과** — 같은 자리에서 X를 누른 채 적탄에 세 번 맞는 일반 Windows 게임을 두 조종사로 확인했다. 폭발이 나타났다가 사라지고, 충전 막대는 비워졌으며 R로 재시작했다. [해린 연속 프레임 기록](Logs/LastHit-Evidence/afterYun/run.json) · [미나 연속 프레임 기록](Logs/LastHit-Evidence/afterSeo/run.json) · [피격 직후](Logs/LastHit-Evidence/afterYun/100ms.png) · [0.75초 뒤](Logs/LastHit-Evidence/afterYun/700ms.png)
+- **실패·보류** — 수정 전에는 첫 프레임 전에 폭발이 사라졌고 게임오버에서도 충전이 100%였다. 회귀 검사에서 증기 입자 5개가 멈춘 채 남은 것을 확인했다. 수정 후 같은 검사에서 입자는 0개였다. [수정 전 화면](Logs/LastHit-Evidence/before/impact.png) · [수정 전 재현](Logs/LastHitBefore-PlayMode.xml) · [컴파일](Logs/ResultFeedback-Compile.log) · [EditMode](Logs/ResultFeedback-EditMode.xml) · [PlayMode](Logs/ResultFeedback-PlayMode.xml) · [Windows 테스트](Logs/ResultFeedback-PlayerTests.xml) · [빌드](Logs/ResultFeedback-Build.log)
+- **화면 안내** — 일시정지·게임오버·클리어에서는 사용할 수 없는 사격 안내를 숨겼다. 실제 전투에서는 안내가 그대로 표시됐다. [네 화면의 픽셀 대조](Logs/LastHit-Evidence/footer.json)
+- **일반 실행 파일** — Windows 실행판에서 두 조종사가 세 번째 보스까지 클리어하고 재시작했다. [해린 81.05초](Logs/ReleaseInput/ResultFeedback-Yun/run.json) · [미나 75.56초](Logs/ReleaseInput/ResultFeedback-Seo/run.json)
+- **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 1280×600 창의 기체 미리보기
 

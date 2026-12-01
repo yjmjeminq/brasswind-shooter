@@ -110,7 +110,7 @@ namespace Brasswind
             for (var index = bullets.Count - 1; index >= 0; index--) RecycleBullet(index);
         }
 
-        public void ClearBattle()
+        public void ClearBattle(bool letEffectsFinish = false)
         {
             BombFlash = 0f;
             ClearBullets();
@@ -121,6 +121,7 @@ namespace Brasswind
             }
             enemies.Clear();
 
+            if (letEffectsFinish) return;
             foreach (var effect in effects) effectPool.Return(effect);
             effects.Clear();
         }

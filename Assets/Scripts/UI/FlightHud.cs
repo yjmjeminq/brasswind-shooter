@@ -132,6 +132,8 @@ namespace Brasswind
             Fill(footer, Ink);
             Fill(new Rect(0, 690, 1280, 1), Frame);
             Label(new Rect(20, 690, 475, 29), $"{session.SelectedPilot.displayName}  /  {session.SelectedPilot.craftName}", 14, accent, bold: true);
+            if (session.State != RunState.Playing || session.Paused) return;
+
             var footerRight = 1258f;
             if (Debug.isDebugBuild && !Application.isEditor)
             {
@@ -141,7 +143,6 @@ namespace Brasswind
             }
             Label(new Rect(480, 690, footerRight - 480, 29), "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE", 14, Muted, TextAnchor.MiddleRight);
 
-            if (session.State != RunState.Playing || session.Paused) return;
             if (stage.Phase == StagePhase.Intro) Banner($"STAGE {stage.Number:00}", stage.Current.displayName, Brass);
             if (stage.Phase == StagePhase.Transfer) Banner("SECTOR SECURED", "Proceeding to the next stage", accent);
         }

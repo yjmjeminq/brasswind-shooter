@@ -91,6 +91,54 @@ namespace Brasswind.Tests
         }
 
         [UnityTest]
+        public IEnumerator LastHitPlaysItsBurstAndClearsThePilotsChargeAndSteam()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            session.BeginRun();
+            session.Advance(default, 1.6f);
+            var pilot = session.Pilot;
+            var steam = pilot.GetComponentInChildren<SteamVent>().GetComponent<ParticleSystem>();
+            var charge = new FlightInput(Vector2.zero, charge: true);
+            for (var hit = 0; hit < 2; hit++)
+            {
+                world.Fire(pilot.Position, Vector2.zero, 0, false, 1);
+                session.Advance(charge, Step);
+                Assert.That(pilot.HitsTaken, Is.EqualTo(hit + 1));
+                session.Advance(charge, 1.5f);
+            }
+            Assert.That(steam.particleCount, Is.Positive);
+            Assert.That(pilot.ChargeFraction, Is.EqualTo(1f));
+
+            var impact = pilot.Position;
+            world.Fire(impact, Vector2.zero, 0, false, 1);
+            session.Advance(charge, Step);
+            Assert.That(session.State, Is.EqualTo(RunState.GameOver));
+            var burst = world.GetComponentInChildren<BurstEffect>();
+            Debug.Log($"Game over: burst {burst != null}, steam {steam.particleCount}, charge {pilot.ChargeFraction}");
+            Assert.That(burst, Is.Not.Null, "The final hit should reach its first rendered frame");
+            Assert.That((Vector2)burst.transform.position, Is.EqualTo(impact));
+            Assert.That(pilot.ChargeFraction, Is.Zero);
+            Assert.That(steam.particleCount, Is.Zero);
+            Assert.That(world.BulletCount, Is.Zero);
+            Assert.That(world.EnemyCount, Is.Zero);
+            var explosion = burst.GetComponentInChildren<SpriteRenderer>();
+            var firstFrame = explosion.sprite;
+            Assert.That(explosion.enabled, Is.True);
+            Assert.That(firstFrame, Is.Not.Null);
+            session.Advance(default, .12f);
+            Assert.That(explosion.sprite, Is.Not.SameAs(firstFrame));
+            session.Advance(default, .5f);
+            Assert.That(burst.gameObject.activeSelf, Is.False);
+            session.BeginRun();
+            Assert.That(pilot.Lives, Is.EqualTo(3));
+            Assert.That(world.GetComponentInChildren<BurstEffect>(), Is.Null);
+        }
+
+        [UnityTest]
         public IEnumerator IdleRunLosesAllLivesAndCanRestart()
         {
             yield return SceneManager.LoadSceneAsync("Brasswind");
@@ -132,6 +180,7 @@ namespace Brasswind.Tests
             }
             yield return Capture("06-game-over");
             session.BeginRun();
+            Assert.That(Object.FindFirstObjectByType<BattleWorld>().GetComponentsInChildren<BurstEffect>(), Is.Empty);
             yield return Capture("07-restart");
             Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
             Assert.That(session.Pilot.Lives, Is.EqualTo(3));

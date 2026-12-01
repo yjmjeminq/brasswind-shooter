@@ -88,7 +88,7 @@ namespace Brasswind
                 }
             }
             RefreshWeaponField();
-            world.Burst(impact, Color.white, 0.23f);
+            world.Burst(impact, Color.white, Alive ? 0.23f : 0.40f);
             world.PlayCue(profile != null ? profile.hitSound : null);
             return true;
         }
