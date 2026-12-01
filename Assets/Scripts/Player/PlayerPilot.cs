@@ -61,6 +61,7 @@ namespace Brasswind
             invulnerableFor = 1.45f;
             RefreshArt();
             world.Burst(Position, Color.white, 0.23f);
+            world.PlayCue(profile != null ? profile.hitSound : null);
             return true;
         }
 
@@ -82,13 +83,16 @@ namespace Brasswind
             PreviousPosition = Position;
             invulnerableFor = Mathf.Max(0f, invulnerableFor - delta);
             RefreshArt();
-            transform.position = Playfield.Clamp(Position + input.Move * (kit.moveSpeed * delta), Padding);
+            var position = Playfield.Clamp(Position + input.Move * (kit.moveSpeed * delta), Padding);
+            position.y = Mathf.Clamp(position.y, -5.14f, 4.23f);
+            transform.position = position;
             nextShot -= delta;
             if (input.Bomb && Bombs > 0)
             {
                 Bombs--;
                 invulnerableFor = Mathf.Max(invulnerableFor, kit.bombShield);
                 world.Bomb(kit.bombDamage, kit.bombTint);
+                world.PlayCue(profile != null ? profile.bombSound : null);
             }
 
             if (input.Charge)
@@ -107,6 +111,7 @@ namespace Brasswind
                         world.Fire(muzzle, Playfield.Angled(Vector2.right, lane * 11f), kit.shotSpeed + 4f, true,
                             kit.chargeDamage, kit.chargePierces, kit.bombTint, kit.chargePierces ? 0.29f : 0.17f);
                     nextShot = kit.shotInterval;
+                    world.PlayCue(profile != null ? profile.chargeSound : null);
                 }
                 charging = false;
                 chargeTime = 0f;
@@ -115,6 +120,7 @@ namespace Brasswind
             if (!input.Fire || nextShot > 0f) return;
 
             nextShot = kit.shotInterval;
+            world.PlayCue(profile != null ? profile.shotSound : null, 0.38f);
             for (var lane = 0; lane < kit.shotLanes; lane++)
             {
                 var offset = (lane - (kit.shotLanes - 1) * 0.5f) * 0.29f;

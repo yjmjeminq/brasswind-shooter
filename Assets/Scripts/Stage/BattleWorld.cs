@@ -9,6 +9,8 @@ namespace Brasswind
         [SerializeField] private EnemyUnit enemyPrefab;
         [SerializeField] private BossUnit bossPrefab;
         [SerializeField] private BurstEffect effectPrefab;
+        [SerializeField] private AudioSource fxAudio;
+        [SerializeField] private AudioClip enemyBurstSound;
         private readonly List<Bullet> bullets = new();
         private readonly List<EnemyUnit> enemies = new();
         private readonly List<BurstEffect> effects = new();
@@ -18,6 +20,8 @@ namespace Brasswind
         private ComponentPool<BurstEffect> effectPool;
         private int nextTargetId;
 
+        public float BombFlash { get; private set; }
+        public Color BombTint { get; private set; }
         public int Score { get; private set; }
         public int BulletCount => bullets.Count;
         public int EnemyCount => enemies.Count;
@@ -66,8 +70,15 @@ namespace Brasswind
             return bullet;
         }
 
+        public void PlayCue(AudioClip clip, float volume = 1f)
+        {
+            if (clip != null && fxAudio != null) fxAudio.PlayOneShot(clip, volume);
+        }
+
         public void Bomb(int damage, Color tint)
         {
+            BombFlash = 0.75f;
+            BombTint = tint;
             foreach (var enemy in enemies)
             {
                 enemy.TakeDamage(damage);
@@ -101,6 +112,7 @@ namespace Brasswind
 
         public void ClearBattle()
         {
+            BombFlash = 0f;
             ClearBullets();
             foreach (var enemy in enemies)
             {
@@ -115,6 +127,7 @@ namespace Brasswind
 
         public void Advance(float delta, PlayerPilot pilot)
         {
+            BombFlash = Mathf.Max(BombFlash - delta * 2.8f, 0f);
             for (var index = enemies.Count - 1; index >= 0; index--)
             {
                 var enemy = enemies[index];
@@ -129,6 +142,7 @@ namespace Brasswind
                 if (enemy.Defeated)
                 {
                     Score += enemy.ScoreValue;
+                    PlayCue(enemyBurstSound, 0.55f);
                     Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
                 }
                 enemies.RemoveAt(index);

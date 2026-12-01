@@ -1,0 +1,418 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace Brasswind.Editor
+{
+    public static class PrototypeBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Brasswind.unity";
+        private const string Prefabs = "Assets/Prefabs";
+        private const string Data = "Assets/ScriptableObjects";
+
+        [MenuItem("Tools/Shooter/Build Prototype Scene")]
+        public static void BuildFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            BuildBatch();
+        }
+
+        public static void BuildBatch()
+        {
+            Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory(Prefabs);
+            Directory.CreateDirectory(Data);
+            ConfigureProject();
+
+            // 재실행 시 씬과 인스펙터에서 수정한 참조를 보존한다.
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
+                EditorSceneManager.OpenScene(ScenePath);
+            else
+                BuildScene();
+
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Brasswind scene ready: {ScenePath}");
+        }
+
+        public static void BuildWindows()
+        {
+            BuildBatch();
+            const string output = "Builds/Windows/Brasswind.exe";
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, output,
+                BuildTarget.StandaloneWindows64, BuildOptions.None);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException($"Windows build result: {report.summary.result}");
+
+            Debug.Log($"Brasswind Windows build succeeded: {report.summary.totalSize} bytes");
+        }
+
+        private static void BuildScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var camera = new GameObject("Main Camera").AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.transform.position = Vector3.back * 10f;
+            camera.orthographic = true;
+            camera.orthographicSize = Playfield.HalfHeight;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.allowHDR = false;
+            camera.gameObject.AddComponent<ScreenFrame>();
+            camera.gameObject.AddComponent<AudioListener>();
+
+            var background = new GameObject("Three parallax bands").AddComponent<ParallaxBackdrop>();
+            var scrollSpeeds = new[] { 0.28f, 1.12f, 3.15f };
+            var bands = new ParallaxBand[scrollSpeeds.Length];
+            for (var i = 0; i < bands.Length; i++)
+            {
+                var band = Child($"Band {i + 1}", background.transform).AddComponent<ParallaxBand>();
+                var left = Child("Left tile", band.transform).AddComponent<SpriteRenderer>();
+                var right = Child("Right tile", band.transform).AddComponent<SpriteRenderer>();
+                left.sortingOrder = right.sortingOrder = -30 + i * 3;
+                Apply(band, so =>
+                {
+                    so.FindProperty("speed").floatValue = scrollSpeeds[i];
+                    Ref(so, "leftTile", left);
+                    Ref(so, "rightTile", right);
+                });
+                bands[i] = band;
+            }
+            Apply(background, so =>
+            {
+                Ref(so, "sceneCamera", camera);
+                Refs(so, "bands", bands);
+            });
+
+            var data = CreateStages();
+            var pilots = new[] { CreatePilot(0), CreatePilot(1) };
+            var world = new GameObject("Combat world").AddComponent<BattleWorld>();
+            var pilot = (GameObject)PrefabUtility.InstantiatePrefab(CreatePilotPrefab(pilots[0]).gameObject, scene);
+            pilot.transform.position = new Vector3(-7.2f, 0f, 0f);
+            var cues = Child("Combat audio", world.transform).AddComponent<AudioSource>();
+            cues.playOnAwake = false;
+
+            Apply(world, so =>
+            {
+                Ref(so, "bulletPrefab", CreateBullet());
+                Ref(so, "enemyPrefab", CreateActor<EnemyUnit>("Enemy", "ShooterEnemy", 6));
+                Ref(so, "bossPrefab", CreateActor<BossUnit>("Boss", "ShooterEnemy", 7));
+                Ref(so, "effectPrefab", CreateEffect());
+                Ref(so, "fxAudio", cues);
+            });
+
+            var session = new GameObject("Shooter Session").AddComponent<ShooterSession>();
+            var music = Child("Stage music", session.transform).AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.loop = true;
+            music.volume = 0.62f;
+            Apply(session, so =>
+            {
+                Ref(so, "world", world);
+                Ref(so, "pilot", pilot.GetComponent<PlayerPilot>());
+                Ref(so, "backdrop", background);
+                Ref(so, "musicSource", music);
+                Refs(so, "stages", data);
+                Refs(so, "pilots", pilots);
+            });
+
+            var hud = new GameObject("Flight HUD").AddComponent<FlightHud>();
+            Apply(hud, so => Ref(so, "session", session));
+            background.Apply(data[0].sky, data[0].backgroundSprites, data[0].backgroundTints);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save prototype scene");
+        }
+
+        private static void ConfigureProject()
+        {
+            PlayerSettings.companyName = "Brasswind";
+            PlayerSettings.productName = "Brasswind Yard Patrol";
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.runInBackground = true;
+
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            var tags = tagManager.FindProperty("tags");
+            foreach (var group in new[] { "ShooterPilot", "ShooterEnemy", "ShooterProjectile", "ShooterEffect" })
+            {
+                var registered = false;
+                for (var i = 0; i < tags.arraySize; i++)
+                    if (tags.GetArrayElementAtIndex(i).stringValue == group) registered = true;
+                if (!registered)
+                {
+                    var slot = tags.arraySize;
+                    tags.InsertArrayElementAtIndex(slot);
+                    tags.GetArrayElementAtIndex(slot).stringValue = group;
+                }
+
+                var empty = -1;
+                var found = false;
+                for (var i = 8; i < layers.arraySize; i++)
+                {
+                    var value = layers.GetArrayElementAtIndex(i).stringValue;
+                    if (value == group) found = true;
+                    if (empty < 0 && string.IsNullOrEmpty(value)) empty = i;
+                }
+                if (!found && empty < 0) throw new InvalidOperationException($"No free layer for {group}");
+                if (!found) layers.GetArrayElementAtIndex(empty).stringValue = group;
+            }
+            tagManager.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static PilotData CreatePilot(int index)
+        {
+            return Asset<PilotData>(index == 0 ? "Pilot_Yun" : "Pilot_Seo", pilot =>
+            {
+                var teal = new Color(0.41f, 0.92f, 0.81f);
+                var copper = new Color(1f, 0.68f, 0.39f);
+                pilot.displayName = index == 0 ? "Yun Haerin" : "Seo Mina";
+                pilot.age = index == 0 ? 29 : 32;
+                pilot.craftName = index == 0 ? "Jade Kestrel" : "Copper Magpie";
+                pilot.description = index == 0
+                    ? "Rail-yard test pilot. Fast turns and a focused cannon."
+                    : "Harbor rescue pilot. Steady handling and wider coverage.";
+                pilot.accent = index == 0 ? teal : copper;
+                pilot.weapons = index == 0
+                    ? new WeaponKit { glow = teal, shotDamage = 5, bombDamage = 53, bombShield = 1.65f }
+                    : new WeaponKit
+                    {
+                        moveSpeed = 6.2f, shotInterval = 0.19f, shotLanes = 2, shotDamage = 4, shotSpeed = 16f,
+                        spreadPairs = 2, spreadAngle = 15f, chargeTime = 0.96f, chargeSpreadPairs = 2,
+                        chargeDamage = 15, chargePierces = false, bombDamage = 82, bombShield = 0.65f,
+                        glow = copper, bombTint = new Color(1f, 0.56f, 0.30f)
+                    };
+                for (var damage = 0; damage < pilot.damageSprites.Length; damage++)
+                    pilot.damageSprites[damage] = new DamageSpriteSet
+                    {
+                        flight = PrototypeArt.PilotCraft(index, damage),
+                        portrait = PrototypeArt.Portrait(index, damage)
+                    };
+            });
+        }
+
+        private static StageSpec[] CreateStages()
+        {
+            var enemies = new EnemySpec[3];
+            for (var i = 0; i < enemies.Length; i++)
+            {
+                var index = i;
+                enemies[i] = Asset<EnemySpec>("Enemy_" + (EnemyMovement)i, config =>
+                {
+                    config.movement = (EnemyMovement)index;
+                    config.sprite = PrototypeArt.Enemy(index, false);
+                    config.speed = 3.65f - index * 0.48f;
+                    config.health = 10 + index * 5;
+                    config.score = 120 + index * 65;
+                    config.bulletSpeed = 4.6f + index * 0.44f;
+                    config.fireInterval = 1.65f - index * 0.19f;
+                    config.stopX = 0.48f;
+                    config.haltSeconds = 2.3f;
+                });
+            }
+
+            var colors = new[] { new Color(0.064f, 0.117f, 0.178f), new Color(0.088f, 0.082f, 0.147f),
+                new Color(0.135f, 0.079f, 0.115f) };
+            var names = new[] { "Signal Yard", "Furnace Port", "Eclipse Foundry" };
+            var bosses = new[] { "Switchyard Warden", "Copper Leviathan", "Eclipse Engine" };
+            var output = new StageSpec[3];
+            for (var i = 0; i < output.Length; i++)
+            {
+                var index = i;
+                var wave = Asset<WaveSpec>($"Wave_{i + 1:00}", config => config.spawns = Schedule(index, enemies));
+                var boss = Asset<BossSpec>($"Boss_{i + 1:00}", config =>
+                {
+                    config.displayName = bosses[index];
+                    config.sprite = PrototypeArt.Enemy(index, true);
+                    config.health = 182 + index * 69;
+                    config.score = 2800 + index * 1700;
+                    config.patternSpeed = 0.88f + index * 0.14f;
+                    config.bulletSpeed = 4.75f + index * 0.38f;
+                    config.verticalTravel = 1.55f + index * 0.25f;
+                });
+                output[i] = Asset<StageSpec>($"Stage_{i + 1:00}", config =>
+                {
+                    config.displayName = names[index];
+                    config.wave = wave;
+                    config.boss = boss;
+                    config.sky = colors[index];
+                    config.enemyHealthScale = 1f + index * 0.23f;
+                    config.projectileSpeedScale = 1f + index * 0.14f;
+                    for (var depth = 0; depth < config.backgroundSprites.Length; depth++)
+                        config.backgroundSprites[depth] = PrototypeArt.Terrain(index, depth);
+                });
+            }
+
+            return output;
+        }
+
+        private static WaveSpawn[] Schedule(int stage, EnemySpec[] enemies)
+        {
+            WaveSpawn Spawn(float time, int enemy, float height, float offset = 0f)
+            {
+                return new WaveSpawn { seconds = time, enemy = enemies[enemy], height = height, entryOffset = offset };
+            }
+
+            return stage switch
+            {
+                0 => new[]
+                {
+                    Spawn(0.55f, 0, 0f), Spawn(1.2f, 0, 0.42f), Spawn(1.9f, 0, -0.42f),
+                    Spawn(4f, 1, 0.23f), Spawn(4.45f, 1, -0.32f),
+                    Spawn(7.3f, 2, 0.52f), Spawn(7.9f, 0, -0.26f), Spawn(8.6f, 0, 0.19f),
+                    Spawn(11.2f, 2, -0.5f), Spawn(12.0f, 1, 0.37f)
+                },
+                1 => new[]
+                {
+                    Spawn(0.5f, 1, 0.45f), Spawn(0.5f, 1, -0.45f, 0.9f), Spawn(2.3f, 0, 0f),
+                    Spawn(4.0f, 2, 0.57f), Spawn(4.3f, 2, -0.5f), Spawn(5.8f, 0, 0.22f),
+                    Spawn(7.6f, 1, -0.18f), Spawn(8.2f, 1, 0.33f), Spawn(9.0f, 0, -0.61f),
+                    Spawn(11.1f, 2, 0f), Spawn(12.5f, 1, 0.56f), Spawn(12.5f, 1, -0.58f, 1.1f)
+                },
+                _ => new[]
+                {
+                    Spawn(0.5f, 2, 0.5f), Spawn(0.5f, 2, -0.5f, 1.1f), Spawn(2.1f, 0, 0f),
+                    Spawn(3.4f, 1, 0.12f), Spawn(3.9f, 1, -0.30f), Spawn(4.7f, 0, 0.62f),
+                    Spawn(6.2f, 2, 0.43f), Spawn(6.8f, 1, -0.55f), Spawn(7.6f, 0, 0.0f),
+                    Spawn(9.2f, 2, -0.42f), Spawn(9.2f, 2, 0.39f, 1.4f), Spawn(10.3f, 1, 0.21f),
+                    Spawn(12.1f, 0, 0.64f), Spawn(12.9f, 1, 0f), Spawn(13.2f, 0, -0.62f)
+                }
+            };
+        }
+
+        private static PlayerPilot CreatePilotPrefab(PilotData data)
+        {
+            return Prefab<PlayerPilot>("Pilot", "ShooterPilot", root =>
+            {
+                var renderer = root.AddComponent<SpriteRenderer>();
+                renderer.sortingOrder = 12;
+                renderer.sprite = data.FlightSprite(0);
+                var pilot = root.AddComponent<PlayerPilot>();
+                Apply(pilot, so => Ref(so, "art", renderer));
+                return pilot;
+            });
+        }
+
+        private static T CreateActor<T>(string name, string group, int order) where T : EnemyUnit
+        {
+            return Prefab<T>(name, group, root =>
+            {
+                var renderer = root.AddComponent<SpriteRenderer>();
+                renderer.sortingOrder = order;
+                var unit = root.AddComponent<T>();
+                Apply(unit, so => Ref(so, "art", renderer));
+                return unit;
+            });
+        }
+
+        private static Bullet CreateBullet()
+        {
+            return Prefab<Bullet>("Bullet", "ShooterProjectile", root =>
+            {
+                var renderer = root.AddComponent<SpriteRenderer>();
+                renderer.sortingOrder = 14;
+                var bullet = root.AddComponent<Bullet>();
+                Apply(bullet, so =>
+                {
+                    Ref(so, "art", renderer);
+                    Ref(so, "friendlySprite", PrototypeArt.Projectile("friendly"));
+                    Ref(so, "hostileSprite", PrototypeArt.Projectile("hostile"));
+                });
+                return bullet;
+            });
+        }
+
+        private static BurstEffect CreateEffect()
+        {
+            return Prefab<BurstEffect>("Burst", "ShooterEffect", root =>
+            {
+                var particle = root.AddComponent<ParticleSystem>();
+                var main = particle.main;
+                main.loop = false;
+                main.playOnAwake = false;
+                main.duration = 0.45f;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.44f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(1.6f, 6f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                var shape = particle.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 0.38f;
+                var emission = particle.emission;
+                emission.enabled = false;
+                var renderer = root.GetComponent<ParticleSystemRenderer>();
+                renderer.sortingOrder = 13;
+                const string path = "Assets/PrototypeArt/Spark.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null)
+                {
+                    material = new Material(Shader.Find("Sprites/Default"));
+                    material.mainTexture = PrototypeArt.Projectile("friendly").texture;
+                    AssetDatabase.CreateAsset(material, path);
+                }
+                renderer.sharedMaterial = material;
+                var effect = root.AddComponent<BurstEffect>();
+                Apply(effect, so => Ref(so, "particles", particle));
+                return effect;
+            });
+        }
+
+        private static T Asset<T>(string name, Action<T> initialize) where T : ScriptableObject
+        {
+            var path = $"{Data}/{name}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null) return existing;
+
+            var asset = ScriptableObject.CreateInstance<T>();
+            initialize(asset);
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static T Prefab<T>(string name, string group, Func<GameObject, T> initialize) where T : Component
+        {
+            var path = $"{Prefabs}/{name}.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null) return existing;
+
+            var root = new GameObject(name) { layer = LayerMask.NameToLayer(group), tag = group };
+            initialize(root);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path).GetComponent<T>();
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static GameObject Child(string name, Transform parent)
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(parent, false);
+            return child;
+        }
+
+        private static void Apply(Object target, Action<SerializedObject> update)
+        {
+            var serialized = new SerializedObject(target);
+            update(serialized);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void Ref(SerializedObject target, string name, Object value)
+        {
+            target.FindProperty(name).objectReferenceValue = value;
+        }
+
+        private static void Refs(SerializedObject target, string name, Object[] values)
+        {
+            var list = target.FindProperty(name);
+            list.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++)
+                list.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+    }
+}

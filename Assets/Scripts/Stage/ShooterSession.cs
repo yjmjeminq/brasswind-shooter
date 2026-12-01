@@ -10,6 +10,7 @@ namespace Brasswind
         [SerializeField] private BattleWorld world;
         [SerializeField] private PlayerPilot pilot;
         [SerializeField] private ParallaxBackdrop backdrop;
+        [SerializeField] private AudioSource musicSource;
         [SerializeField] private StageSpec[] stages = Array.Empty<StageSpec>();
         [SerializeField] private PilotData[] pilots = Array.Empty<PilotData>();
         [SerializeField, Range(1, 3)] private int editorStartStage = 1;
@@ -21,15 +22,15 @@ namespace Brasswind
         public int PilotCount => pilots.Length;
         public PilotData SelectedPilot => pilots[SelectedIndex];
         public PilotData PilotAt(int index) => pilots[index];
+        public bool Paused { get; private set; }
+        public float BombFlash => world.BombFlash;
+        public Color BombTint => world.BombTint;
         public int Score => world.Score;
 
         private void Start()
         {
-            Screen.fullScreen = false;
             Application.targetFrameRate = 60;
-            if (backdrop != null && stages.Length > 0)
-                backdrop.Apply(stages[0].sky, stages[0].backgroundSprites, stages[0].backgroundTints);
-            if (pilot != null) pilot.gameObject.SetActive(false);
+            OpenSelection();
         }
 
         public void Select(int index)
@@ -42,6 +43,8 @@ namespace Brasswind
         public void OpenSelection()
         {
             world.ClearBattle();
+            Paused = false;
+            ChangeMusic(null);
             State = RunState.Selection;
             pilot.gameObject.SetActive(false);
             if (backdrop != null && stages.Length > 0)
@@ -50,12 +53,35 @@ namespace Brasswind
 
         public void BeginRun()
         {
+            if (PilotCount == 0 || stages.Length == 0) return;
+
+            Paused = false;
             world.ResetScore();
             pilot.gameObject.SetActive(true);
             pilot.Equip(SelectedPilot);
             Director = new StageDirector(stages, world, pilot, backdrop);
             Director.Begin(Application.isEditor ? editorStartStage : 1);
+            ChangeMusic(Director.Current.music);
             State = RunState.Playing;
+        }
+
+        public void TogglePause()
+        {
+            if (State != RunState.Playing) return;
+
+            Paused = !Paused;
+            if (musicSource == null) return;
+            if (Paused) musicSource.Pause();
+            else musicSource.UnPause();
+        }
+
+        private void ChangeMusic(AudioClip clip)
+        {
+            if (musicSource == null || musicSource.clip == clip) return;
+
+            musicSource.Stop();
+            musicSource.clip = clip;
+            if (clip != null) musicSource.Play();
         }
 
         private void Update()
@@ -69,11 +95,19 @@ namespace Brasswind
                 if (PilotCount > 0 && Input.GetKeyDown(KeyCode.Return)) BeginRun();
             }
 
+            else if (State == RunState.Playing && Input.GetKeyDown(KeyCode.Escape)) TogglePause();
+            else if (State == RunState.GameOver || State == RunState.Clear)
+            {
+                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.R)) BeginRun();
+                else if (Input.GetKeyDown(KeyCode.Escape)) OpenSelection();
+            }
+
             Advance(FlightInput.ReadKeyboard(), Time.deltaTime);
         }
 
         public void Advance(FlightInput input, float delta)
         {
+            if (Paused) return;
             if (backdrop != null) backdrop.Advance(delta);
             if (State != RunState.Playing) return;
 
@@ -89,12 +123,19 @@ namespace Brasswind
                 if (!pilot.Alive)
                 {
                     world.ClearBattle();
+                    ChangeMusic(null);
                     State = RunState.GameOver;
                     break;
                 }
 
+                var stageBefore = Director.Number;
                 Director.Advance(step);
-                if (Director.Phase == StagePhase.Clear) State = RunState.Clear;
+                if (stageBefore != Director.Number) ChangeMusic(Director.Current.music);
+                if (Director.Phase == StagePhase.Clear)
+                {
+                    ChangeMusic(null);
+                    State = RunState.Clear;
+                }
                 input = new FlightInput(input.Move, input.Fire, input.Charge);
             }
         }

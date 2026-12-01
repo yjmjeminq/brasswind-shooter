@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16b11d56f29bd664ea17ef6b604089a0, type: 3}
+  m_Name: Pilot_Yun
+  m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.PilotData
+  displayName: Yun Haerin
+  age: 29
+  craftName: Jade Kestrel
+  description: Rail-yard test pilot. Fast turns and a focused cannon.
+  accent: {r: 0.41, g: 0.92, b: 0.81, a: 1}
+  weapons:
+    moveSpeed: 7.2
+    shotInterval: 0.14
+    shotLanes: 1
+    shotDamage: 5
+    shotSpeed: 18
+    spreadPairs: 1
+    spreadAngle: 17
+    chargeTime: 0.75
+    chargeSpreadPairs: 0
+    chargeDamage: 34
+    chargePierces: 1
+    bombDamage: 53
+    bombShield: 1.65
+    startingBombs: 3
+    glow: {r: 0.41, g: 0.92, b: 0.81, a: 1}
+    bombTint: {r: 0.38, g: 0.93, b: 1, a: 1}
+  damageSprites:
+  - flight: {fileID: 21300000, guid: 42ee84b44110b1a4f89c8c66d1a182a7, type: 3}
+    portrait: {fileID: 21300000, guid: 0d1da6c582a8ebc469d77e3a0458cd31, type: 3}
+  - flight: {fileID: 21300000, guid: 7be9881425f851d4ba08d9fd9f43e118, type: 3}
+    portrait: {fileID: 21300000, guid: 99f4c2d6119959d42ae126811ed911d2, type: 3}
+  - flight: {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
+    portrait: {fileID: 21300000, guid: fcdbcc7ae8087da44a6e6c85b9b15e96, type: 3}
+  shotSound: {fileID: 0}
+  chargeSound: {fileID: 0}
+  bombSound: {fileID: 0}
+  hitSound: {fileID: 0}

@@ -6,6 +6,8 @@ namespace Brasswind
     public sealed class Bullet : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer art;
+        [SerializeField] private Sprite friendlySprite;
+        [SerializeField] private Sprite hostileSprite;
         private Vector2 velocity;
         private readonly HashSet<int> hitTargets = new();
 
@@ -29,7 +31,12 @@ namespace Brasswind
             Pierces = pierces;
             Radius = radius;
             transform.localScale = Vector3.one * (radius / 0.1f);
-            if (art != null) art.color = tint;
+            if (art != null)
+            {
+                art.sprite = friendly ? friendlySprite : hostileSprite;
+                art.color = tint;
+                art.sortingOrder = friendly ? 14 : 15;
+            }
         }
 
         public void Advance(float delta)

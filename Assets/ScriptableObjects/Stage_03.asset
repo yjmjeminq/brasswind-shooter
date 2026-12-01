@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77a40d110404e08408da531e4313a164, type: 3}
+  m_Name: Stage_03
+  m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.StageSpec
+  displayName: Eclipse Foundry
+  wave: {fileID: 11400000, guid: b767a823aaf611d43b9086bc992e93ad, type: 2}
+  boss: {fileID: 11400000, guid: c7dcdaeb980be94478d6f172fbdaa4d0, type: 2}
+  sky: {r: 0.135, g: 0.079, b: 0.115, a: 1}
+  backgroundSprites:
+  - {fileID: 21300000, guid: 989462e220761f54ca7b1fcdb30919fe, type: 3}
+  - {fileID: 21300000, guid: fb774f12e8d83164c82ef7d7275d153f, type: 3}
+  - {fileID: 21300000, guid: 81651e92a1fcdf04ab7bc2560968ea91, type: 3}
+  backgroundTints:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  enemyHealthScale: 1.46
+  projectileSpeedScale: 1.28
+  music: {fileID: 0}

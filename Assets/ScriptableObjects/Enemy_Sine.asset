@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bfe98293f6953a4fae898d92728add0, type: 3}
+  m_Name: Enemy_Sine
+  m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.EnemySpec
+  movement: 1
+  sprite: {fileID: 21300000, guid: dffcb40c8d68d6b42a5eaa8b1c6fd5a5, type: 3}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  health: 15
+  score: 185
+  speed: 3.17
+  radius: 0.45
+  amplitude: 1.1
+  frequency: 3.4
+  stopX: 0.48
+  haltSeconds: 2.3
+  fireInterval: 1.46
+  bulletSpeed: 5.04

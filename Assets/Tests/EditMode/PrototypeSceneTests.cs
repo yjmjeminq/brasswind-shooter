@@ -1,0 +1,87 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Brasswind.Tests
+{
+    public sealed class PrototypeSceneTests
+    {
+        [Test]
+        public void BuilderSceneHasTwoPilotsAndThreeIncreasingStagesWithValidReferences()
+        {
+            const string path = "Assets/Scenes/Brasswind.unity";
+            Assert.That(EditorBuildSettings.scenes.Any(entry => entry.path == path && entry.enabled), Is.True);
+            var existing = SceneManager.GetSceneByPath(path);
+            var alreadyOpen = existing.IsValid() && existing.isLoaded;
+            var scene = alreadyOpen ? existing : EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                var rootObjects = scene.GetRootGameObjects();
+                var session = rootObjects.Select(root => root.GetComponent<ShooterSession>()).Single(item => item != null);
+                var world = rootObjects.Select(root => root.GetComponent<BattleWorld>()).Single(item => item != null);
+                var sessionData = new SerializedObject(session);
+                var worldData = new SerializedObject(world);
+                foreach (var field in new[] { "pilot", "world", "backdrop", "musicSource" })
+                    Assert.That(sessionData.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+                foreach (var field in new[] { "bulletPrefab", "enemyPrefab", "bossPrefab", "effectPrefab", "fxAudio" })
+                    Assert.That(worldData.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+
+                Assert.That(session.PilotCount, Is.EqualTo(2));
+                for (var index = 0; index < session.PilotCount; index++)
+                {
+                    var pilot = session.PilotAt(index);
+                    Assert.That(pilot.age, Is.GreaterThanOrEqualTo(18));
+                    Assert.That(pilot.damageSprites.Length, Is.EqualTo(3));
+                    Assert.That(pilot.damageSprites.All(set => set.flight != null && set.portrait != null), Is.True);
+                }
+                Assert.That(session.PilotAt(0).weapons.shotLanes, Is.Not.EqualTo(session.PilotAt(1).weapons.shotLanes));
+                Assert.That(session.PilotAt(0).weapons.chargePierces, Is.Not.EqualTo(session.PilotAt(1).weapons.chargePierces));
+                Assert.That(session.PilotAt(0).weapons.bombDamage, Is.Not.EqualTo(session.PilotAt(1).weapons.bombDamage));
+
+                var stages = sessionData.FindProperty("stages");
+                Assert.That(stages.arraySize, Is.EqualTo(3));
+                StageSpec previous = null;
+                for (var index = 0; index < stages.arraySize; index++)
+                {
+                    var stage = (StageSpec)stages.GetArrayElementAtIndex(index).objectReferenceValue;
+                    Assert.That(stage.backgroundSprites.Length, Is.EqualTo(3));
+                    Assert.That(stage.backgroundSprites.All(sprite => sprite != null), Is.True);
+                    Assert.That(stage.wave.spawns.All(spawn => spawn.enemy != null && spawn.enemy.sprite != null), Is.True);
+                    Assert.That(stage.wave.spawns.Length, Is.GreaterThanOrEqualTo(10));
+                    Assert.That(stage.boss.sprite, Is.Not.Null);
+                    if (previous != null)
+                    {
+                        Assert.That(stage.enemyHealthScale, Is.GreaterThan(previous.enemyHealthScale));
+                        Assert.That(stage.projectileSpeedScale, Is.GreaterThan(previous.projectileSpeedScale));
+                        Assert.That(stage.boss.health, Is.GreaterThan(previous.boss.health));
+                    }
+                    previous = stage;
+                }
+
+                foreach (var group in new[] { "ShooterPilot", "ShooterEnemy", "ShooterProjectile", "ShooterEffect" })
+                {
+                    Assert.That(UnityEditorInternal.InternalEditorUtility.tags, Does.Contain(group));
+                    Assert.That(LayerMask.NameToLayer(group), Is.GreaterThanOrEqualTo(8));
+                }
+            }
+            finally
+            {
+                if (!alreadyOpen) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void WideAndTallDisplaysPreserveThePlayfieldAspect()
+        {
+            var wide = ScreenFrame.Fit(1920, 800);
+            var tall = ScreenFrame.Fit(800, 1200);
+            Assert.That(wide.width / wide.height, Is.EqualTo(16f / 9f).Within(0.001f));
+            Assert.That(tall.width / tall.height, Is.EqualTo(16f / 9f).Within(0.001f));
+            Assert.That(wide.x, Is.Positive);
+            Assert.That(tall.y, Is.Positive);
+        }
+    }
+}

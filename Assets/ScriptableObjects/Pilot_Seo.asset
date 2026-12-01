@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16b11d56f29bd664ea17ef6b604089a0, type: 3}
+  m_Name: Pilot_Seo
+  m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.PilotData
+  displayName: Seo Mina
+  age: 32
+  craftName: Copper Magpie
+  description: Harbor rescue pilot. Steady handling and wider coverage.
+  accent: {r: 1, g: 0.68, b: 0.39, a: 1}
+  weapons:
+    moveSpeed: 6.2
+    shotInterval: 0.19
+    shotLanes: 2
+    shotDamage: 4
+    shotSpeed: 16
+    spreadPairs: 2
+    spreadAngle: 15
+    chargeTime: 0.96
+    chargeSpreadPairs: 2
+    chargeDamage: 15
+    chargePierces: 0
+    bombDamage: 82
+    bombShield: 0.65
+    startingBombs: 3
+    glow: {r: 1, g: 0.68, b: 0.39, a: 1}
+    bombTint: {r: 1, g: 0.56, b: 0.3, a: 1}
+  damageSprites:
+  - flight: {fileID: 21300000, guid: 31748f041ca45b542951d1cb68c92a32, type: 3}
+    portrait: {fileID: 21300000, guid: 88100e0c7d9247f428eeac231ed22be4, type: 3}
+  - flight: {fileID: 21300000, guid: 0e2535da3ecfe884d9c417982d185f40, type: 3}
+    portrait: {fileID: 21300000, guid: 60ba6cc6612361e438429a8850d96412, type: 3}
+  - flight: {fileID: 21300000, guid: 6f1a4352fe4114f4485272408ff41e2b, type: 3}
+    portrait: {fileID: 21300000, guid: 3395e459291ab8c4f9128c967a535ba4, type: 3}
+  shotSound: {fileID: 0}
+  chargeSound: {fileID: 0}
+  bombSound: {fileID: 0}
+  hitSound: {fileID: 0}
