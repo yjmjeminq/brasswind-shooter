@@ -17,6 +17,24 @@ namespace Brasswind.Tests
             new(-1, -1), new(-1, 1), new(1, -1), new(1, 1)
         };
 
+        // 백그라운드 검수에서만 실제 창 크기를 바꾸고 시뮬레이션 중간 프레임도 렌더링한다.
+        private static bool ExtendedReview => !Application.isEditor &&
+            !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE"));
+
+        [UnitySetUp]
+        public IEnumerator FitReviewWindow()
+        {
+            if (!ExtendedReview) yield break;
+            var requested = System.Environment.GetEnvironmentVariable("BRASSWIND_QA_SIZE").Split('x');
+            var width = int.Parse(requested[0]);
+            var height = int.Parse(requested[1]);
+            Screen.SetResolution(width, height, FullScreenMode.Windowed);
+            for (var frame = 0; frame < 60 && (Screen.width != width || Screen.height != height); frame++)
+                yield return null;
+            Assert.That(Screen.width, Is.EqualTo(width));
+            Assert.That(Screen.height, Is.EqualTo(height));
+        }
+
         [UnityTest]
         public IEnumerator IdleRunLosesAllLivesAndCanRestart()
         {
@@ -33,6 +51,7 @@ namespace Brasswind.Tests
             var renderer = session.Pilot.GetComponent<SpriteRenderer>();
             Assert.That(renderer.sprite, Is.SameAs(session.SelectedPilot.damageSprites[0].flight));
             var lastHits = 0;
+            var renderInterval = ExtendedReview ? 2 : 60;
             for (var i = 0; i < 3600 && session.State == RunState.Playing; i++)
             {
                 session.Advance(default, Step);
@@ -44,7 +63,7 @@ namespace Brasswind.Tests
                     yield return Capture($"11-damage-{hits}");
                     lastHits = hits;
                 }
-                if (i % 60 == 0) yield return null;
+                if (i % renderInterval == 0) yield return null;
             }
             Assert.That(lastHits, Is.EqualTo(2));
 
@@ -95,6 +114,7 @@ namespace Brasswind.Tests
             session.enabled = false;
             var threats = new List<Bullet>();
             var enemies = new List<EnemyUnit>();
+            var renderInterval = ExtendedReview ? 2 : 36;
 
             for (var pilot = 0; pilot < 2; pilot++)
             {
@@ -151,7 +171,7 @@ namespace Brasswind.Tests
                         yield return Capture("10-bomb");
                         bombCapture = true;
                     }
-                    if (frames % 36 == 0) yield return null;
+                    if (frames % renderInterval == 0) yield return null;
                 }
 
                 Debug.Log($"Pilot {pilot + 1}: {session.State}, stage {session.Director.Number}, " +
@@ -188,6 +208,7 @@ namespace Brasswind.Tests
                 var lower = texture.GetPixel(texture.width / 4, texture.height / 4);
                 Assert.That(middle.maxColorComponent + upper.maxColorComponent + lower.maxColorComponent,
                     Is.GreaterThan(0.05f), $"No rendered frame for {name}");
+                if (ExtendedReview) CheckRenderedViewport(texture, name);
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, name + ".png"), texture.EncodeToPNG());
             }
@@ -195,6 +216,24 @@ namespace Brasswind.Tests
             {
                 RenderTexture.active = previous;
                 Object.Destroy(texture);
+            }
+        }
+
+        private static void CheckRenderedViewport(Texture2D texture, string screenName)
+        {
+            var width = texture.width;
+            var height = texture.height;
+            var viewport = ScreenFrame.Fit(width, height);
+            // 좌우 또는 상하 여백에 이전 프레임과 HUD가 새어 나오지 않는지 실제 픽셀을 읽는다.
+            if (viewport.x >= 4f)
+            {
+                Assert.That(texture.GetPixel((int)viewport.x / 2, height / 2).maxColorComponent, Is.LessThan(.03f), screenName);
+                Assert.That(texture.GetPixel(width - 1 - (int)viewport.x / 2, height / 2).maxColorComponent, Is.LessThan(.03f), screenName);
+            }
+            if (viewport.y >= 4f)
+            {
+                Assert.That(texture.GetPixel(width / 2, (int)viewport.y / 2).maxColorComponent, Is.LessThan(.03f), screenName);
+                Assert.That(texture.GetPixel(width / 2, height - 1 - (int)viewport.y / 2).maxColorComponent, Is.LessThan(.03f), screenName);
             }
         }
 

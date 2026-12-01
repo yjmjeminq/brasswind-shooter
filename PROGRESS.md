@@ -28,6 +28,14 @@
 | 추가 에셋 및 최종 확인 | 황동 기계 나비 적, 씬 신규 생성, Windows x64 실행 | 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개 통과 | 아래 최종 확인 기록 |
 | 아트 재제작 | 원본 도형 29장, 보스 3종과 장소별 배경 재제작 | 신규 씬 생성, 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 아트 검수 기록 |
 | 파노라마·HUD 재검수 | 천체 중복 및 키 안내 겹침 수정 | 신규 씬 생성, EditMode 22개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 배경 검수 기록 |
+| 장시간 검수 준비 | 실제 Windows 창 크기 변경, 검은 여백 픽셀 검사, 반복 검수 도구 | 컴파일, EditMode 22개, PlayMode 3개, 1024×768 Windows 테스트 2개 통과 | 아래 장시간 검수 기록 |
+
+## 장시간 화면 검수
+
+- **한 일** — 12월 2일 아침 기준 시각을 한국 시간 07:00으로 정했다. Windows 테스트 플레이어에서 창 크기를 바꿔 두 파일럿 완주와 피격·재시작을 검사한다. 창 크기별 대표 화면 16장을 저장하고 여백의 실제 픽셀을 확인한다. 반복 도구는 프로젝트 안의 별도 복사본에서 실행하며, 사용자의 데스크톱을 전환하지 않는다.
+- **검증 결과** — [1024×768 Windows 테스트 2개](Logs/OvernightChecks-PlayerTests.xml)와 해당 크기의 [캡처](Logs/OvernightPreflight/1024x768)를 확인했다. [컴파일](Logs/OvernightChecks-Compile.log), [EditMode 22개](Logs/OvernightChecks-EditMode.xml), [PlayMode 3개](Logs/OvernightChecks-PlayMode.xml) 통과.
+- **실패·보류** — 07:00까지의 누적 결과는 아직 검증 안 됨. 실행 중 상태는 [상태 파일](Logs/Overnight/status.json), 회차별 XML·캡처는 [야간 로그](Logs/Overnight)에 기록한다.
+- **내가 아침에 직접 해야 할 일** — 게임 실행에 야간 검수 도구가 필요하지 않다. 결과 확인은 위 상태 파일에서 할 수 있다.
 
 ## 배경 검수 · 천체와 하단 키 안내
 
