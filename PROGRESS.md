@@ -1,6 +1,6 @@
 # 아침에 할 일
 
-[실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
+[야간 검수 현재 상태](Logs/Overnight/status.json) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -41,6 +41,14 @@
 | 탄 색상 | 미나의 쌍포·부채꼴·차지탄과 적 황동탄의 색 구분 | 캡처 픽셀 실측, 신규 생성, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개 및 일반 게임 두 파일럿 완주 | 아래 탄 색상 기록 |
 | 일시정지 연출 | 폭발 섬광과 배기 증기가 게임 시간에 맞춰 멈추고 재개 | 수정 전 두 현상 재현, EditMode 30개, PlayMode 6개, Windows 5개, 일반 실행 파일 픽셀 대조 | 아래 일시정지 기록 |
 | 화면 크기별 UI 검수 | 같은 커밋에서 캡처한 초상화·HUD·버튼과 Windows 실측 화면 비교 | 5개 창 크기 13회, 455영역 대조, 결함 예시 4종 검출 | 아래 화면 대조 기록 |
+| 반복 출격 | 한 게임 세션에서 두 조종사를 번갈아 12회 선택·출격·중단 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 반복 출격 기록 |
+
+## 반복 출격 및 오브젝트 풀 검수
+
+- **한 일** — 씬을 다시 불러오지 않고 두 조종사가 번갈아 8초간 발사·폭탄·충전을 한 뒤 일시정지와 기체 선택을 거치도록 했다. 각 출격의 목숨·폭탄·점수·충전을 검사하고, 선택 화면에 탄·적·효과가 남는지 확인했다.
+- **검증 결과** — 일반 씬의 Windows 테스트 플레이어에서 두 기체를 한 번씩 사용한 뒤 탄 43개·적 3개·효과 7개가 풀에 할당되어 있었다. 이후 같은 입력을 10회 반복하는 동안 각 개수는 그대로였다. [컴파일](Logs/Sorties-Compile.log) · [EditMode 30개](Logs/Sorties-EditMode.xml) · [PlayMode 7개](Logs/Sorties-PlayMode.xml) · [Windows 테스트 6개](Logs/Sorties-PlayerTests.xml)
+- **실패·보류** — 이 개수는 1스테이지 8초 구간의 실측값이다. 보스전까지 필요한 전체 최대 개수는 따로 측정하지 않았다.
+- **내가 아침에 직접 해야 할 일** — 일시정지 후 Tab을 누르면 게임을 종료하지 않고 다른 기체로 바꿔 출격할 수 있다.
 
 ## 화면 크기별 UI 대조
 
@@ -199,7 +207,7 @@
 
 ## 다시 검증하기
 
-프로젝트 루트에서 아래 명령을 실행한다.
+프로젝트 루트에서 아래 명령을 실행한다. 야간 화면 검수에는 이 PC에 설치된 Python, pywin32, Pillow, NumPy를 사용했다. 게임을 실행할 때는 필요하지 않다.
 
 ```powershell
 ./Tools/Verify-Unity.ps1 -Stage Local -Mode Compile
