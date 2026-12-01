@@ -16,6 +16,7 @@
 - 일반 Windows 빌드 `6c86b425` 한 프로세스에서 두 파일럿을 번갈아 320회 출격했다. 최종 보스 클리어 296회, 게임오버 24회이며 모든 결과 화면에서 재시작했다. [연속 출격과 메모리](Logs/CampaignSoak/20261201-225300-6c86b425/REVIEW.md) · [화면과 프로세스 검증](Logs/CampaignSoak/20261201-225300-6c86b425/verified.json)
 - 새 일반 Windows 프로세스에서 출격 36회, 클리어 35회, 게임오버 1회를 확인했다. 모두 1스테이지로 재시작했다. 선택·전투·결과 화면 360장의 고정 영역 468곳을 대조했다. 출격 검수를 마쳤다. [출격별 화면](Logs/NightRelease/20261202-0052/REVIEW.md) · [검증 시각과 빌드](Logs/NightRelease/20261202-0052/verified.json) · [상태](Logs/NightRelease/20261202-0052/status.json)
 - 출고 파일과 일치하는 소스는 `13f6e567`이다. 마지막 검수 커밋 `b21b6a19`의 새 사본에서 Unity batchmode 컴파일과 EditMode 35개를 아침에 다시 통과했다. [원본 파일 대조](Logs/Overnight/20261201-165427/morning-sources.json) · [컴파일](Logs/Morning-Compile.log) · [EditMode](Logs/Morning-EditMode.xml)
+- 129~141회차의 테스트 플레이어 종료 여부를 확인했다. 마지막 회차에서는 테스트 11개가 통과한 뒤 남은 플레이어 1개를 종료 처리했다. 07:01에 남아 있는 야간 테스트 플레이어는 0개였다. [회차별 종료 기록](Logs/ReviewProcess-Evidence/observed-rounds.jsonl) · [마감 확인](Logs/ReviewProcess-Evidence/terminal.json)
 
 ## 단계별 완료 현황
 
