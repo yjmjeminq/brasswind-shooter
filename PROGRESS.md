@@ -60,8 +60,24 @@
 | 교체용 배경 | 9개 배경의 투명 여백·피벗·아틀라스 패킹 확인 | Windows의 진입·스크롤 화면 36쌍 대조 | 아래 배경 교체 기록 |
 | 연속 출격 | 한 번 실행한 Windows 게임에서 두 파일럿으로 번갈아 16회 플레이 | 최종 클리어 14회, 게임오버 2회, 결과 화면에서 재시작 16회 | [출격별 실제 창](Logs/CampaignSoak/20261201-203524-b4407b26/REVIEW.md) |
 | 보스 처치와 동시 피격 | 스테이지 전환·최종 클리어에서도 피격 점멸과 무적 시간이 끝나도록 수정 | 수정 전 증상 재현, EditMode 33개·PlayMode 9개·Windows 9개 통과 | [기체 밝기 전후 비교](Logs/BossRecovery-Evidence/ship-comparison.png) |
+| 외부 에셋 없는 생성 | C# 소스와 프로젝트 설정에서 실제 메뉴로 씬·프리팹·도형을 생성 | 도형 48장 일치, 빈 사운드 12칸과 기본 파티클 확인, 두 파일럿 Windows 완주 | [실행 기록](Logs/ShapeOnly-Evidence/REVIEW.md) |
+| 일반 빌드의 창 크기 | 다섯 창 크기에서 두 파일럿을 각각 실제 키로 조작 | 출격 10회, 최종 클리어 9회, 게임오버 1회, 재시작 10회 | [크기별 원본 창](Logs/NativeViewport-f576fb5f/REVIEW.md) |
 
 </details>
+
+## 다섯 가지 크기의 실제 게임 창
+
+- **한 일** — 제공 Windows 빌드와 파일 141개가 일치하는 사본을 실행해 1280×720, 1024×768, 1280×600, 960×540, 900×900에서 두 파일럿으로 각각 출격했다. 원래 창 크기의 캡처를 보존했다. [실제 창 비교](Logs/NativeViewport-f576fb5f/windows.png) · [빌드 파일 대조](Logs/NativeViewport-f576fb5f/build.json)
+- **검증 결과** — 10회 모두 3스테이지에 도달하고 결과 화면에서 R로 재시작했다. 9회는 마지막 보스를 격파했고 1024×768에서 윤해린으로 진행한 1회는 게임오버였다. 실제 창 109장의 UI 영역 158개를 대조했다. 화면에 검은 여백이 생긴 65장은 여백의 밝기도 확인했다. [회차별 결과와 화면](Logs/NativeViewport-f576fb5f/REVIEW.md) · [정량 기록](Logs/NativeViewport-f576fb5f/verified.json)
+- **실패·보류** — 일반 빌드 출격은 무음으로 진행했다. 본 프로젝트에서 batchmode 컴파일과 EditMode 33개를 다시 통과했다. [컴파일](Logs/NativeViewportReview-Compile.log) · [EditMode](Logs/NativeViewportReview-EditMode.xml)
+- **내가 아침에 직접 해야 할 일** — 없음.
+
+## 외부 에셋 없이 처음 실행할 때
+
+- **한 일** — 그림·음원·씬·프리팹·데이터가 각각 0개인 별도 프로젝트에서 실제 **Tools > Shooter > Build Prototype Scene** 메뉴를 호출했다. 도형 48장과 프리팹 5개, 파일럿 2명, 웨이브와 보스 각 3개가 생성됐다. 메뉴를 다시 실행한 뒤에도 같은 에셋 참조가 유지됐다. [초기 파일](Logs/ShapeOnly-Evidence/initial.json) · [에디터 기록](Logs/ShapeOnly-Evidence/Menu.log)
+- **검증 결과** — 재생성한 48장 모두 제공 프로젝트의 PNG 바이트·픽셀·주요 임포트 설정과 일치했다. 사운드 12칸을 비우고 샷·차지·폭탄·피격·적 처치를 시험했을 때 리스너 출력은 0이었다. 시험 신호를 넣으면 같은 리스너에서 0.084853을 측정했다. 폭발은 기본 파티클 42개로 표시됐다. 일반 Windows 빌드에서 두 파일럿 모두 3스테이지를 클리어하고 재시작했다. [이미지 대조](Logs/ShapeOnly-Evidence/regenerated-art.json) · [파티클 전후 프레임](Logs/ShapeOnly-Evidence/spark-comparison.png) · [검사와 출격별 결과](Logs/ShapeOnly-Evidence/REVIEW.md)
+- **실패·보류** — 파티클과 무음 검사는 실제 렌더링과 디지털 출력까지 확인했다. 물리 스피커 청취는 검증 안 됨.
+- **내가 아침에 직접 해야 할 일** — 없음. 제공 빌드에는 CC0 효과음과 폭발 그림이 연결되어 있다.
 
 ## 보스와 같은 순간에 맞은 기체
 
