@@ -9,6 +9,7 @@ namespace Brasswind
         [SerializeField] private SpriteRenderer art;
         private float invulnerableFor;
 
+        private PilotData profile;
         private WeaponKit kit = new();
         private float nextShot;
         private float chargeTime;
@@ -23,7 +24,13 @@ namespace Brasswind
         public int Bombs { get; private set; } = 3;
         public float ChargeFraction => Mathf.Clamp01(chargeTime / kit.chargeTime);
 
-        public void Equip(WeaponKit weapons)
+        public void Equip(PilotData data)
+        {
+            profile = data;
+            Equip(data.weapons);
+        }
+
+        private void Equip(WeaponKit weapons)
         {
             kit = weapons;
             nextShot = 0f;
@@ -40,6 +47,9 @@ namespace Brasswind
         {
             transform.position = position;
             PreviousPosition = position;
+            charging = false;
+            chargeTime = 0f;
+            nextShot = 0f;
         }
 
         public bool TryHit(BattleWorld world)
@@ -58,6 +68,7 @@ namespace Brasswind
         {
             if (art == null) return;
 
+            if (profile != null) art.sprite = profile.FlightSprite(HitsTaken);
             var tint = Color.white;
             if (Invulnerable && Mathf.FloorToInt(invulnerableFor * 16f) % 2 == 1) tint.a = 0.38f;
             art.color = tint;

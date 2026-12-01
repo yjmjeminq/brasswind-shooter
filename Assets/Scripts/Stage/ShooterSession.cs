@@ -11,11 +11,16 @@ namespace Brasswind
         [SerializeField] private PlayerPilot pilot;
         [SerializeField] private ParallaxBackdrop backdrop;
         [SerializeField] private StageSpec[] stages = Array.Empty<StageSpec>();
+        [SerializeField] private PilotData[] pilots = Array.Empty<PilotData>();
         [SerializeField, Range(1, 3)] private int editorStartStage = 1;
 
         public RunState State { get; private set; }
         public StageDirector Director { get; private set; }
         public PlayerPilot Pilot => pilot;
+        public int SelectedIndex { get; private set; }
+        public int PilotCount => pilots.Length;
+        public PilotData SelectedPilot => pilots[SelectedIndex];
+        public PilotData PilotAt(int index) => pilots[index];
         public int Score => world.Score;
 
         private void Start()
@@ -27,11 +32,27 @@ namespace Brasswind
             if (pilot != null) pilot.gameObject.SetActive(false);
         }
 
-        public void BeginRun(WeaponKit kit)
+        public void Select(int index)
+        {
+            if (pilots.Length == 0) return;
+
+            SelectedIndex = (index % pilots.Length + pilots.Length) % pilots.Length;
+        }
+
+        public void OpenSelection()
+        {
+            world.ClearBattle();
+            State = RunState.Selection;
+            pilot.gameObject.SetActive(false);
+            if (backdrop != null && stages.Length > 0)
+                backdrop.Apply(stages[0].sky, stages[0].backgroundSprites, stages[0].backgroundTints);
+        }
+
+        public void BeginRun()
         {
             world.ResetScore();
             pilot.gameObject.SetActive(true);
-            pilot.Equip(kit);
+            pilot.Equip(SelectedPilot);
             Director = new StageDirector(stages, world, pilot, backdrop);
             Director.Begin(Application.isEditor ? editorStartStage : 1);
             State = RunState.Playing;
@@ -39,6 +60,15 @@ namespace Brasswind
 
         private void Update()
         {
+            if (State == RunState.Selection)
+            {
+                if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Select(SelectedIndex + 1);
+                if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Select(SelectedIndex - 1);
+                if (Input.GetKeyDown(KeyCode.Alpha1)) Select(0);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) Select(1);
+                if (PilotCount > 0 && Input.GetKeyDown(KeyCode.Return)) BeginRun();
+            }
+
             Advance(FlightInput.ReadKeyboard(), Time.deltaTime);
         }
 
