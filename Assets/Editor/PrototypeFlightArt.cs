@@ -25,6 +25,10 @@ namespace Brasswind.Editor
                     p.Line(49,40,56,43,Gold,2);
                     p.Line(36,46,46,44,Iron,2);
                 }
+                // 발광 리벳을 스프라이트 피벗에 맞춰 실제 피격 중심을 보여 준다.
+                p.Disc(86,44,6,Dark);
+                p.Disc(86,44,4,Brass);
+                p.Disc(86,44,2,Glint);
             });
         }
 

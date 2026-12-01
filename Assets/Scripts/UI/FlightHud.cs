@@ -107,16 +107,20 @@ namespace Brasswind
             SpriteIn(new Rect(344, 3, 47, 49), session.SelectedPilot.Portrait(pilot.HitsTaken));
             Label(new Rect(398, 8, 124, 38), $"LIVES  {pilot.Lives:00}", 17, Text, bold: true);
             Label(new Rect(519, 8, 132, 38), $"BOMBS  {pilot.Bombs:00}", 17, Text, bold: true);
-            Label(new Rect(661, 8, 88, 38), "CHARGE", 15, Muted);
+            var ready = pilot.ChargeFraction >= 1f;
+            Label(new Rect(661, 8, 88, 38), ready ? "READY" : "CHARGE", 15, ready ? accent : Muted,
+                bold: ready);
             Meter(new Rect(749, 21, 138, 13), pilot.ChargeFraction, accent);
             Label(new Rect(923, 8, 334, 38), $"SCORE   {session.Score:0000000}", 22, Text, TextAnchor.MiddleRight, true);
 
-            if (stage.Phase == StagePhase.Boss && stage.Boss != null)
+            if (session.State == RunState.Playing && stage.Phase == StagePhase.Boss && stage.Boss != null)
             {
                 var boss = stage.Boss;
                 Fill(new Rect(0, 55, 1280, 30), Ink);
                 Label(new Rect(21, 55, 277, 29), boss.DisplayName, 15, Red, bold: true);
                 Meter(new Rect(295, 65, 816, 10), (float)boss.Health / boss.MaxHealth, Red);
+                Fill(new Rect(566, 65, 2, 10), Ink);
+                Fill(new Rect(838, 65, 2, 10), Ink);
                 Label(new Rect(1124, 55, 132, 29), $"PHASE  {boss.Phase} / 3", 14, Text, TextAnchor.MiddleRight, true);
             }
 
@@ -152,7 +156,7 @@ namespace Brasswind
                 if (session.Paused) session.TogglePause();
                 else session.BeginRun();
             }
-            if (Action(new Rect(418, 426, 444, 42), "PILOT SELECT", Muted)) session.OpenSelection();
+            if (Action(new Rect(418, 426, 444, 42), "PILOT SELECT   [ TAB ]", Muted)) session.OpenSelection();
         }
 
         private void Banner(string heading, string subtitle, Color accent)

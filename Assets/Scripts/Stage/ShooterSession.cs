@@ -95,11 +95,12 @@ namespace Brasswind
                 if (PilotCount > 0 && Input.GetKeyDown(KeyCode.Return)) BeginRun();
             }
 
+            else if (Paused && Input.GetKeyDown(KeyCode.Tab)) OpenSelection();
             else if (State == RunState.Playing && Input.GetKeyDown(KeyCode.Escape)) TogglePause();
             else if (State == RunState.GameOver || State == RunState.Clear)
             {
                 if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.R)) BeginRun();
-                else if (Input.GetKeyDown(KeyCode.Escape)) OpenSelection();
+                else if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab)) OpenSelection();
             }
 
             Advance(FlightInput.ReadKeyboard(), Time.deltaTime);

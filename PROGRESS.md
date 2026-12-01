@@ -1,7 +1,9 @@
 # 아침에 할 일
 
+[실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
+
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
-- [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다.
+- [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
 - [ ] 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 일반 Windows 실행 파일에서 키 메시지로 두 파일럿의 완주를 확인했다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
@@ -34,6 +36,15 @@
 | 장소별 배경 보강 | 철도역·급수탑·열차, 항만 수리 도크·작업선, 주조소 용광로 | 960×540 실루엣 대조, 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 축소 화면 기록 |
 | 초상화 재검수 | 얼굴·제복 구분, 손상 표지와 윤곽선 정리 | 신규 씬 생성 시 6장 재생성 확인, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 초상화 기록 |
 | 증기 입자 | 기관차 굴뚝과 손상 기체의 배기구, CC0 이미지 1장 연결 | 신규 씬 생성, 수정 후 컴파일, EditMode 28개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 증기 검수 기록 |
+| 전투 표시와 효과음 | 피격 중심 리벳·충전 완료 표시·보스 패턴 경계·키보드 복귀 | EditMode 29개, PlayMode 4개, Windows 테스트 3개 통과 | 아래 전투 표시 검수 기록 |
+
+## 전투 표시 및 효과음 검수
+
+- **한 일** — 두 기체의 손상 단계마다 피격 중심에 밝은 리벳을 그렸다. 충전이 끝나면 상단의 CHARGE가 READY로 바뀐다. 보스 체력 막대에 패턴 전환 지점을 표시했다. 일시정지나 결과 화면에서 Tab 키로 파일럿 선택에 돌아갈 수 있다.
+- **검증 결과** — [신규 씬 생성](Logs/Readability-FreshScene.log), [컴파일](Logs/Listener-Compile.log), [EditMode 29개](Logs/Listener-EditMode.xml), [PlayMode 4개](Logs/Listener-PlayMode.xml), [Windows 테스트 3개](Logs/Listener-PlayerTests.xml), [Windows x64 빌드](Logs/Listener-Build.log) 통과. 효과음 8개의 PCM 데이터를 읽어 각각 음파가 있는지 확인했다. Windows 플레이어에서 빈 효과음의 출력 피크는 0.0000, 실제 기본 샷 발사 뒤에는 0.1311이었다.
+- **일반 실행 파일** — 별도 데스크톱의 일반 게임 창에서 키 입력과 화면 인식만으로 서미나가 80.98초에 전 스테이지를 클리어했다. 일시정지 → Tab → 파일럿 선택, 클리어 → R → 1스테이지 재시작도 화면으로 확인했다. [플레이 기록](Logs/ReleaseInput/Preview-Seo/run.json) · [재시작 캡처](Logs/ReleaseInput/Preview-Seo/10-restart.png) · [46프레임 발췌 영상](qa/previews/Brasswind-patrol.webp)
+- **실패·보류** — 처음 사용한 AudioRenderer는 테스트 프레임의 샘플 수가 0이었다. [진단 로그](Logs/MixDiagnostic-PlayMode.log) 확인 후 게임의 AudioListener 출력을 측정했다. 스피커로 들리는 음량과 음색은 검증 안 됨.
+- **내가 아침에 직접 해야 할 일** — 게임의 소리를 확인하려면 출격 후 Z를 누른다. 제목 화면과 스테이지 배경음악 슬롯은 비어 있다.
 
 ## 증기 입자 검수
 
@@ -140,6 +151,7 @@
 - [Kenney Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)의 CC0 효과음 8개를 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/KenneySciFi/LICENSE_SOURCE.txt)
 - [OpenGameArt 2D Plane Shooter Side Scrolling Game](https://opengameart.org/content/2d-plane-shooter-side-scrolling-game)의 CC0 폭발 프레임 8장을 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/OGAPlaneExplosion/LICENSE_SOURCE.txt)
 - [FieraRyan의 Steampunk Mechanical Butterflies](https://fieraryan.itch.io/steampunk-mechanical-butterflies)에서 CC0 1.0을 확인했다. 무료 그래픽 ZIP의 2번 나비에서 3프레임마다 PNG를 추출해 12fps로 재생한다. [출처 및 파일 기록](Assets/ThirdParty/FieraRyanButterfly/LICENSE_SOURCE.txt)
+- Kenney의 Particle Pack에서 원본 PNG 한 장을 가져와 회색 밝기를 알파로 가져오는 임포트 설정을 적용했다. 저작자가 올린 두 페이지에서 CC0를 확인했다. [Kenney](https://kenney.nl/assets/particle-pack) · [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites) · [출처 및 라이선스 기록](Assets/ThirdParty/KenneyParticles/LICENSE_SOURCE.txt)
 - **확인 필요** — 한국풍·스팀펑크라는 두 조건을 모두 충족하는 파일럿·기체·보스·3층 배경 세트의 출처는 확보하지 못했다. [OpenGameArt의 CC0 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)은 등각 투영이고, [itch.io의 CC0 도시 패럴랙스](https://karsiori.itch.io/free-pixel-art-city-background-pack)는 사이버펑크 테마다. 현재 기체와 배경에는 프로젝트의 도형 스프라이트를 사용했다.
 
 ## 환경 및 판단
@@ -241,4 +253,3 @@
 - 검증 결과 — Unity batchmode 컴파일 통과, EditMode 테스트 16개 통과. 로그는 Logs/에 있다.
 - 실패·보류 — 당시에는 개별 기능까지 검사했다. 완성 씬의 통합 결과는 위에 기록했다.
 - 내가 아침에 직접 해야 할 일 — 없음.
-- Kenney의 Particle Pack에서 원본 PNG 한 장을 가져와 회색 밝기를 알파로 가져오는 임포트 설정을 적용했다. 저작자가 올린 두 페이지에서 CC0를 확인했다. [Kenney](https://kenney.nl/assets/particle-pack) · [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites) · [출처 및 라이선스 기록](Assets/ThirdParty/KenneyParticles/LICENSE_SOURCE.txt)
