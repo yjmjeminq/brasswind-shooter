@@ -48,5 +48,5 @@ MonoBehaviour:
   bombFieldScale: 3.1
   shotSound: {fileID: 8300000, guid: a36a0a331ce213e4b9872a10be5c4c24, type: 3}
   chargeSound: {fileID: 8300000, guid: dccc40f849701534bbb3b610080b63dd, type: 3}
-  bombSound: {fileID: 8300000, guid: 4835fc6cf95a090448f339fd38436c3d, type: 3}
+  bombSound: {fileID: 8300000, guid: 6b380720804abae4eac3c206d84cca31, type: 3}
   hitSound: {fileID: 8300000, guid: 3d259c64f492cf749a5588fe10040344, type: 3}

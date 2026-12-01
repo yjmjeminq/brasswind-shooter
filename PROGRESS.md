@@ -1,6 +1,6 @@
 # 아침에 할 일
 
-[현대식 조종사 두 명과 손상 3단계 비교](qa/previews/pilot-equipment.png) · [야간 검수 결과표](Logs/Overnight/20261201-165427/REVIEW.md) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/previews/Windows-pilot-selection.png) · [3스테이지 보스](qa/previews/Windows-eclipse-foundry.png)
+[두 파일럿의 차지·폭탄과 효과음 · 8.4초 영상](qa/previews/Windows-pilot-bombs.mp4) · [현대식 조종사와 손상 3단계](qa/previews/pilot-equipment.png) · [야간 검수 결과표](Logs/Overnight/20261201-165427/REVIEW.md) · [Windows 게임플레이 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택](qa/previews/Windows-pilot-selection.png) · [3스테이지 보스](qa/previews/Windows-eclipse-foundry.png)
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -65,8 +65,17 @@
 | 기계 나비 조준탄 | 날개가 접힐 때 허공에서 나타나던 탄을 몸통 코어에 연결 | 나비 70발과 다른 적 72발 확인, 세 날개 자세의 첫 표시 간격 0픽셀 | [수정 전후 Windows 프레임](qa/previews/Windows-butterfly-volley.png) |
 | 동시 폭발음 | 적 여러 기가 함께 터질 때의 중복 재생과 겹친 무기의 최대 출력을 조정 | Windows 디지털 피크 2.7631 → 0.9200 이하, 양쪽 채널 48개 상황 측정 | [효과음별 Windows 측정](Logs/BattleMix-Evidence/REVIEW.md) |
 | 교체용 스테이지 음악 | 서로 다른 음원, 빈 중간 슬롯, 연속 스테이지에서 같은 음원 사용 | 메뉴 재실행 뒤 Windows 3회에서 채널별 측정 78개 통과 | [음악 교체 실측](Logs/MusicSwap-Evidence/REVIEW.md) |
+| 패럴랙스 이음새 | 9개 레이어의 반복 경계를 같은 그림의 연속 텍스처와 비교 | 두 해상도 144쌍에서 색 차이 20/255 초과 픽셀 0개, 의도적으로 만든 4픽셀 틈 검출 | [경계 실측](Logs/ParallaxSeam-Evidence/REVIEW.md) |
+| 파일럿별 국악풍 폭탄음 | 윤해린 보호막에 방울, 서미나 충격파에 북 연결 | EditMode 35개, PlayMode 10개, Windows 10개, 일반 게임 두 파일럿 완주와 재시작 | [효과음과 영상 검수](Logs/JoseonSound-Evidence/REVIEW.md) |
 
 </details>
+
+## 방울 보호막과 북 충격파
+
+- **한 일** — 윤해린의 1.65초 보호막에 방울 소리를, 서미나의 강한 충격파에 첫 박이 뚜렷한 북소리를 연결했다. [음원 사용 기록](Assets/ThirdParty/GurumJoseon/LICENSE_SOURCE.txt)
+- **검증 결과** — 실제 Windows에서 폭탄음이 각 원본과 채널별 상관계수 0.995 이상으로 일치했다. 동시 사격과 폭탄 연타를 포함한 48개 채널별 상황의 최대 출력은 0.9200이었다. 일반 실행 파일에서 윤해린은 79.70초, 서미나는 69.53초 만에 마지막 보스를 클리어하고 재시작했다. [검증 결과](Logs/JoseonSound-Evidence/REVIEW.md) · [일반 게임 기록](Logs/JoseonSound-Evidence/native.json)
+- **실패·보류** — 첫 영상 녹화는 오디오 엔진의 블록 크기 때문에 장면 끝의 출력이 18.7밀리초 짧았다. 게임을 한 프레임 더 녹화하고 영상 길이에 맞는 실제 샘플을 가져왔다. 최종 영상은 8.4초, 252프레임이고 음원과 폭탄 입력의 차이는 13.4밀리초 이하다. 물리 스피커 청취는 검증 안 됨. [프레임과 오디오 대조](Logs/JoseonSound-Evidence/film/verified.json)
+- **내가 아침에 직접 해야 할 일** — 두 파일럿으로 `C`를 눌러 소리 차이를 들어볼 수 있다. 소리를 바꾸려면 각 Pilot 에셋의 **Bomb Sound**를 지정한다. [소리 포함 게임 영상](qa/previews/Windows-pilot-bombs.mp4)
 
 ## 적 여러 기가 함께 터질 때의 효과음
 
@@ -349,11 +358,12 @@
 
 ## 외부 에셋
 
-- [Kenney Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)의 CC0 효과음 8개를 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/KenneySciFi/LICENSE_SOURCE.txt)
+- Kenney Sci-fi Sounds에서 CC0 효과음 8개를 가져왔다. 기본탄·차지·피격·적 폭발에 6개를 쓰며, 두 전자 폭탄음은 방울·북 폴더가 없을 때 새 씬에서 사용한다. [Kenney](https://kenney.nl/assets/sci-fi-sounds) · [라이선스 기록](Assets/ThirdParty/KenneySciFi/LICENSE_SOURCE.txt)
+- Gurum Works의 무료 Joseon Asset Sampler에서 OGG 두 개를 원본 그대로 연결했다. 저작자가 개인·상업 프로젝트 이용과 수정을 허용한다. 에셋 자체의 재배포와 AI 모델 훈련은 금지한다. [저작자와 라이선스](https://gurumworks.itch.io/joseon-asset-sampler) · [ZIP 경로와 사용 파일](Assets/ThirdParty/GurumJoseon/LICENSE_SOURCE.txt)
 - [OpenGameArt 2D Plane Shooter Side Scrolling Game](https://opengameart.org/content/2d-plane-shooter-side-scrolling-game)의 CC0 폭발 프레임 8장을 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/OGAPlaneExplosion/LICENSE_SOURCE.txt)
 - [FieraRyan의 Steampunk Mechanical Butterflies](https://fieraryan.itch.io/steampunk-mechanical-butterflies)에서 CC0 1.0을 확인했다. 무료 그래픽 ZIP의 2번 나비에서 3프레임마다 PNG를 추출해 12fps로 재생한다. [출처 및 파일 기록](Assets/ThirdParty/FieraRyanButterfly/LICENSE_SOURCE.txt)
 - Kenney의 Particle Pack에서 원본 PNG 한 장을 가져와 회색 밝기를 알파로 가져오는 임포트 설정을 적용했다. 저작자가 올린 두 페이지에서 CC0를 확인했다. [Kenney](https://kenney.nl/assets/particle-pack) · [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites) · [출처 및 라이선스 기록](Assets/ThirdParty/KenneyParticles/LICENSE_SOURCE.txt)
-- **확인 필요** — 한국풍·스팀펑크라는 두 조건을 모두 충족하는 파일럿·기체·보스·3층 배경 세트의 출처는 확보하지 못했다. [OpenGameArt의 CC0 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)은 등각 투영이고, [itch.io의 CC0 도시 패럴랙스](https://karsiori.itch.io/free-pixel-art-city-background-pack)는 사이버펑크 테마다. 현재 기체와 배경에는 프로젝트의 도형 스프라이트를 사용했다.
+- **확인 필요** — 외부의 측면 한옥·산업 도시 배경을 새로 가져올 경우에는 개별 파일의 이용 조건과 반복 경계를 확인해야 한다. 현재 파일럿·기체·보스·3층 배경은 직접 만든 도형 스프라이트를 사용한다. 검토한 Joseon 배경은 등각 시점이고, 무료 16×16 비행선 타일은 풍선과 선체 조립용이다. [Joseon Sampler](https://gurumworks.itch.io/joseon-asset-sampler) · [Sky Islands and Airship](https://reodesuxz.itch.io/free-pixel-platformer-sky-islands-and-airship-tileset-16x16) · [OpenGameArt의 등각 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)
 
 ## 환경 및 판단
 

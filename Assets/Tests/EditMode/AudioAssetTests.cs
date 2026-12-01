@@ -7,11 +7,12 @@ namespace Brasswind.Tests
 {
     public sealed class AudioAssetTests
     {
-        [Test]
-        public void AllEightImportedCombatCuesDecodeToAnAudibleWaveform()
+        [TestCase("Assets/ThirdParty/KenneySciFi", 8)]
+        [TestCase("Assets/ThirdParty/GurumJoseon", 2)]
+        public void ImportedCombatCuesDecodeToAnAudibleWaveform(string folder, int expectedCount)
         {
-            var ids = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/ThirdParty/KenneySciFi" });
-            Assert.That(ids.Length, Is.EqualTo(8));
+            var ids = AssetDatabase.FindAssets("t:AudioClip", new[] { folder });
+            Assert.That(ids.Length, Is.EqualTo(expectedCount));
             foreach (var id in ids)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(id));

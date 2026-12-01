@@ -1,0 +1,21 @@
+Joseon Asset Sampler v1.0 FREE
+Gurum Works
+
+저작자 페이지
+https://gurumworks.itch.io/joseon-asset-sampler
+
+2026-12-01 KST에 저작자의 License 및 라이선스 안내에서 확인했다.
+자신의 무료·상업 프로젝트에서 사용할 수 있고 수정이 가능하다. 크레딧은 선택 사항이다.
+에셋 자체를 재판매하거나 무료로 재배포하는 행위 및 AI 모델 훈련에 사용하는 행위는 금지한다.
+
+공식 무료 ZIP
+JoseonSampler_v1.0_FREE.zip
+SHA-256 c3b906bd6a3ccb042f01bc7bb131f9d0da1c994124ee867a784366591afae54a
+
+윤해린 보호막의 방울
+JoseonSampler_v1.0/sfx/ogg/05_magic_shamanic/shaman_bells_bangul.ogg
+
+서미나 충격파의 북
+JoseonSampler_v1.0/sfx/ogg/06_bells_drums/buk_drum.ogg
+
+두 OGG의 바이트와 파일명은 저작자가 제공한 원본 그대로다.

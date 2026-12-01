@@ -162,7 +162,13 @@ namespace Brasswind.Editor
         {
             if (data.shotSound == null) data.shotSound = Clip(index == 0 ? "laserSmall_000" : "laserSmall_003");
             if (data.chargeSound == null) data.chargeSound = Clip(index == 0 ? "laserLarge_002" : "laserLarge_004");
-            if (data.bombSound == null) data.bombSound = Clip(index == 0 ? "forceField_002" : "lowFrequency_explosion_000");
+            if (data.bombSound == null)
+            {
+                var name = index == 0 ? "shaman_bells_bangul" : "buk_drum";
+                data.bombSound = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/ThirdParty/GurumJoseon/{name}.ogg");
+                if (data.bombSound == null)
+                    data.bombSound = Clip(index == 0 ? "forceField_002" : "lowFrequency_explosion_000");
+            }
             if (data.hitSound == null) data.hitSound = Clip("impactMetal_003");
         }
 
