@@ -77,6 +77,12 @@
 
 </details>
 
+## 야간 검사 종료 시 남은 플레이어
+
+34회차에서 Windows 테스트 8개가 끝난 뒤 해당 회차의 테스트 플레이어가 계속 실행 중이었다. 에디터의 빌드 로그에 기록된 임시 실행 경로, 부모 프로세스, 생성 시각을 대조해 해당 플레이어를 종료했다. 연결된 Unity 오류 보고 프로세스도 종료됐다. 기존 테스트 XML과 화면 대조 JSON의 SHA-256은 처리 전후에 일치했다. [종료 전후와 세 가지 제외 조건](Logs/ReviewProcess-Evidence/historical.json)
+
+이후 야간 검사기는 에디터 종료 직후 같은 조건으로 남은 자식 플레이어를 확인한다. 별도 사본에서 Windows 테스트 11개, 화면 19장과 UI 영역 35곳을 다시 검사했고, 해당 회차의 테스트 플레이어도 종료됐다. 프로젝트의 Unity batchmode 컴파일과 EditMode 35개도 통과했다. [실제 Windows 회차](Logs/ReviewProcess-Evidence/standalone/status.json) · [컴파일](Logs/ReviewProcess-Compile.log) · [EditMode](Logs/ReviewProcess-EditMode.xml)
+
 ## 새로 열었을 때와 실제 창에서의 에셋
 
 - **한 일** — 출고 게임 소스 `13f6e567`을 빈 작업 폴더에서 열어 씬 메뉴를 실행했다. 일반 Windows 창에서는 네 가지 큰 해상도로 바꾸며 파일럿 선택과 일시정지를 확인했다. 같은 소스의 Windows 테스트 플레이어에서는 일반탄과 보스 탄 세 색을 세 스테이지의 밝고 어두운 배경에 배치했다.

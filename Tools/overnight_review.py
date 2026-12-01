@@ -17,6 +17,7 @@ import zipfile
 import win32event
 import win32process
 from review_frames import failures, measure
+from review_test_player import close_finished_player
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +128,7 @@ def run_cycle(editor, until, index, folder):
             write_status(state="running", **state)
         code = win32process.GetExitCodeProcess(process)
         process.Close()
+        state["closedTestPlayers"] = close_finished_player(project, log, pid, started, now())
         if code:
             raise RuntimeError(f"Unity exit {code}. {log}")
     finally:
