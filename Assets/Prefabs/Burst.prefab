@@ -4853,14 +4853,14 @@ MonoBehaviour:
   particles: {fileID: 6523560399878240045}
   explosion: {fileID: 8605377451111425389}
   explosionFrames:
-  - {fileID: -4675635329058574451, guid: e755279078785cf4499a6df2f2de9445, type: 3}
-  - {fileID: 7568578774837815423, guid: adba6dda59e58ce43a2e4ab9a01c7bdb, type: 3}
-  - {fileID: -3061709081468652209, guid: ddae62fb808719047b97ddbfa8072e1e, type: 3}
-  - {fileID: 1293164607993740104, guid: caeafc758fd1eb749b8525c35f4c0069, type: 3}
-  - {fileID: 7443928056325110784, guid: 5e1d58c62b20a4449a262b510f85b7d3, type: 3}
-  - {fileID: 1926349389720257459, guid: 2005c8cf83febfe43b2c4cec0e14f8fd, type: 3}
-  - {fileID: -5071305405736717208, guid: 3ce682b902b390647bf75cda3015e95a, type: 3}
-  - {fileID: -3557016289960595394, guid: f2710d5ac5535a240957c75d7424012c, type: 3}
+  - {fileID: 21300000, guid: e755279078785cf4499a6df2f2de9445, type: 3}
+  - {fileID: 21300000, guid: adba6dda59e58ce43a2e4ab9a01c7bdb, type: 3}
+  - {fileID: 21300000, guid: ddae62fb808719047b97ddbfa8072e1e, type: 3}
+  - {fileID: 21300000, guid: caeafc758fd1eb749b8525c35f4c0069, type: 3}
+  - {fileID: 21300000, guid: 5e1d58c62b20a4449a262b510f85b7d3, type: 3}
+  - {fileID: 21300000, guid: 2005c8cf83febfe43b2c4cec0e14f8fd, type: 3}
+  - {fileID: 21300000, guid: 3ce682b902b390647bf75cda3015e95a, type: 3}
+  - {fileID: 21300000, guid: f2710d5ac5535a240957c75d7424012c, type: 3}
 --- !u!1 &5788954072291937671
 GameObject:
   m_ObjectHideFlags: 0

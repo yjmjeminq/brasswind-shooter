@@ -50,6 +50,17 @@
 | 교체 기체 경계 | 출격 첫 프레임과 손상 그림으로 바뀌는 순간에 새 피벗을 반영 | 컴파일, EditMode 32개, PlayMode 7개, Windows 7개, 교체 전용 Windows 1개 통과 | 아래 기체 경계 기록 |
 | 1280×600 축소 표시 | 개별 PNG와 아틀라스의 카드 그림을 같은 스프라이트 메시로 렌더링 | 야간 27회차 실패 재현, 같은 창 크기에서 수정 후 Windows 7개 통과 | 아래 축소 표시 기록 |
 | 마지막 피격 | 마지막 폭발을 재생하고 파괴된 기체의 충전·배기 증기를 해제 | 수정 전 현상 재현, EditMode 32개, PlayMode 8개, Windows 8개 통과 | 아래 게임오버 기록 |
+| 폭발 프레임 | 8장의 PNG를 각각 한 스프라이트로 가져와 중심과 크기를 통일 | 실제 Windows 8프레임과 원본 윤곽 대조, 새 프로젝트에서 씬 생성 및 EditMode 33개 통과 | 아래 폭발 기록 |
+
+## 폭발의 첫 프레임과 흩어지는 불똥
+
+- **한 일** — 폭발 프리팹과 씬 생성기가 240×240 PNG 한 장 전체를 한 프레임으로 사용한다. 8장의 중심은 (120, 120), 월드 단위당 픽셀 수는 125다. [원본과 수정 전후 Windows 프레임 비교](qa/previews/Windows-explosion-frames.png)
+- **검증 결과** — 같은 카메라·같은 크기에서 불티 파티클을 숨기고 실제 폭발 스프라이트를 프레임별로 캡처했다. 원본 알파 윤곽과 Windows 화면의 교집합/합집합 비율이 수정 후 8장 모두 99.62~99.97%였다. [프레임별 측정값](Logs/Explosion-Evidence/silhouettes.json) · [Windows 검사](Logs/Explosion-Evidence/after.xml) · [일반 실행판의 마지막 피격](Logs/ReleaseInput/ExplosionCanvas-Hit/100ms.png)
+- **실패·보류** — 수정 전 Unity의 자동 분할이 첫 프레임에서 11×10 불똥 하나를 골랐고 마지막 세 프레임에서도 파편 하나씩만 표시했다. [기존 Windows 8프레임](Logs/Explosion-Evidence/before.xml) · [수정 전 EditMode 재현](Logs/ExplosionBefore-EditMode.xml)
+- **씬 생성과 빌드** — 씬·프리팹·데이터·기본 도형 그림이 없는 사본에 기존 자동 분할 설정을 넣고 생성 메뉴와 같은 메서드를 실행했다. 씬 1개, 프리팹 5개, 조종사 2명, 스테이지·웨이브·보스 각 3개를 생성했다. [신규 생성](Logs/Explosion-Evidence/fresh-Scene.log) · [새 사본 EditMode 33개](Logs/Explosion-Evidence/fresh-EditMode.xml) · [기본 프로젝트 컴파일](Logs/ExplosionCanvas-Compile.log) · [씬 열기](Logs/ExplosionCanvas-Scene.log) · [EditMode 33개](Logs/ExplosionCanvas-EditMode.xml) · [PlayMode 8개](Logs/ExplosionCanvas-PlayMode.xml) · [Windows 8개](Logs/ExplosionCanvas-PlayerTests.xml) · [Windows x64 빌드](Logs/ExplosionCanvas-Build.log)
+- **그림 전체 확인** — 직접 만든 PNG 48장과 외부 PNG 18장의 크기·임포트 형식·보이는 픽셀 유무를 확인했다. 스프라이트 65장은 한 장씩 가져오며, 증기는 파티클 머티리얼에서 원본 텍스처 전체를 참조한다. [그림 66장 검사](Logs/Explosion-Evidence/all-imports.json)
+- **일반 실행 파일** — 세 스테이지 클리어와 R 재시작을 두 조종사로 확인했다. 7.06초 미리보기는 이 빌드의 서미나 플레이에서 캡처했다. [해린 76.83초](Logs/ReleaseInput/ExplosionCanvas-Yun/run.json) · [미나 74.56초](Logs/ReleaseInput/ExplosionCanvas-Seo/run.json) · [플레이 영상](qa/previews/Brasswind-patrol.webp)
+- **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 게임오버 직후의 기체와 조작 안내
 

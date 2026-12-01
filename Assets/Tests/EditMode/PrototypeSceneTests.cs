@@ -10,6 +10,22 @@ namespace Brasswind.Tests
     public sealed class PrototypeSceneTests
     {
         [Test]
+        public void DefaultExplosionFramesKeepTheWholeCanvasAndTheSamePivot()
+        {
+            for (var frame = 0; frame < 8; frame++)
+            {
+                var path = $"Assets/ThirdParty/OGAPlaneExplosion/explosion_{frame:00}.png";
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Assert.That(texture, Is.Not.Null, path);
+                Assert.That(sprite, Is.Not.Null, path);
+                Assert.That(sprite.rect, Is.EqualTo(new Rect(0, 0, texture.width, texture.height)), path);
+                Assert.That(sprite.pivot, Is.EqualTo(sprite.rect.size * .5f), path);
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(125f), path);
+            }
+        }
+
+        [Test]
         public void BuilderSceneHasTwoPilotsAndThreeIncreasingStagesWithValidReferences()
         {
             const string path = "Assets/Scenes/Brasswind.unity";

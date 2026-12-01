@@ -588,22 +588,22 @@ namespace Brasswind.Editor
             for (var i = 0; i < frames.Length; i++)
             {
                 var path = $"Assets/ThirdParty/OGAPlaneExplosion/explosion_{i:00}.png";
-                if (!File.Exists(path)) return;
-
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                if (sprite == null)
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) return;
+                // 한 PNG가 한 프레임이다. 투명 영역으로 나뉜 불똥도 같은 중심에 묶어 둔다.
+                if (importer.textureType != TextureImporterType.Sprite ||
+                    importer.spriteImportMode != SpriteImportMode.Single || importer.spritePixelsPerUnit != 125f)
                 {
-                    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                     importer.textureType = TextureImporterType.Sprite;
                     importer.spriteImportMode = SpriteImportMode.Single;
                     importer.spritePixelsPerUnit = 125f;
                     importer.mipmapEnabled = false;
                     importer.alphaIsTransparency = true;
                     importer.SaveAndReimport();
-                    sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 }
 
-                frames[i] = sprite;
+                frames[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (frames[i] == null) return;
             }
 
             var renderer = Child("Explosion sprite", effect.transform).AddComponent<SpriteRenderer>();
