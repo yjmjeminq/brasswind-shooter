@@ -36,6 +36,72 @@ namespace Brasswind.Tests
         }
 
         [UnityTest]
+        public IEnumerator BurstSparksFreezeWithTheExplosionAndResetWhenReused()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            session.BeginRun();
+            world.Burst(Vector2.zero, Color.white, .47f);
+            var burst = world.GetComponentInChildren<BurstEffect>();
+            var particles = burst.GetComponent<ParticleSystem>();
+            var explosion = burst.GetComponentInChildren<SpriteRenderer>();
+            var samples = new ParticleSystem.Particle[64];
+            var count = particles.GetParticles(samples);
+            Assert.That(count, Is.EqualTo(42), "Bomb sparks on first frame");
+            var lifetime = samples[0].remainingLifetime;
+            var firstFrame = explosion.sprite;
+            session.TogglePause();
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.That(particles.GetParticles(samples), Is.EqualTo(count), "Paused spark count");
+            Assert.That(samples[0].remainingLifetime, Is.EqualTo(lifetime).Within(.001f));
+            Assert.That(explosion.sprite, Is.SameAs(firstFrame));
+            session.TogglePause();
+            session.Advance(default, .10f);
+            Assert.That(particles.GetParticles(samples), Is.EqualTo(count));
+            Assert.That(samples[0].remainingLifetime, Is.EqualTo(lifetime - .10f).Within(.002f));
+            Assert.That(explosion.sprite, Is.Not.SameAs(firstFrame));
+
+            session.OpenSelection();
+            session.BeginRun();
+            world.Burst(Vector2.left, Color.cyan, .16f);
+            Assert.That(world.GetComponentInChildren<BurstEffect>(), Is.SameAs(burst));
+            Assert.That(particles.particleCount, Is.EqualTo(15), "Reused small burst");
+            Assert.That(explosion.enabled, Is.False);
+            session.Advance(default, .5f);
+            Assert.That(burst.gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator DamagedPilotSteamFreezesInThePauseMenu()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            session.BeginRun();
+            session.Advance(default, 1.6f);
+            Assert.That(session.Pilot.TryHit(world), Is.True);
+            session.Advance(default, Step);
+            var steam = session.Pilot.GetComponentInChildren<SteamVent>().GetComponent<ParticleSystem>();
+            var samples = new ParticleSystem.Particle[16];
+            var count = steam.GetParticles(samples);
+            Assert.That(count, Is.Positive);
+            var lifetime = samples[0].remainingLifetime;
+            session.TogglePause();
+            yield return new WaitForSecondsRealtime(.30f);
+            Assert.That(steam.GetParticles(samples), Is.EqualTo(count));
+            Assert.That(samples[0].remainingLifetime, Is.EqualTo(lifetime).Within(.001f));
+            session.TogglePause();
+            session.Advance(default, .05f);
+            steam.GetParticles(samples);
+            Assert.That(samples[0].remainingLifetime, Is.EqualTo(lifetime - .05f).Within(.002f));
+        }
+
+        [UnityTest]
         public IEnumerator IdleRunLosesAllLivesAndCanRestart()
         {
             yield return SceneManager.LoadSceneAsync("Brasswind");

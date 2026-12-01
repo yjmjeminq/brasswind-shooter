@@ -29,14 +29,16 @@ namespace Brasswind
             }
             if (particles == null) return;
 
-            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            // 이전 입자를 지우고 일시정지 상태에서 새 입자를 낼 준비를 한다.
+            particles.Simulate(.001f, true, true, false);
             var emission = new ParticleSystem.EmitParams { startColor = tint, startSize = size };
             particles.Emit(emission, size > 0.35f ? 42 : 15);
-            particles.Play();
+            particles.Pause(true);
         }
 
         public bool Advance(float delta)
         {
+            if (particles != null) particles.Simulate(delta, true, false, false);
             remaining -= delta;
             if (animateExplosion)
             {

@@ -47,6 +47,8 @@ namespace Brasswind
                 startColor = new Color(.76f, .86f, .85f, Mathf.Lerp(.44f, .73f, strength))
             };
             clouds.Emit(particle, 1);
+            // Emit이 자동 재생을 다시 시작하므로 다음 게임 프레임까지 입자를 고정한다.
+            clouds.Pause(false);
         }
     }
 }

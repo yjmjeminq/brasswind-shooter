@@ -39,6 +39,15 @@
 | 전투 표시와 효과음 | 피격 중심 리벳·충전 완료 표시·보스 패턴 경계·키보드 복귀 | EditMode 29개, PlayMode 4개, Windows 테스트 3개 통과 | 아래 전투 표시 검수 기록 |
 | 보스 비행 | 체력 경계에서 한 프레임에 수직으로 튀던 현상 수정 | 수정 전 재현, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개, x64 빌드 통과 | 아래 보스 비행 기록 |
 | 탄 색상 | 미나의 쌍포·부채꼴·차지탄과 적 황동탄의 색 구분 | 캡처 픽셀 실측, 신규 생성, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개 및 일반 게임 두 파일럿 완주 | 아래 탄 색상 기록 |
+| 일시정지 연출 | 폭발 섬광과 배기 증기가 게임 시간에 맞춰 멈추고 재개 | 수정 전 두 현상 재현, EditMode 30개, PlayMode 6개, Windows 5개, 일반 실행 파일 픽셀 대조 | 아래 일시정지 기록 |
+
+## 폭발과 증기 일시정지 검수
+
+- **한 일** — 수동으로 방출한 입자의 시간을 비행·탄막·폭발 이미지와 맞췄다. 정지 중에는 입자의 위치와 남은 수명이 그대로이고 재개하면 이어진다.
+- **검증 결과** — 기존 코드에서 일시정지 0.55초 뒤 폭탄 입자 42개가 모두 사라졌다. 손상 기체의 증기도 정지 중 남은 수명이 0.861초에서 0.541초로 줄었다. 수정 뒤 일시정지와 재개, 다른 크기의 폭발로 풀 재사용을 검사했다. [폭발 재현](Logs/SparksBefore-PlayMode.xml) · [증기 재현](Logs/SteamHoldBefore-PlayMode.xml) · [컴파일](Logs/Particles-Compile.log) · [EditMode 30개](Logs/Particles-EditMode.xml) · [PlayMode 6개](Logs/Particles-PlayMode.xml) · [Windows 테스트 5개](Logs/Particles-PlayerTests.xml) · [x64 빌드](Logs/Particles-Build.log)
+- **일반 게임** — Windows 게임 창에 C와 Esc 키를 보내 폭탄이 터지는 중 멈췄다. 1.1초 간격으로 찍은 두 화면에서 기체 주변 73,440픽셀 중 달라진 픽셀은 0개였다. Esc로 재개한 뒤 같은 영역이 바뀌었다. [정지 순간](Logs/ReleaseInput/Particles-Pause/01-bomb-paused.png) · [1.1초 뒤](Logs/ReleaseInput/Particles-Pause/02-one-second-later.png) · [픽셀 비교](Logs/ReleaseInput/Particles-Pause/run.json)
+- **실패·보류** — 첫 수정은 Unity의 Emit이 자동 재생을 다시 켜면서 실패했다. 방출 직후 Pause를 호출해 같은 테스트를 다시 통과했다.
+- **내가 아침에 직접 해야 할 일** — 폭탄 직후 Esc를 눌러 장면을 멈출 수 있다.
 
 ## 탄 색상 검수
 
