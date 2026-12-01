@@ -56,6 +56,7 @@
 - **검증 결과** — 1280×600의 동일 조건에서 해린 기체의 채널당 평균 픽셀 오차가 7.99에서 0.00으로 줄었다. 두 조종사의 초상화와 기체 네 영역 모두 기존 기준(5 미만)을 통과했다. [수정 후 Windows 7개](Logs/HudScale-Evidence/1280x600-full.xml) · [실제 선택 화면](Logs/HudScale-Evidence/1280x600-selection.png) · [컴파일](Logs/ReviewWindow-Compile.log) · [EditMode 32개](Logs/ReviewWindow-EditMode.xml) · [PlayMode 7개](Logs/ReviewWindow-PlayMode.xml) · [Windows 빌드](Logs/HudScale-Build.log)
 - **실패·보류** — 최초 야간 27회차는 7개 중 1개가 실패해 중단됐다. 실패 시각과 당시 테스트 XML을 보관하고, 같은 회차를 재시도하면 별도 로그를 쓴다. [실패 원본](Logs/Overnight/20261201-165427/0026-7ef0a1b1-1280x600.xml) · [실패 기록 보존 검사](Logs/HudScale-IncidentChecks.json)
 - **재검수** — 같은 27회차가 Windows 7개, 캡처 19장, 정적 영역 35개 대조를 통과했다. 다섯 가지 실제 창 크기에서 단독으로 실행한 카드 영역 20개의 최대 평균 RGB 오차는 0.04였다. 일반 실행 파일에서도 두 조종사가 완주하고 재시작했다. [27회차 재실행](Logs/Overnight/20261201-165427/0026-a9f1e680-1280x600.xml) · [다섯 창 크기 측정값](Logs/HudScale-Evidence/five-windows.json) · [미나 75.33초](Logs/ReleaseInput/HudScale-Seo/run.json) · [해린 79.58초](Logs/ReleaseInput/HudScale-Yun/run.json)
+- **플레이 중 창 크기 변경** — 사용자 창 설정을 보호하려고 제품명만 구분한 일반 Windows 빌드에서 1001×683, 1143×577, 867×927, 1280×720을 한 세션에서 오갔다. 세로 창의 검은 여백을 클릭한 뒤에도 선택이 유지됐고, 조종사 카드와 출격 버튼을 눌러 전투에 진입했다. Esc로 멈춘 뒤 크기를 다시 바꾸고 Tab으로 선택 화면에 돌아왔다. 14개 실제 게임 화면의 크기와 UI를 확인했다. [측정 기록](Logs/LiveResize-Evidence/resize.json) · [세로 창의 선택 화면](Logs/LiveResize-Evidence/pilot-click.png) · [출격 직후](Logs/LiveResize-Evidence/launch-click.png) · [일시정지](Logs/LiveResize-Evidence/pause-1143x577.png)
 - **내가 아침에 직접 해야 할 일** — 없음.
 
 ## 출격과 피격 순간에 교체 그림이 잘리던 문제
