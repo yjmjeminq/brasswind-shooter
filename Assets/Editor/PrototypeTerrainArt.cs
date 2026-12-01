@@ -124,6 +124,29 @@ namespace Brasswind.Editor
                     }
                     p.Line(x,143,x,154,roof,2);
                 }
+                // 중앙역의 시계와 길게 이어진 승강장 지붕을 서로 다른 높이에 둔다.
+                p.Rect(288,30,134,53,masonry);
+                p.Poly(roof,280,79,304,92,408,92,431,79);
+                p.Line(283,80,428,80,edge,2);
+                for (var x = 299; x <= 408; x += 14)
+                {
+                    p.Rect(x,57,5,13,edge);
+                    p.Rect(x+1,58,2,7,lamp);
+                }
+                p.Rect(341,80,27,35,masonry);
+                TiledRoof(p,354,111,24,roof,edge);
+                p.Disc(354,98,9,roof);
+                p.Arc(354,98,7,7,0,360,edge);
+                p.Line(354,98,354,103,lamp);
+                p.Line(354,98,358,96,lamp);
+                // 급수탑의 네 기둥 사이로 원경이 보인다.
+                p.Line(648,63,655,111,roof,4);
+                p.Line(680,63,674,111,roof,4);
+                p.Line(651,76,677,98,edge,2);
+                p.Line(677,76,652,98,edge,2);
+                p.Rect(645,102,39,24,masonry);
+                p.Oval(664,126,19,6,roof);
+                p.Line(645,109,683,109,edge,2);
                 return;
             }
             // 24칸, 8경간으로 끊어져도 연속되는 철교와 전차선.
@@ -154,6 +177,14 @@ namespace Brasswind.Editor
                 p.Rect(x-4,88,12,20,iron);
                 p.Disc(x+2,101,2,lamp);
                 p.Disc(x+2,94,2,lip);
+            }
+            for (var car = 0; car < 3; car++)
+            {
+                var x = 354 + car * 40;
+                p.Poly(iron,x,57,x,65,x+4,70,x+33,70,x+38,65,x+38,57);
+                p.Line(x+3,68,x+33,68,lip);
+                for (var window = 0; window < 4; window++)
+                    p.Rect(x+5+window*7,62,4,3,window == car ? lamp : lip);
             }
         }
 
@@ -189,13 +220,30 @@ namespace Brasswind.Editor
                     p.Poly(steel,x-3,y+20,x+15,y+32,x+51,y+32,x+68,y+20);
                     p.Rect(x+8,y+9,25,3,rim);
                     p.Rect(x+42,y+10,9,3,lamp);
-                    if (i%2 == 0) Crane(p,x+25,y+24,51,steel,rim,lamp);
+                    if (i%2 == 0)
+                    {
+                        var reach = i == 2 ? -48 : i == 6 ? -39 : 51;
+                        Crane(p,x+25,y+18+i%3*8,reach,steel,rim,lamp);
+                    }
                     else
                     {
                         p.Rect(x+44,y+24,8,44,steel);
                         p.Rect(x+43,y+64,10,4,rim);
                     }
                 }
+                // 항구 수리 도크의 리벳 탱크, 연결관, 점검용 난간.
+                p.Rect(414,64,56,25,steel);
+                p.Oval(440,103,19,26,steel);
+                p.Rect(422,83,37,20,steel);
+                p.Arc(440,102,16,22,10,170,rim,2);
+                p.Rect(422,93,37,3,rim);
+                p.Rect(426,109,28,2,rim);
+                p.Rect(437,128,7,9,steel);
+                p.Line(441,134,460,134,steel,3);
+                p.Line(460,134,465,125,steel,3);
+                p.Line(465,125,465,87,steel,3);
+                for (var x = 416; x < 470; x += 9) p.Rect(x,81,1,8,rim);
+                p.Rect(414,88,56,1,rim);
                 return;
             }
             var hull = Hex(0x242d40);
@@ -214,10 +262,24 @@ namespace Brasswind.Editor
                 var y = 30 + i%2*4;
                 p.Poly(hull,x,y+16,x+9,y+11,x+74,y+11,x+92,y+20,x+86,y+7,x+73,y,x+19,y,x+6,y+5);
                 p.Line(x+7,y+12,x+74,y+11,rim);
-                p.Line(x+46,y+12,x+46,y+70,hull,3);
-                p.Poly(edge,x+43,y+64,x+41,y+25,x+18,y+25,x+25,y+39);
-                for (var n = 0; n < 3; n++) p.Line(x+22+n*4,y+28+n*9,x+41,y+28+n*9,hull);
-                p.Line(x+47,y+60,x+77,y+13,hull);
+                if (i == 1)
+                {
+                    p.Rect(x+25,y+12,38,15,hull);
+                    p.Rect(x+23,y+27,42,3,edge);
+                    p.Rect(x+29,y+17,8,5,lamp);
+                    p.Rect(x+40,y+17,8,5,edge);
+                    p.Rect(x+54,y+30,6,12,hull);
+                    p.Rect(x+53,y+40,8,3,edge);
+                }
+                else
+                {
+                    var height = i == 0 ? 71 : 59;
+                    p.Line(x+46,y+12,x+46,y+height,hull,3);
+                    p.Poly(edge,x+43,y+height-6,x+41,y+25,x+18,y+25,x+21,y+39,x+30,y+height-14);
+                    for (var n = 0; n < 3; n++) p.Line(x+22+n*4,y+28+n*9,x+41,y+28+n*9,hull);
+                    p.Line(x+47,y+height-10,x+77,y+13,hull);
+                    p.Poly(hull,x+47,y+height,x+59,y+height-3,x+47,y+height-5);
+                }
             }
         }
 
@@ -245,6 +307,17 @@ namespace Brasswind.Editor
                     p.Line(center-28,131,center+28,135,stone,4);
                     p.Poly(stone,center-7,130,center,149,center+7,133,center,116);
                 }
+                // 중앙 용광로의 노구와 배기덕트는 전투 높이 아래에 둔다.
+                p.Poly(stone,300,48,308,89,325,110,326,128,345,128,345,110,365,100,373,52);
+                p.Rect(323,126,25,7,stone);
+                p.Poly(ridge,309,83,319,96,353,96,361,85,351,88,318,88);
+                p.Arc(335,72,17,18,0,180,ridge,3);
+                for (var vent = 0; vent < 5; vent++) p.Rect(322+vent*6,58,3,14,hot);
+                p.Line(355,98,373,111,stone,9);
+                p.Line(373,111,391,111,stone,9);
+                p.Line(391,111,391,135,stone,9);
+                p.Rect(384,133,14,4,ridge);
+                p.Line(357,99,373,111,ridge,2);
                 return;
             }
             p.Rect(0,0,768,41,iron);

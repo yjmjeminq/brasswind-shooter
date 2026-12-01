@@ -31,6 +31,14 @@
 | 장시간 검수 준비 | 실제 Windows 창 크기 변경, 검은 여백 픽셀 검사, 반복 검수 도구 | 컴파일, EditMode 22개, PlayMode 3개, 1024×768 Windows 테스트 2개 통과 | 아래 장시간 검수 기록 |
 | 보스 동작 | 비행 기관차의 추진기·연결봉, 잉어 꼬리와 지느러미, 천문 고리 회전 | 신규 씬 생성, 컴파일, EditMode 25개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 보스 동작 기록 |
 | 무기 연출 | 실제 포구에서 샷·충전 표시, 파일럿별 보호막·충격파 | 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 무기·키 입력 기록 |
+| 장소별 배경 보강 | 철도역·급수탑·열차, 항만 수리 도크·작업선, 주조소 용광로 | 960×540 실루엣 대조, 신규 씬 생성, 컴파일, EditMode 27개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 축소 화면 기록 |
+
+## 축소 화면과 장소별 배경
+
+- **한 일** — 반복되던 건물과 배에 시계가 달린 역, 급수탑, 열차, 반대 방향으로 선 기중기, 수리 도크, 기선, 용광로를 그렸다. 전투 영역 아래에 배치했다.
+- **검증 결과** — 960×540 실제 Windows 프레임에서 기체·보스를 한 프레임 숨긴 뒤 같은 배경과 대조했다. 바운딩 박스에서 한 색상 채널이 32/255 이상 달라진 픽셀은 해린 34.3%, 미나 43.6%, 세 보스 30.1~32.7%였다. 19장 캡처에서 오류 재질 색상과 화면 여백도 검사했다. [축소 화면 시험](Logs/LandmarkSmall-PlayerTests.xml), [표준 Windows 시험](Logs/Landmarks-PlayerTests.xml), [신규 씬 생성](Logs/Landmarks-FreshScene.log), [컴파일](Logs/Landmarks-Compile.log), [EditMode](Logs/Landmarks-EditMode.xml), [PlayMode](Logs/Landmarks-PlayMode.xml), [Windows 빌드](Logs/Landmarks-Build.log) 통과.
+- **실패·보류** — 실루엣 수치는 해당 5개 장면의 측정값이다. 다른 창 크기와 장시간 진행의 결과는 야간 보고서에 누적한다.
+- **내가 아침에 직접 해야 할 일** — [1스테이지](qa/screenshots/player-tests/03-flight.png), [2스테이지](qa/screenshots/player-tests/04-boss-2.png), [3스테이지](qa/screenshots/player-tests/04-boss-3.png)에서 배경을 비교할 수 있다.
 
 ## 무기 연출과 일반 Windows 키 입력
 

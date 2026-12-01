@@ -209,7 +209,14 @@ namespace Brasswind.Tests
                 var lower = texture.GetPixel(texture.width / 4, texture.height / 4);
                 Assert.That(middle.maxColorComponent + upper.maxColorComponent + lower.maxColorComponent,
                     Is.GreaterThan(0.05f), $"No rendered frame for {name}");
-                if (ExtendedReview) CheckRenderedViewport(texture, name);
+                if (ExtendedReview)
+                {
+                    CheckRenderedViewport(texture, name);
+                    if (name.StartsWith("03-flight"))
+                        yield return CheckSilhouette(texture, Object.FindFirstObjectByType<PlayerPilot>().GetComponent<SpriteRenderer>(), name);
+                    if (name.StartsWith("04-boss"))
+                        yield return CheckSilhouette(texture, Object.FindFirstObjectByType<BossUnit>().GetComponent<SpriteRenderer>(), name);
+                }
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, name + ".png"), texture.EncodeToPNG());
             }
@@ -225,6 +232,18 @@ namespace Brasswind.Tests
             var width = texture.width;
             var height = texture.height;
             var viewport = ScreenFrame.Fit(width, height);
+            // 셰이더를 잃은 오브젝트는 Unity의 분홍색 오류 재질로 표시된다.
+            var pixels = texture.GetPixels32();
+            var magenta = 0;
+            for (var y = 0; y < height; y += 5)
+            {
+                for (var x = 0; x < width; x += 5)
+                {
+                    var pixel = pixels[y * width + x];
+                    if (pixel.r > 247 && pixel.g < 12 && pixel.b > 247) magenta++;
+                }
+            }
+            Assert.That(magenta, Is.LessThan(5), $"{screenName}: magenta error-color samples");
             // 좌우 또는 상하 여백에 이전 프레임과 HUD가 새어 나오지 않는지 실제 픽셀을 읽는다.
             if (viewport.x >= 4f)
             {
@@ -235,6 +254,46 @@ namespace Brasswind.Tests
             {
                 Assert.That(texture.GetPixel(width / 2, (int)viewport.y / 2).maxColorComponent, Is.LessThan(.03f), screenName);
                 Assert.That(texture.GetPixel(width / 2, height - 1 - (int)viewport.y / 2).maxColorComponent, Is.LessThan(.03f), screenName);
+            }
+        }
+
+        private static IEnumerator CheckSilhouette(Texture2D shown, SpriteRenderer actor, string name)
+        {
+            // 같은 위치에서 스프라이트만 한 번 숨긴 뒤, 실제 프레임 간 차이를 측정한다.
+            Assert.That(actor.enabled && actor.sprite != null, Is.True, name);
+            var view = Camera.main;
+            var min = view.WorldToScreenPoint(actor.bounds.min);
+            var max = view.WorldToScreenPoint(actor.bounds.max);
+            var x = Mathf.Clamp(Mathf.FloorToInt(min.x), 0, shown.width - 1);
+            var y = Mathf.Clamp(Mathf.FloorToInt(min.y), 0, shown.height - 1);
+            var width = Mathf.Min(Mathf.CeilToInt(max.x), shown.width) - x;
+            var height = Mathf.Min(Mathf.CeilToInt(max.y), shown.height) - y;
+            Assert.That(width * height, Is.GreaterThan(80), name);
+            var hidden = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                actor.enabled = false;
+                yield return new WaitForEndOfFrame();
+                hidden.ReadPixels(new Rect(x,y,width,height), 0, 0);
+                hidden.Apply();
+                var visible = shown.GetPixels(x,y,width,height);
+                var background = hidden.GetPixels32();
+                var distinct = 0;
+                for (var i = 0; i < visible.Length; i++)
+                {
+                    Color32 pixel = visible[i];
+                    var other = background[i];
+                    if (Mathf.Max(Mathf.Abs(pixel.r-other.r), Mathf.Abs(pixel.g-other.g), Mathf.Abs(pixel.b-other.b)) >= 32)
+                        distinct++;
+                }
+                var fraction = distinct / (float)visible.Length;
+                Debug.Log($"{name} at {shown.width}x{shown.height}: silhouette contrast {fraction:P1}");
+                Assert.That(fraction, Is.GreaterThan(.065f), $"{name}: visible silhouette against the stage");
+            }
+            finally
+            {
+                actor.enabled = true;
+                Object.Destroy(hidden);
             }
         }
 
