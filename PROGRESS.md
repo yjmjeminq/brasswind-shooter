@@ -10,6 +10,13 @@
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
 - [ ] 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 일반 Windows 실행 파일에서 키 메시지로 두 파일럿의 완주를 확인했다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
+## 야간 검수 결과
+
+- 12월 02일 07:00 한국 시각까지 다섯 창 크기에서 141회차를 통과했다. Windows 테스트 1,263건, 게임 화면 캡처 2,670회, 고정 UI 영역 대조 4,445건이다. 중단했던 27회차도 수정 후 다시 통과했다. [야간 결과와 실패 기록](Logs/Overnight/20261201-165427/REVIEW.md) · [원기록 대조](Logs/Overnight/20261201-165427/audit-final.json)
+- 일반 Windows 빌드 `6c86b425` 한 프로세스에서 두 파일럿을 번갈아 320회 출격했다. 최종 보스 클리어 296회, 게임오버 24회이며 모든 결과 화면에서 재시작했다. [연속 출격과 메모리](Logs/CampaignSoak/20261201-225300-6c86b425/REVIEW.md) · [화면과 프로세스 검증](Logs/CampaignSoak/20261201-225300-6c86b425/verified.json)
+- 새 일반 Windows 프로세스에서 출격 36회, 클리어 35회, 게임오버 1회를 확인했다. 모두 1스테이지로 재시작했다. 선택·전투·결과 화면 360장의 고정 영역 468곳을 대조했다. 출격 검수를 마쳤다. [출격별 화면](Logs/NightRelease/20261202-0052/REVIEW.md) · [검증 시각과 빌드](Logs/NightRelease/20261202-0052/verified.json) · [상태](Logs/NightRelease/20261202-0052/status.json)
+- 출고 파일과 일치하는 소스는 `13f6e567`이다. 마지막 검수 커밋 `b21b6a19`의 새 사본에서 Unity batchmode 컴파일과 EditMode 35개를 아침에 다시 통과했다. [원본 파일 대조](Logs/Overnight/20261201-165427/morning-sources.json) · [컴파일](Logs/Morning-Compile.log) · [EditMode](Logs/Morning-EditMode.xml)
+
 ## 단계별 완료 현황
 
 | 단계 | 구현 | Unity 검증 | 커밋 |
@@ -315,14 +322,14 @@
 - **한 일** — 기체 앞의 포구에 차지 표시를 붙이고 쌍포 발사 위치를 두 총열에 맞췄다. 해린의 보호막은 동심 호, 미나의 충격파는 방사형으로 그렸다. 폭탄 섬광이 기체 위치에서 발생하며 전투 전환과 재시작 때 무기 이펙트를 초기화한다. 그림은 파일럿 데이터의 Charge Field와 Bomb Field에서 교체한다.
 - **검증 결과** — [새 씬 생성](Logs/WeaponFields-FreshScene.log), [컴파일](Logs/WeaponDisplay-Compile.log), [EditMode 27개](Logs/WeaponDisplay-EditMode.xml), [PlayMode 3개](Logs/WeaponDisplay-PlayMode.xml), [Windows 테스트 2개](Logs/WeaponDisplay-PlayerTests.xml), [Windows 빌드](Logs/WeaponDisplay-Build.log) 통과. [충전 화면](qa/screenshots/player-tests/12-charge-1.png)과 [미나 폭탄](qa/screenshots/player-tests/10-bomb-seo.png)을 캡처했다. 야간 검수는 일반 게임과 창 크기 저장 설정을 분리하고, 표준 증거 캡처는 1280×720으로 다시 맞춘다.
 - **일반 실행 검수** — 보스 동작 빌드에서 별도 Windows 데스크톱의 게임 창에 직접 키 메시지를 보내고 화면 픽셀을 읽었다. 실제 선택·출격·일시정지·전투를 거쳐 [해린 3스테이지 클리어](Logs/ReleaseInput/Yun-02/09-clear.png), [미나 3스테이지 클리어](Logs/ReleaseInput/Seo-01/09-clear.png)를 확인했다.
-- **실패·보류** — 첫 화면 인식 자동 플레이는 2스테이지에서 게임오버였다. 일반 실행 파일은 그대로 두고 화면 인식기의 웨이브 회피 입력을 수정해 두 파일럿으로 완주했다. 최신 무기 연출의 일반 키 입력 재검수와 아침까지의 누적 검수는 진행 중이다.
+- **실패·보류** — 첫 화면 인식 자동 플레이는 2스테이지에서 게임오버였다. 일반 실행 파일은 그대로 두고 화면 인식기의 웨이브 회피 입력을 수정해 두 파일럿으로 완주했다. 이후 일반 키 입력과 야간 검수를 마쳤으며 결과는 맨 위에 있다.
 - **내가 아침에 직접 해야 할 일** — X를 길게 눌러 포구의 충전 표시를 확인하고, C로 두 파일럿의 다른 폭탄 효과를 볼 수 있다.
 
 ## 보스 동작 검수
 
 - **한 일** — 뜬 채로 멈춰 보이던 기관차에 하부 추진기 2개와 회전 연결봉을 그렸다. 항만 보스는 꼬리와 가슴지느러미가 서로 다른 위상으로 움직이고, 주조소 보스는 천문 고리가 회전한다. 보스마다 여섯 자세가 있으며, 인스펙터의 **Flight Frames**, **Frames Per Second**에서 그림과 속도를 바꿀 수 있다.
 - **검증 결과** — [EditMode 25개](Logs/BossMotion-EditMode.xml), [PlayMode 3개](Logs/BossMotion-PlayMode.xml), [Windows 테스트 2개](Logs/BossMotion-PlayerTests.xml) 통과. 세 보스 각각의 6프레임 순환과 풀 재사용 시 첫 자세 복귀를 확인했다. [신규 씬 생성](Logs/BossMotion-FreshScene.log)과 [Windows 빌드](Logs/BossMotion-Build.log)도 통과했다.
-- **실패·보류** — 아침까지의 화면 크기별 검수는 별도 진행 중이다.
+- **실패·보류** — 이후 완료한 화면 크기별 검수는 맨 위 결과표에 있다.
 - **내가 아침에 직접 해야 할 일** — 파일럿을 출격시켜 보스 앞에서 움직임을 볼 수 있다.
 
 ## 장시간 화면 검수
