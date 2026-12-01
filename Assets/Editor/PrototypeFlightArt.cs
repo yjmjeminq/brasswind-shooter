@@ -43,7 +43,7 @@ namespace Brasswind.Editor
                 p.Poly(Dark, 44,Wing(5), 19,Wing(36), 26,Wing(39), 84,Wing(26), 106,Wing(11), 89,Wing(6));
                 p.Poly(teal, 45,Wing(10), 25,Wing(35), 56,Wing(29), 82,Wing(18), 90,Wing(11));
                 p.Poly(jade, 25,Wing(35), 59,Wing(30), 78,Wing(26), 61,Wing(24), 37,Wing(30));
-                p.Poly(Brass, 47,Wing(23), 73,Wing(19), 93,Wing(11), 76,Wing(13));
+                p.Poly(Hex(0xcadbd8), 47,Wing(23), 73,Wing(19), 93,Wing(11), 76,Wing(13));
                 p.Line(48,Wing(22),61,Wing(27),Dark,2);
                 p.Line(66,Wing(17),77,Wing(21),Dark,2);
             }
@@ -56,7 +56,7 @@ namespace Brasswind.Editor
             p.Poly(Hex(0x3f8898), 78,53, 83,61, 95,65, 103,64, 118,54, 104,52);
             p.Poly(Hex(0xc2ebe0), 83,60, 95,64, 103,62, 96,60, 86,57);
             p.Line(100,65,107,53,Dark,2);
-            p.Line(78,51,119,53,Brass,2);
+            p.Line(78,51,119,53,Iron,2);
             p.Rect(25,38,14,11,Dark);
             p.Rect(26,40,10,7,Brass);
             p.Rect(27,42,8,4,Glint);
@@ -64,7 +64,12 @@ namespace Brasswind.Editor
             p.Poly(jade, 13,43, 26,45, 26,42);
             p.Line(50,39,65,41,Brass,2);
             p.Disc(68,41,2,Light);
-            p.Line(112,36,145,40,Brass,2);
+            p.Line(112,36,145,40,Iron,2);
+            // 레이돔과 항법등을 분리해 현대 시험기의 기수를 읽을 수 있게 한다.
+            p.Poly(Iron, 138,48, 164,45, 162,42, 141,40, 145,44);
+            p.Line(143,47,157,45,Hex(0x9aadb5));
+            p.Rect(25,77,6,2,Hex(0xe5776d));
+            p.Rect(25,10,6,2,Hex(0x9fe8b7));
         }
 
         private static void Magpie(Pixels p)
@@ -83,7 +88,8 @@ namespace Brasswind.Editor
                 p.Poly(enamel, 43,y+3, 98,y+6, 123,y+4, 108,y+1, 44,y);
                 p.Rect(30,y-5,5,11,Brass);
                 p.Rect(38,y-5,3,11,Iron);
-                p.Rect(95,y-5,3,11,Brass);
+                p.Poly(Light, 80,y+5, 88,y+5, 77,y-4, 69,y-4);
+                p.Rect(95,y-5,3,11,Iron);
                 p.Rect(105,y-3,42,4,Dark);
                 p.Rect(115,y,38,2,Gold);
                 p.Poly(enamel, 6,y, 23,y+3, 23,y-2);
@@ -99,7 +105,11 @@ namespace Brasswind.Editor
             p.Poly(Light, 71,43, 87,44, 77,33, 62,34);
             p.Poly(Dark, 51,37, 61,41, 65,40, 59,35);
             p.Poly(Glint, 131,49, 151,46, 157,43, 139,43);
-            p.Wheel(48,45,7,Brass,Glint);
+            // 구조기 동체의 짙은 흡기구와 반사 표지를 구조 재킷에 맞춘다.
+            p.Poly(Dark, 39,42, 47,49, 60,50, 56,41, 43,38);
+            p.Line(44,42,49,47,Iron,2);
+            p.Line(50,43,55,47,Iron,2);
+            p.Rect(117,39,9,2,Hex(0xf1edcf));
         }
 
         public static Sprite Projectile(string name)

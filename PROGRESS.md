@@ -1,6 +1,6 @@
 # 아침에 할 일
 
-[야간 검수 현재 상태](Logs/Overnight/status.json) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
+[현대식 조종사 두 명과 손상 3단계 비교](qa/previews/pilot-equipment.png) · [야간 검수 현재 상태](Logs/Overnight/status.json) · [실제 Windows 게임플레이 미리보기 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [3스테이지 보스](qa/screenshots/player-tests/04-boss-3.png)
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -43,6 +43,15 @@
 | 화면 크기별 UI 검수 | 같은 커밋에서 캡처한 초상화·HUD·버튼과 Windows 실측 화면 비교 | 5개 창 크기 13회, 455영역 대조, 결함 예시 4종 검출 | 아래 화면 대조 기록 |
 | 반복 출격 | 한 게임 세션에서 두 조종사를 번갈아 12회 선택·출격·중단 | 컴파일, EditMode 30개, PlayMode 7개, Windows 6개 통과 | 아래 반복 출격 기록 |
 | 교체 및 메뉴 재실행 | 이미지·음원 슬롯과 추가 빌드 씬을 보존 | 메뉴 2회, 교체 사본 Windows 실행, 원본 컴파일·EditMode 30개·씬 생성·빌드 통과 | 아래 교체 검수 기록 |
+| 현대식 조종사 | 시험비행 헬멧·하네스와 항공구조 재킷·무전기, 두 기체의 현대식 도장 | 신규 씬 생성, 컴파일, EditMode 30개, PlayMode 7개, Windows 6개, x64 빌드 통과 | 아래 현대식 조종사 기록 |
+
+## 현대식 조종사와 기체
+
+- **한 일** — 29세 윤해린은 올려 쓴 일체형 바이저·통신 마이크·안전 하네스가 있는 시험비행복, 32세 서미나는 묶은 머리·헤드셋·반사띠 재킷·휴대 무전기를 갖춘 도시 항공구조대로 그렸다. 두 기체에는 항법등과 구조용 반사 도장을 넣었다. 피격 단계에는 장비 경고등과 소매 보수 테이프가 나타난다. 초상화 6장과 비행 스프라이트 6장은 원본 도형으로 제작했다. [실제 선택 화면](qa/screenshots/player-tests/01-pilot-select.png) · [정상·손상 1·손상 2 비교](qa/previews/pilot-equipment.png)
+- **검증 결과** — 별도 프로젝트에서 새 씬을 생성하고 에셋을 재생성했다. [생성](Logs/ModernWear-FreshScene.log) · [컴파일](Logs/ModernWear-Compile.log) · [EditMode 30개](Logs/ModernWear-EditMode.xml) · [PlayMode 7개](Logs/ModernWear-PlayMode.xml) · [Windows 테스트 6개](Logs/ModernWear-PlayerTests.xml) · [Windows 빌드](Logs/ModernWear-Build.log)
+- **일반 Windows 게임** — 서미나는 78.97초, 윤해린은 79.61초에 세 스테이지를 완주했다. 두 경우 모두 실제 창에서 R 키로 1스테이지 재시작까지 확인했다. [서미나 완주 기록](Logs/ReleaseInput/ModernWear-Seo/run.json) · [윤해린 완주 기록](Logs/ReleaseInput/ModernWear-Yun/run.json) · [새 플레이 영상](qa/previews/Brasswind-patrol.webp)
+- **실패·보류** — 첫 그림에서 HUD 크기(41×49)의 정상→손상 1 변화가 두 조종사 각각 9픽셀이었다. 경고등과 보수 테이프를 보강한 뒤 같은 RGB 차이 기준에서 해린은 22·39픽셀, 미나는 20·47픽셀로 두 단계 변화를 확인했다. 이 값은 원본 그림을 해당 크기로 축소한 측정값이다. [첫 그림](Logs/ModernCrew-portrait-size-check.json) · [수정 후](Logs/ModernWear-portrait-size-check.json)
+- **내가 아침에 직접 해야 할 일** — 실행 파일에서 1·2 키로 조종사를 바꿀 수 있다. 그림 교체는 기존 Pilot 에셋의 Damage Sprites에서 한다.
 
 ## 인스펙터 교체와 씬 생성 메뉴 검수
 

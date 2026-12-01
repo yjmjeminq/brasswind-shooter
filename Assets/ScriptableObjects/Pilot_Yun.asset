@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Yun Haerin
   age: 29
   craftName: Jade Kestrel
-  description: Rail-yard test pilot. Fast turns and a focused cannon.
+  description: Metro flight-test pilot. Quick turns and focused fire.
   accent: {r: 0.41, g: 0.92, b: 0.81, a: 1}
   weapons:
     muzzleOffset: {x: 0.84, y: 0}

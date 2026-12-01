@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Seo Mina
   age: 32
   craftName: Copper Magpie
-  description: Harbor rescue pilot. Steady handling and wider coverage.
+  description: City air rescue pilot. Steady handling and wide coverage.
   accent: {r: 1, g: 0.68, b: 0.39, a: 1}
   weapons:
     muzzleOffset: {x: 0.84, y: 0}

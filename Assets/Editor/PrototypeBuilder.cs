@@ -283,8 +283,8 @@ namespace Brasswind.Editor
                 pilot.age = index == 0 ? 29 : 32;
                 pilot.craftName = index == 0 ? "Jade Kestrel" : "Copper Magpie";
                 pilot.description = index == 0
-                    ? "Rail-yard test pilot. Fast turns and a focused cannon."
-                    : "Harbor rescue pilot. Steady handling and wider coverage.";
+                    ? "Metro flight-test pilot. Quick turns and focused fire."
+                    : "City air rescue pilot. Steady handling and wide coverage.";
                 pilot.accent = index == 0 ? teal : copper;
                 pilot.weapons = index == 0
                     ? new WeaponKit { glow = teal, shotDamage = 5, bombDamage = 53, bombShield = 1.65f }
