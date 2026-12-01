@@ -34,7 +34,7 @@ MonoBehaviour:
     bombDamage: 82
     bombShield: 0.65
     startingBombs: 3
-    glow: {r: 1, g: 0.68, b: 0.39, a: 1}
+    glow: {r: 1, g: 0.937, b: 0.749, a: 1}
     bombTint: {r: 1, g: 0.56, b: 0.3, a: 1}
   damageSprites:
   - flight: {fileID: 21300000, guid: 31748f041ca45b542951d1cb68c92a32, type: 3}

@@ -288,7 +288,7 @@ namespace Brasswind.Editor
                         moveSpeed = 6.2f, shotInterval = 0.19f, shotLanes = 2, shotDamage = 4, shotSpeed = 16f,
                         spreadPairs = 2, spreadAngle = 15f, chargeTime = 0.96f, chargeSpreadPairs = 2,
                         chargeDamage = 15, chargePierces = false, bombDamage = 82, bombShield = 0.65f,
-                        glow = copper, bombTint = new Color(1f, 0.56f, 0.30f)
+                        glow = new Color(1f, 0.937f, 0.749f), bombTint = new Color(1f, 0.56f, 0.30f)
                     };
                 AssignDefaultCues(pilot, index);
                 AssignWeaponFields(pilot, index);

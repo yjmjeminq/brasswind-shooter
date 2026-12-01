@@ -174,9 +174,11 @@ namespace Brasswind
             {
                 if (chargeTime >= kit.chargeTime)
                 {
+                    // 차지탄의 밝은 심은 아군 탄의 색을 잇고 폭탄의 색과 독립적으로 표시한다.
+                    var chargeTint = Color.Lerp(kit.glow, Color.white, 0.35f);
                     for (var lane = -kit.chargeSpreadPairs; lane <= kit.chargeSpreadPairs; lane++)
                         world.Fire(muzzle, Playfield.Angled(Vector2.right, lane * 11f), kit.shotSpeed + 4f, true,
-                            kit.chargeDamage, kit.chargePierces, kit.bombTint, kit.chargePierces ? 0.29f : 0.17f);
+                            kit.chargeDamage, kit.chargePierces, chargeTint, kit.chargePierces ? 0.29f : 0.17f);
                     nextShot = kit.shotInterval;
                     world.PlayCue(profile != null ? profile.chargeSound : null);
                 }

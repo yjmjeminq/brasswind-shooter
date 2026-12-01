@@ -38,11 +38,21 @@
 | 증기 입자 | 기관차 굴뚝과 손상 기체의 배기구, CC0 이미지 1장 연결 | 신규 씬 생성, 수정 후 컴파일, EditMode 28개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 증기 검수 기록 |
 | 전투 표시와 효과음 | 피격 중심 리벳·충전 완료 표시·보스 패턴 경계·키보드 복귀 | EditMode 29개, PlayMode 4개, Windows 테스트 3개 통과 | 아래 전투 표시 검수 기록 |
 | 보스 비행 | 체력 경계에서 한 프레임에 수직으로 튀던 현상 수정 | 수정 전 재현, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개, x64 빌드 통과 | 아래 보스 비행 기록 |
+| 탄 색상 | 미나의 쌍포·부채꼴·차지탄과 적 황동탄의 색 구분 | 캡처 픽셀 실측, 신규 생성, 컴파일, EditMode 30개, PlayMode 4개, Windows 3개 및 일반 게임 두 파일럿 완주 | 아래 탄 색상 기록 |
+
+## 탄 색상 검수
+
+- **한 일** — 서미나 기체와 폭탄은 구리색으로 유지하고 기본탄·부채꼴·차지탄의 심을 밝은 상아색으로 바꿨다. 두 파일럿의 차지탄은 기본탄 중심색에서 이어지도록 했다. 맨 위 미리보기는 이 빌드의 일반 Windows 게임에서 새로 캡처했다.
+- **검증 결과** — 같은 전투 프레임에서 미나 탄 중심 1,255픽셀, 기관차 보스의 황동탄 406픽셀을 비교했다. CIE Lab 색차(ΔE76)는 12.65에서 47.04로 커졌다. [수정 전](Logs/ProjectileReadability/before-seo.png) · [수정 후](qa/screenshots/player-tests/03-flight-seo.png) · [픽셀 측정](Logs/ProjectileReadability/comparison.json)
+- **실행 검증** — [컴파일](Logs/Signal-Compile.log), [EditMode 30개](Logs/Signal-EditMode.xml), [PlayMode 4개](Logs/Signal-PlayMode.xml), [Windows 테스트 3개](Logs/Signal-PlayerTests.xml), [x64 빌드](Logs/Signal-Build.log) 통과. 일반 실행 파일에서 윤해린은 81.49초, 서미나는 76.72초에 3스테이지를 클리어하고 R 키로 재시작했다. [윤해린](Logs/ReleaseInput/Signal-Yun/run.json) · [서미나](Logs/ReleaseInput/Signal-Seo/run.json) · [실제 플레이 발췌](qa/previews/Brasswind-patrol.webp)
+- **실패·보류** — 새 씬 생성 직후 PowerShell에서 설정되지 않은 외부 프로그램 종료 코드를 검사해 오류를 표시했다. Unity는 0으로 종료했다. 생성된 씬과 프리팹 5개, 파일럿 2명, 스테이지·웨이브·보스 각 3개 및 탄 색상 일치를 별도로 확인했다. [Unity 생성 로그](Logs/SignalFresh-FreshScene.log) · [생성 결과](Logs/ProjectileReadability/fresh-scene.json)
+- **내가 아침에 직접 해야 할 일** — 미나로 출격해 밝은 쌍포와 둥근 주황색 적탄을 확인할 수 있다.
 
 ## 보스 비행 경로 검수
 
 - **한 일** — 보스가 체력 경계를 통과할 때 기존 위치에서 비행을 이어가고, 다음 패턴에서는 속도만 바뀌도록 수정했다. 풀에서 재사용할 때는 비행 각도를 초기화한다.
 - **검증 결과** — 60fps에서 비행 10초 뒤 패턴을 바꾸는 실험으로 전환 프레임의 수직 이동이 2.3304에서 0.0296 월드 단위로 줄었다. 1280×720에서 약 140픽셀에서 2픽셀로 줄어든 값이다. 다음 패턴 전환은 0.0086 단위였다. [수정 전 재현](Logs/ArcBefore-EditMode.xml) · [컴파일](Logs/Arc-Compile.log) · [EditMode 30개](Logs/Arc-EditMode.xml) · [PlayMode 4개](Logs/Arc-PlayMode.xml) · [Windows 테스트 3개](Logs/Arc-PlayerTests.xml) · [x64 빌드](Logs/Arc-Build.log)
+- **일반 실행 파일** — 경로 수정 후 키 입력으로 두 파일럿이 각각 3스테이지를 완주했다. [윤해린 80.94초](Logs/ReleaseInput/Arc-Yun/run.json) · [서미나 72.23초](Logs/ReleaseInput/Arc-Seo/run.json)
 - **실패·보류** — 직전 빌드의 일반 창에서 윤해린을 조작한 두 차례는 3스테이지에서 게임오버였다. 각각 재시작은 동작했다. 자동 조작의 패배 원인과 보스 경로 결함의 인과 관계는 확인되지 않았다. [첫 시도](Logs/ReleaseInput/Preview-Yun/run.json) · [두 번째 시도](Logs/ReleaseInput/Preview-Yun-02/run.json)
 - **내가 아침에 직접 해야 할 일** — 보스 체력이 막대의 구분선에 닿을 때 비행 방향이 자연스럽게 이어지는지 볼 수 있다.
 
