@@ -71,8 +71,18 @@
 | 파일럿별 국악풍 폭탄음 | 윤해린 보호막에 방울, 서미나 충격파에 북 연결 | EditMode 35개, PlayMode 10개, Windows 10개, 일반 게임 두 파일럿 완주와 재시작 | [효과음과 영상 검수](Logs/JoseonSound-Evidence/REVIEW.md) |
 | 일시정지와 효과음 | 전투 소리를 멈춘 위치에서 재개하고, 선택 화면에서 이전 소리를 종료 | 두 조종사 키 입력 녹화, EditMode 35개, PlayMode 11개, Windows 11개, 두 파일럿 완주 | [전환별 소리와 실제 창](Logs/PauseCue-Evidence/REVIEW.md) |
 | Windows 비행 프레임 시간 | 두 조종사의 웨이브와 세 보스전에서 메인 스레드 프레임 간격 측정 | 1280×720 무음 검수 빌드 7,990프레임, p95 17.85·18.24밀리초 | [구간별 결과와 측정 조건](Logs/FramePacing-Evidence/REVIEW.md) |
+| 새 프로젝트의 최초 실행 | 출고 커밋 파일 354개를 새 폴더에 복원해 첫 임포트와 씬 메뉴 확인 | EditMode 35개 통과, 검사 후 Assets·Packages·ProjectSettings의 파일과 내용 일치 | [최초 실행 대조](Logs/PauseCue-Evidence/fresh-checkout/verified.json) |
+| 큰 PC 창 | 네 해상도에서 파일럿, HUD, 탄막, 결과 화면과 여백 비교 | Windows 테스트 44개, 화면 76장, UI 영역 140곳 통과. 일반 실행 창 14장 추가 확인 | [창 크기별 결과](Logs/PauseCue-Evidence/large-windows/verified.json) |
+| 적탄의 가시성과 스침 | 밝은 배경·그늘에서 탄 이미지와 충돌 원의 위치 대조 | 탄 1,736개 위치의 중심 오차 최대 0.78픽셀. 경계 1픽셀 안팎의 피격·회피 384회 일치 | [실제 화면과 판정](Logs/ProjectileVisibility-Evidence/REVIEW.md) |
 
 </details>
+
+## 새로 열었을 때와 실제 창에서의 에셋
+
+- **한 일** — 출고 게임 소스 `13f6e567`을 빈 작업 폴더에서 열어 씬 메뉴를 실행했다. 일반 Windows 창에서는 네 가지 큰 해상도로 바꾸며 파일럿 선택과 일시정지를 확인했다. 같은 소스의 Windows 테스트 플레이어에서는 일반탄과 보스 탄 세 색을 세 스테이지의 밝고 어두운 배경에 배치했다.
+- **검증 결과** — 첫 임포트와 메뉴 실행 뒤 EditMode 35개가 통과했다. 2240×960 광폭 창을 포함한 네 해상도에서 Windows 테스트 44개가 통과했다. 충돌 경계 1픽셀 안쪽을 지난 탄 192발은 모두 피격됐고, 1픽셀 바깥을 지난 192발은 모두 회피됐다. [첫 임포트와 메뉴](Logs/PauseCue-Evidence/fresh-checkout/FirstImportAndMenu.log) · [큰 창에서의 실제 조작](Logs/ReleaseInput/LargeWindow-13f6e567/resize.json) · [적탄 비교 화면](Logs/ProjectileVisibility-Evidence/lowest-contrast.png) · [출고 프로젝트 컴파일](Logs/ProjectileVisibility-Evidence/Root-Compile.log) · [EditMode 35개](Logs/ProjectileVisibility-Evidence/Root-EditMode.xml)
+- **실패·보류** — 여백을 전부 검정과 비교한 첫 검사가 Unity 개발 빌드 표식의 577픽셀을 오류로 잡았다. 다른 해상도에서 얻은 표식 문자와 대조해 검수기를 고쳤다. 일반 실행 파일에서 조사한 여백 2,964,312픽셀이 모두 검정이었다. 모니터별 색감과 사람의 체감 난이도는 검증 안 됨. [표식 대조 실험](Logs/PauseCue-Evidence/large-windows/border-controls.json)
+- **내가 아침에 직접 해야 할 일** — 바로 플레이하려면 맨 위 실행 파일을 열면 된다. 에디터로 살펴보려면 씬 메뉴를 누른 뒤 Game 뷰에서 Play한다. [새 Windows 프로세스별 출격과 재시작](Logs/NightRelease/20261202-0052/REVIEW.md)
 
 ## 일시정지할 때의 효과음
 
