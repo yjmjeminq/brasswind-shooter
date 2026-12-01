@@ -7,12 +7,14 @@ namespace Brasswind
     {
         [SerializeField] private Bullet bulletPrefab;
         [SerializeField] private EnemyUnit enemyPrefab;
+        [SerializeField] private BossUnit bossPrefab;
         [SerializeField] private BurstEffect effectPrefab;
         private readonly List<Bullet> bullets = new();
         private readonly List<EnemyUnit> enemies = new();
         private readonly List<BurstEffect> effects = new();
         private ComponentPool<Bullet> bulletPool;
         private ComponentPool<EnemyUnit> enemyPool;
+        private ComponentPool<BossUnit> bossPool;
         private ComponentPool<BurstEffect> effectPool;
         private int nextTargetId;
 
@@ -39,6 +41,16 @@ namespace Brasswind
             enemy.gameObject.SetActive(true);
             enemies.Add(enemy);
             return enemy;
+        }
+
+        public BossUnit SpawnBoss(BossSpec definition, float projectileScale)
+        {
+            bossPool ??= new ComponentPool<BossUnit>(bossPrefab, transform);
+            var boss = bossPool.Take();
+            boss.Activate(definition, projectileScale, ++nextTargetId);
+            boss.gameObject.SetActive(true);
+            enemies.Add(boss);
+            return boss;
         }
 
         public Bullet Fire(Vector2 origin, Vector2 direction, float speed, bool friendly, int damage,
@@ -98,7 +110,8 @@ namespace Brasswind
                     Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
                 }
                 enemies.RemoveAt(index);
-                enemyPool.Return(enemy);
+                if (enemy is BossUnit boss) bossPool.Return(boss);
+                else enemyPool.Return(enemy);
             }
 
             for (var index = bullets.Count - 1; index >= 0; index--)
