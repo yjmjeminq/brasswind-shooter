@@ -7,7 +7,7 @@ namespace Brasswind.Editor
     {
         public static Sprite Terrain(int stage, int depth)
         {
-            return Save($"sector_{stage + 1}_band_{depth + 1}", 768, 432, 100f, p =>
+            return Save($"sector_{stage + 1}_band_{depth + 1}", depth == 0 ? 1536 : 768, 432, 100f, p =>
             {
                 var random = new System.Random(811 + stage * 103 + depth * 19);
                 if (depth == 0) Horizon(p, stage, random);
@@ -27,9 +27,9 @@ namespace Brasswind.Editor
                 var t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(62, 425, y));
                 p.Rect(0,y,p.Width,1,Color32.Lerp(skyLow,skyTop,t));
             }
-            for (var i = 0; i < 78; i++)
+            for (var i = 0; i < 156; i++)
             {
-                var x = random.Next(2, 765);
+                var x = random.Next(2, p.Width - 2);
                 var y = random.Next(205, 427);
                 var c = Color32.Lerp(skyTop, Hex(0xf4dfb8), (float)random.NextDouble() * .36f + .12f);
                 p.Rect(x,y,1,1,c);
@@ -65,8 +65,8 @@ namespace Brasswind.Editor
                 for (var x = 0; x < p.Width; x++)
                 {
                     var a = Mathf.PI * 2f * x / p.Width;
-                    var y = 162 + band * 45 + Mathf.RoundToInt(5*Mathf.Sin(2*a+band) + 6*Mathf.Sin(3*a+stage));
-                    var density = Mathf.Sin(2*a + band * 2 + stage) + .35f * Mathf.Sin(7*a);
+                    var y = 162 + band * 45 + Mathf.RoundToInt(5*Mathf.Sin(4*a+band) + 6*Mathf.Sin(6*a+stage));
+                    var density = Mathf.Sin(4*a + band * 2 + stage) + .35f * Mathf.Sin(13*a);
                     var thickness = Mathf.Max(0,Mathf.RoundToInt((density - .3f) * (4+band)));
                     if (thickness == 0) continue;
                     var blend = Mathf.SmoothStep(0,1,Mathf.InverseLerp(62,425,y));
@@ -147,7 +147,6 @@ namespace Brasswind.Editor
                 p.Line(x+47,79,x+105,85,lip);
             }
             p.Line(0,82,37,85,lip);
-            p.Line(0,81,1,81,lip);
             for (var i = 0; i < 2; i++)
             {
                 var x = 116 + i*389;

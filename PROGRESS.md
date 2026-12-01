@@ -27,6 +27,14 @@
 | 손상 표시 재검수 | 전투 HUD 초상화, 손상·재시작·시작 스테이지 확인 | 컴파일, EditMode 18개, PlayMode 3개, Windows Player 2개 통과 | `e89065e` |
 | 추가 에셋 및 최종 확인 | 황동 기계 나비 적, 씬 신규 생성, Windows x64 실행 | 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개 통과 | 아래 최종 확인 기록 |
 | 아트 재제작 | 원본 도형 29장, 보스 3종과 장소별 배경 재제작 | 신규 씬 생성, 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 아트 검수 기록 |
+| 파노라마·HUD 재검수 | 천체 중복 및 키 안내 겹침 수정 | 신규 씬 생성, EditMode 22개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 배경 검수 기록 |
+
+## 배경 검수 · 천체와 하단 키 안내
+
+- **한 일** — 원경의 반복 폭을 화면 두 장으로 늘려 한 화면 양쪽에 같은 태양이 뜨던 문제를 수정했다. 이미지 종횡비와 피벗을 반영해 3개 레이어를 이어 붙인다. 하단 키 안내를 안쪽으로 이동했다.
+- **검증 결과** — 표준·광폭·좁은 교체 이미지의 어긋난 피벗 각각에 대해 100회 이동하며 빈틈과 좌우 경계를 확인했다. [컴파일](Logs/Panorama-Compile.log), [EditMode 22개](Logs/Panorama-EditMode.xml), [PlayMode 3개](Logs/Panorama-PlayMode.xml), [Windows 테스트 2개](Logs/Panorama-PlayerTests.xml), [신규 씬 생성](Logs/Panorama-FreshScene.log), [Windows 빌드](Logs/Panorama-Build.log) 통과. [같은 항만 보스전](qa/screenshots/player-tests/04-boss-2.png)에서 오른쪽 중복 태양이 사라지고 개발 빌드 표식 앞에 여백이 생긴 것을 확인했다.
+- **실패·보류** — 검증은 자동 입력으로 진행했다. 사용자의 물리 키보드·스피커는 검증 안 됨.
+- **내가 아침에 직접 해야 할 일** — 일반 실행 파일을 열면 수정한 배경과 HUD가 표시된다.
 
 ## 아트 검수 · 기체, 인물, 보스와 배경
 
