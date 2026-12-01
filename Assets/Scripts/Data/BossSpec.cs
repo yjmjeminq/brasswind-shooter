@@ -7,6 +7,8 @@ namespace Brasswind
     {
         public string displayName = "Iron Sentinel";
         public Sprite sprite;
+        public Sprite[] flightFrames = System.Array.Empty<Sprite>();
+        [Min(1f)] public float framesPerSecond = 9f;
         public Color tint = Color.white;
         [Min(1)] public int health = 190;
         [Min(1)] public int score = 2500;

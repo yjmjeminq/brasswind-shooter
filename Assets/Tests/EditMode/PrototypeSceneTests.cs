@@ -107,5 +107,34 @@ namespace Brasswind.Tests
             Assert.That(wide.x, Is.Positive);
             Assert.That(tall.y, Is.Positive);
         }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void BossMechanismLoopsAndReturnsToItsOpeningPoseWhenReused(int number)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<BossUnit>("Assets/Prefabs/Boss.prefab");
+            var spec = AssetDatabase.LoadAssetAtPath<BossSpec>($"Assets/ScriptableObjects/Boss_{number:00}.asset");
+            Assert.That(spec.flightFrames.Length, Is.EqualTo(6));
+            Assert.That(spec.flightFrames.All(frame => frame != null), Is.True);
+            Assert.That(spec.flightFrames.Distinct().Count(), Is.EqualTo(spec.flightFrames.Length));
+            var boss = Object.Instantiate(prefab);
+            try
+            {
+                var renderer = boss.GetComponent<SpriteRenderer>();
+                boss.Activate(spec, 1, 1);
+                for (var frame = 0; frame <= spec.flightFrames.Length; frame++)
+                {
+                    Assert.That(renderer.sprite, Is.SameAs(spec.flightFrames[frame % spec.flightFrames.Length]));
+                    boss.Advance(1.001f / spec.framesPerSecond, null, Vector2.left);
+                }
+                boss.Activate(spec, 1, 2);
+                Assert.That(renderer.sprite, Is.SameAs(spec.sprite));
+            }
+            finally
+            {
+                Object.DestroyImmediate(boss.gameObject);
+            }
+        }
     }
 }

@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.BossSpec
   displayName: Eclipse Engine
   sprite: {fileID: 21300000, guid: 1a49364a01da5b34b94a3e8b3f8292cb, type: 3}
+  flightFrames:
+  - {fileID: 21300000, guid: 1a49364a01da5b34b94a3e8b3f8292cb, type: 3}
+  - {fileID: 21300000, guid: ff7862f07c949a646bfd24413e11a932, type: 3}
+  - {fileID: 21300000, guid: 111eec2ec533ed943a2da7fce4c85b21, type: 3}
+  - {fileID: 21300000, guid: b2d5bec91ad9ceb4f8d53709b060d148, type: 3}
+  - {fileID: 21300000, guid: 06c699c75f548934eb3b2c83c3ffdbd9, type: 3}
+  - {fileID: 21300000, guid: 35611b80a0692f647ac640bbb292c6f3, type: 3}
+  framesPerSecond: 9
   tint: {r: 1, g: 1, b: 1, a: 1}
   health: 320
   score: 6200

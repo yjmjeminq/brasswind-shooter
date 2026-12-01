@@ -119,14 +119,14 @@ namespace Brasswind.Editor
                 }
             }
 
-            public void Wheel(int x, int y, int radius, Color32 rim, Color32 hub)
+            public void Wheel(int x, int y, int radius, Color32 rim, Color32 hub, float phase = 0f)
             {
                 Disc(x, y, radius, Dark);
                 Arc(x, y, radius - 2, radius - 2, 0, 360, rim, 2);
                 var inside = Mathf.Max(2, radius - 4);
                 for (var spoke = 0; spoke < 6; spoke++)
                 {
-                    var angle = (spoke * 60 + 15) * Mathf.Deg2Rad;
+                    var angle = (spoke * 60 + 15 + phase) * Mathf.Deg2Rad;
                     Line(x, y, x + Mathf.RoundToInt(inside * Mathf.Cos(angle)),
                         y + Mathf.RoundToInt(inside * Mathf.Sin(angle)), rim, radius > 15 ? 3 : 1);
                 }

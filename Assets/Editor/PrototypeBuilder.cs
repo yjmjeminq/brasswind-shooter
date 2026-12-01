@@ -80,6 +80,15 @@ namespace Brasswind.Editor
                 EditorUtility.SetDirty(sine);
             }
 
+            for (var index = 0; index < 3; index++)
+            {
+                var boss = AssetDatabase.LoadAssetAtPath<BossSpec>($"{Data}/Boss_{index+1:00}.asset");
+                if (boss == null || boss.sprite != PrototypeArt.Enemy(index, true) ||
+                    (boss.flightFrames != null && boss.flightFrames.Length != 0)) continue;
+                AssignBossFrames(boss, index);
+                EditorUtility.SetDirty(boss);
+            }
+
             var prefabPath = Prefabs + "/Burst.prefab";
             var effect = PrefabUtility.LoadPrefabContents(prefabPath);
             if (effect.transform.Find("Explosion sprite") == null)
@@ -313,6 +322,7 @@ namespace Brasswind.Editor
                 {
                     config.displayName = bosses[index];
                     config.sprite = PrototypeArt.Enemy(index, true);
+                    AssignBossFrames(config, index);
                     config.health = 182 + index * 69;
                     config.score = 2800 + index * 1700;
                     config.patternSpeed = 0.88f + index * 0.14f;
@@ -333,6 +343,13 @@ namespace Brasswind.Editor
             }
 
             return output;
+        }
+
+        private static void AssignBossFrames(BossSpec boss, int index)
+        {
+            boss.flightFrames = new Sprite[6];
+            for (var frame = 0; frame < boss.flightFrames.Length; frame++)
+                boss.flightFrames[frame] = PrototypeArt.Enemy(index, true, frame);
         }
 
         private static WaveSpawn[] Schedule(int stage, EnemySpec[] enemies)

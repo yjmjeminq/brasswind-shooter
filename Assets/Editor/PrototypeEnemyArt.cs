@@ -4,10 +4,11 @@ namespace Brasswind.Editor
 {
     internal static partial class PrototypeArt
     {
-        public static Sprite Enemy(int design, bool boss)
+        public static Sprite Enemy(int design, bool boss, int frame = 0)
         {
             var size = boss ? 270 : 120;
-            return Save((boss ? "boss_" : "enemy_") + design, size, size * 2 / 3, boss ? 81f : 87f, p =>
+            var name = (boss ? "boss_" : "enemy_") + design + (frame == 0 ? "" : $"_frame_{frame}");
+            return Save(name, size, size * 2 / 3, boss ? 81f : 87f, p =>
             {
                 if (!boss)
                 {
@@ -16,9 +17,9 @@ namespace Brasswind.Editor
                 }
                 switch (design)
                 {
-                    case 0: Warden(p); break;
-                    case 1: Leviathan(p); break;
-                    default: Eclipse(p); break;
+                    case 0: Warden(p, frame); break;
+                    case 1: Leviathan(p, frame); break;
+                    default: Eclipse(p, frame); break;
                 }
             });
         }
@@ -62,10 +63,22 @@ namespace Brasswind.Editor
             }
         }
 
-        private static void Warden(Pixels p)
+        private static void Warden(Pixels p, int frame)
         {
             var red = Hex(0x9c5147);
             var steel = Hex(0x567179);
+            var angle = frame * Mathf.PI / 3f;
+            var crankX = Mathf.RoundToInt(5 * Mathf.Cos(angle));
+            var crankY = Mathf.RoundToInt(5 * Mathf.Sin(angle));
+            // 부양 추진기가 차체를 받치고, 연결봉은 차륜의 편심핀을 따라 회전한다.
+            foreach (var x in new[] {90,192})
+            {
+                var jet = 13 + Mathf.RoundToInt(3 * Mathf.Cos(angle + x));
+                p.Poly(Hex(0x487c86), x-9,47, x+9,47, x+6,36, x,34-jet, x-7,36);
+                p.Poly(Hex(0xa2d8ca), x-5,42, x+5,42, x,33-jet/2);
+                p.Rect(x-12,42,24,9,Iron);
+                p.Rect(x-10,42,20,3,Brass);
+            }
             // 공중 기관차의 앞쪽은 배장기, 중간은 보일러와 연결봉, 뒤쪽은 운전실이다.
             p.Poly(Dark, 15,64, 38,89, 56,98, 111,102, 147,112, 213,116, 242,101, 253,78, 239,58, 203,49, 154,44, 66,43, 32,52);
             p.Poly(Iron, 29,62, 55,82, 97,89, 194,98, 236,91, 244,77, 226,62, 189,54, 80,49, 49,54);
@@ -103,9 +116,9 @@ namespace Brasswind.Editor
             p.Line(168,99,226,100,Brass,2);
             p.Rect(42,67,182,8,Dark);
             p.Line(47,74,221,81,Brass,3);
-            for (var i = 0; i < 4; i++) p.Wheel(75 + i*39,58+i,16,Brass,Gold);
-            p.Line(73,55,193,61,Copper,5);
-            for (var i = 0; i < 4; i++) p.Disc(75+i*39,55+i*2,3,Light);
+            for (var i = 0; i < 4; i++) p.Wheel(75 + i*39,58+i,16,Brass,Gold,frame*10f);
+            p.Line(75+crankX,58+crankY,192+crankX,61+crankY,Copper,5);
+            for (var i = 0; i < 4; i++) p.Disc(75+i*39+crankX,58+i+crankY,3,Light);
             p.Poly(Dark, 12,51, 43,72, 53,72, 44,49, 25,42);
             for (var i = 0; i < 4; i++) p.Line(16+i*7,50,39+i*4,66,Brass,2);
             p.Line(22,47,45,51,Gold,2);
@@ -113,15 +126,17 @@ namespace Brasswind.Editor
             p.Rect(25,89,28,2,Brass);
         }
 
-        private static void Leviathan(Pixels p)
+        private static void Leviathan(Pixels p, int frame)
         {
             var deep = Hex(0x365966);
             var sea = Hex(0x538c91);
+            var sway = Mathf.RoundToInt(13 * Mathf.Sin(frame * Mathf.PI / 3f));
+            var fin = Mathf.RoundToInt(5 * Mathf.Sin((frame + 1) * Mathf.PI / 3f));
             // 동제 잉어의 꼬리, 등지느러미, 겹비늘을 앞쪽으로 포개어 그린다.
-            p.Poly(Dark, 193,91, 212,103, 239,133, 259,139, 251,110, 232,93, 253,77, 261,58, 240,60, 205,79);
-            p.Poly(Brass, 210,95, 239,123, 253,132, 246,112, 226,92, 245,78, 254,62, 236,68);
-            p.Line(226,98,249,125,Copper,3);
-            p.Line(224,89,248,69,Copper,3);
+            p.Poly(Dark, 193,91, 212,103, 239,133+sway, 259,139+sway, 251,110+sway, 232,93+sway/2, 253,77+sway, 261,58+sway, 240,60+sway, 205,79);
+            p.Poly(Brass, 210,95, 239,123+sway, 253,132+sway, 246,112+sway, 226,92+sway/2, 245,78+sway, 254,62+sway, 236,68+sway);
+            p.Line(226,98+sway/2,249,125+sway,Copper,3);
+            p.Line(224,89+sway/2,248,69+sway,Copper,3);
             p.Poly(Dark, 65,112, 85,141, 111,156, 110,141, 135,152, 132,137, 154,143, 149,122, 170,123, 166,108);
             p.Poly(sea, 75,114, 94,139, 106,146, 103,132, 129,144, 124,128, 146,136, 140,116);
             p.Poly(Dark, 25,91, 35,108, 64,125, 105,130, 148,125, 188,109, 219,99, 220,82, 182,77, 152,63, 96,50, 62,57, 32,71);
@@ -142,26 +157,28 @@ namespace Brasswind.Editor
             p.Oval(47,97,8,7,Dark);
             p.Oval(47,97,5,4,Hex(0xffa45b));
             p.Disc(46,98,2,Glint);
-            p.Poly(Dark, 79,77, 112,75, 113,61, 95,41, 67,24, 68,43);
-            p.Poly(sea, 82,73, 105,72, 106,62, 92,47, 73,32, 77,48);
-            p.Line(81,45,98,66,Gold,2);
+            p.Poly(Dark, 79,77, 112,75, 113,61, 95+fin,41, 67+fin,24-fin, 68+fin,43);
+            p.Poly(sea, 82,73, 105,72, 106,62, 92+fin,47, 73+fin,32-fin, 77+fin,48);
+            p.Line(81+fin,45,98,66,Gold,2);
             p.Line(34,79,17,68,Gold,2);
             p.Line(17,68,11,77,Brass,2);
             p.Line(39,74,27,57,Brass,2);
         }
 
-        private static void Eclipse(Pixels p)
+        private static void Eclipse(Pixels p, int frame)
         {
             var plum = Hex(0x634e6c);
             var glow = Hex(0xf2ac80);
+            var elliptic = 20 + Mathf.RoundToInt(20 * Mathf.Cos(frame * Mathf.PI / 3f));
             // 천문 관측기의 동심 고리와 상하 대칭의 장축을 남긴다.
             p.Arc(145,90,82,64,0,360,Dark,11);
             p.Arc(145,90,82,64,0,360,Brass,3);
             p.Arc(145,90,66,53,0,360,Iron,5);
             p.Arc(145,90,66,53,0,360,Gold);
+            p.Arc(145,90,elliptic+2,58,0,360,Brass,3);
             for (var i = 0; i < 24; i++)
             {
-                var a = i * 15 * Mathf.Deg2Rad;
+                var a = (i * 15 + frame * 7.5f) * Mathf.Deg2Rad;
                 var x = 145 + Mathf.RoundToInt(80 * Mathf.Cos(a));
                 var y = 90 + Mathf.RoundToInt(62 * Mathf.Sin(a));
                 p.Line(x,y,x-Mathf.RoundToInt(7*Mathf.Cos(a)),y-Mathf.RoundToInt(6*Mathf.Sin(a)),Brass,i%3 == 0 ? 3 : 1);
@@ -179,7 +196,7 @@ namespace Brasswind.Editor
             p.Line(34,90,111,98,Gold,3);
             p.Line(46,88,108,84,Copper,3);
             p.Line(178,97,235,92,Brass,4);
-            p.Wheel(143,90,35,Brass,Gold);
+            p.Wheel(143,90,35,Brass,Gold,frame*10f);
             p.Oval(143,90,23,23,plum);
             p.Arc(143,90,20,20,0,360,Gold,2);
             p.Poly(glow, 129,90, 143,106, 157,90, 143,75);

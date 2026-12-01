@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.BossSpec
   displayName: Copper Leviathan
   sprite: {fileID: 21300000, guid: 01d34825671441d4e87302cb36577997, type: 3}
+  flightFrames:
+  - {fileID: 21300000, guid: 01d34825671441d4e87302cb36577997, type: 3}
+  - {fileID: 21300000, guid: 7a7c20a41ef91f04da9a54b20252f95a, type: 3}
+  - {fileID: 21300000, guid: a93de17f364a184418419f3b86b46e9d, type: 3}
+  - {fileID: 21300000, guid: 2a8f012e5103ed942832467f488dc997, type: 3}
+  - {fileID: 21300000, guid: fb1123e1846b8b044b48234e2f466028, type: 3}
+  - {fileID: 21300000, guid: eba4657f574cd654db8e046b1ca94e70, type: 3}
+  framesPerSecond: 9
   tint: {r: 1, g: 1, b: 1, a: 1}
   health: 251
   score: 4500

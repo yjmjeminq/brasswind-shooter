@@ -29,6 +29,14 @@
 | 아트 재제작 | 원본 도형 29장, 보스 3종과 장소별 배경 재제작 | 신규 씬 생성, 컴파일, EditMode 19개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 아트 검수 기록 |
 | 파노라마·HUD 재검수 | 천체 중복 및 키 안내 겹침 수정 | 신규 씬 생성, EditMode 22개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 배경 검수 기록 |
 | 장시간 검수 준비 | 실제 Windows 창 크기 변경, 검은 여백 픽셀 검사, 반복 검수 도구 | 컴파일, EditMode 22개, PlayMode 3개, 1024×768 Windows 테스트 2개 통과 | 아래 장시간 검수 기록 |
+| 보스 동작 | 비행 기관차의 추진기·연결봉, 잉어 꼬리와 지느러미, 천문 고리 회전 | 신규 씬 생성, 컴파일, EditMode 25개, PlayMode 3개, Windows Player 2개, x64 빌드 통과 | 아래 보스 동작 기록 |
+
+## 보스 동작 검수
+
+- **한 일** — 뜬 채로 멈춰 보이던 기관차에 하부 추진기 2개와 회전 연결봉을 그렸다. 항만 보스는 꼬리와 가슴지느러미가 서로 다른 위상으로 움직이고, 주조소 보스는 천문 고리가 회전한다. 보스마다 여섯 자세가 있으며, 인스펙터의 **Flight Frames**, **Frames Per Second**에서 그림과 속도를 바꿀 수 있다.
+- **검증 결과** — [EditMode 25개](Logs/BossMotion-EditMode.xml), [PlayMode 3개](Logs/BossMotion-PlayMode.xml), [Windows 테스트 2개](Logs/BossMotion-PlayerTests.xml) 통과. 세 보스 각각의 6프레임 순환과 풀 재사용 시 첫 자세 복귀를 확인했다. [신규 씬 생성](Logs/BossMotion-FreshScene.log)과 [Windows 빌드](Logs/BossMotion-Build.log)도 통과했다.
+- **실패·보류** — 아침까지의 화면 크기별 검수는 별도 진행 중이다.
+- **내가 아침에 직접 해야 할 일** — 파일럿을 출격시켜 보스 앞에서 움직임을 볼 수 있다.
 
 ## 장시간 화면 검수
 

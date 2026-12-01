@@ -20,7 +20,7 @@ namespace Brasswind
             fireIn = 0.65f;
             volley = 0;
             Begin(new Vector2(Playfield.HalfWidth + 2.2f, 0f), spec.health, spec.score, spec.radius,
-                projectileScale, id, spec.sprite, spec.tint);
+                projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
         }
 
         protected override void MoveAndFire(float delta, BattleWorld world, Vector2 target)

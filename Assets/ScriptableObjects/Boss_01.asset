@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.BossSpec
   displayName: Switchyard Warden
   sprite: {fileID: 21300000, guid: 135f4b095e0b0fd498d4a74e2d3fdd01, type: 3}
+  flightFrames:
+  - {fileID: 21300000, guid: 135f4b095e0b0fd498d4a74e2d3fdd01, type: 3}
+  - {fileID: 21300000, guid: 33cdc74d1dafb5646988915e6d59c253, type: 3}
+  - {fileID: 21300000, guid: 4f2532f95aa03244eb1da87caa29b79a, type: 3}
+  - {fileID: 21300000, guid: 75acde1087d17c941ab311c6b554a459, type: 3}
+  - {fileID: 21300000, guid: 24dd568b5cdd70f45ac4131a47fa47fe, type: 3}
+  - {fileID: 21300000, guid: 1d6eb55b5c1a7ad40a1215ad8a469bb4, type: 3}
+  framesPerSecond: 9
   tint: {r: 1, g: 1, b: 1, a: 1}
   health: 182
   score: 2800

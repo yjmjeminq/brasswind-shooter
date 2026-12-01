@@ -9,6 +9,9 @@ namespace Brasswind
         private float originY;
         private float fireIn;
         private float haltRemaining;
+        private Sprite stillSprite;
+        private Sprite[] flightFrames;
+        private float frameRate;
 
         public Vector2 Position => transform.position;
         public Vector2 PreviousPosition { get; private set; }
@@ -29,11 +32,11 @@ namespace Brasswind
             fireIn = 0.55f;
             haltRemaining = spec.haltSeconds;
             Begin(position, Mathf.CeilToInt(spec.health * healthScale), spec.score, spec.radius,
-                projectileScale, id, spec.sprite, spec.tint);
+                projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
         }
 
         protected void Begin(Vector2 position, int health, int score, float radius, float projectileScale,
-            int id, Sprite sprite, Color tint)
+            int id, Sprite sprite, Color tint, Sprite[] frames, float framesPerSecond)
         {
             transform.position = position;
             PreviousPosition = position;
@@ -43,9 +46,12 @@ namespace Brasswind
             BulletSpeedScale = projectileScale;
             TargetId = id;
             Age = 0f;
+            stillSprite = sprite;
+            flightFrames = frames;
+            frameRate = Mathf.Max(1f, framesPerSecond);
             if (art != null)
             {
-                art.sprite = sprite;
+                art.sprite = frames != null && frames.Length > 0 && frames[0] != null ? frames[0] : sprite;
                 art.color = tint;
             }
         }
@@ -54,6 +60,11 @@ namespace Brasswind
         {
             PreviousPosition = Position;
             Age += delta;
+            if (art != null && flightFrames != null && flightFrames.Length > 0)
+            {
+                var frame = Mathf.FloorToInt(Age * frameRate) % flightFrames.Length;
+                art.sprite = flightFrames[frame] != null ? flightFrames[frame] : stillSprite;
+            }
             MoveAndFire(delta, world, target);
         }
 
@@ -70,12 +81,6 @@ namespace Brasswind
 
         protected virtual void MoveAndFire(float delta, BattleWorld world, Vector2 target)
         {
-            if (art != null && spec.flightFrames != null && spec.flightFrames.Length > 0)
-            {
-                var frame = Mathf.FloorToInt(Age * spec.framesPerSecond) % spec.flightFrames.Length;
-                art.sprite = spec.flightFrames[frame] != null ? spec.flightFrames[frame] : spec.sprite;
-            }
-
             var position = Position;
             var step = spec.speed * delta;
             var canFire = true;
