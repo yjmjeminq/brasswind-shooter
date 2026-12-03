@@ -29,7 +29,7 @@
 | 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
 | 전투 화면 개편 | 새 전장 세 곳, 기계 적·보스, 발사 예고와 한국어 계기판 | 컴파일·씬 생성, EditMode 39개, PlayMode 11개, Windows 플레이어 11개 통과 | [실제 화면 및 검증 기록](#12월-3일-전투-화면-개편) |
 | 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
-| GitHub 백업 | 개인 학습용 비공개 저장소에 소스와 Windows ZIP을 올림 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일과 다시 받은 ZIP의 SHA-256 확인 | [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
+| GitHub 공개 | 소스와 Windows ZIP을 공개하고 로그인 없이 받을 수 있게 함 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일 확인. 공개 전환 후 비로그인 Git 접근과 Windows ZIP 전체 다운로드·SHA-256 일치 확인 | [공개 저장소](https://github.com/yjmjeminq/brasswind-shooter) · [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
 
 ## 12월 3일 보스 크기 조정
 
