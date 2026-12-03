@@ -10,7 +10,11 @@ namespace Brasswind.Editor
             return Save($"sector_{stage + 1}_band_{depth + 1}", depth == 0 ? 1536 : 768, 432, 100f, p =>
             {
                 var random = new System.Random(811 + stage * 103 + depth * 19);
-                if (depth == 0) Horizon(p, stage, random);
+                if (depth == 0)
+                {
+                    Horizon(p, stage, random);
+                    CityHorizon(p, stage);
+                }
                 else if (stage == 0) SignalYard(p, depth);
                 else if (stage == 1) FurnacePort(p, depth);
                 else Foundry(p, depth);
@@ -178,14 +182,7 @@ namespace Brasswind.Editor
                 p.Disc(x+2,101,2,lamp);
                 p.Disc(x+2,94,2,lip);
             }
-            for (var car = 0; car < 3; car++)
-            {
-                var x = 354 + car * 40;
-                p.Poly(iron,x,57,x,65,x+4,70,x+33,70,x+38,65,x+38,57);
-                p.Line(x+3,68,x+33,68,lip);
-                for (var window = 0; window < 4; window++)
-                    p.Rect(x+5+window*7,62,4,3,window == car ? lamp : lip);
-            }
+            MetroTrain(p);
         }
 
         private static void Crane(Pixels p, int x, int y, int reach, Color32 steel, Color32 edge, Color32 lamp)

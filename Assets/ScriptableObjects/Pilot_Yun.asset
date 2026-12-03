@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Pilot_Yun
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.PilotData
   displayName: Yun Haerin
+  nativeName: "\uc724\ud574\ub9b0"
   age: 29
   craftName: Jade Kestrel
-  description: Metro flight-test pilot. Quick turns and focused fire.
+  description: Seoul test pilot. A jade gauntlet channels her piercing lance.
+  nativeDescription: "\uc11c\uc6b8 \ub3c4\uc2ec \ud56d\ub85c\uc758 \uc2dc\ud5d8\ube44\ud589\uc0ac. \ube44\ucde8 \uc7a5\uac11\uc73c\ub85c \uad00\ud1b5 \uad11\ucc3d\uc744 \uc3dc\ub2e4."
   accent: {r: 0.41, g: 0.92, b: 0.81, a: 1}
   weapons:
     muzzleOffset: {x: 0.84, y: 0}
@@ -39,10 +41,26 @@ MonoBehaviour:
   damageSprites:
   - flight: {fileID: 21300000, guid: 42ee84b44110b1a4f89c8c66d1a182a7, type: 3}
     portrait: {fileID: 21300000, guid: 0d1da6c582a8ebc469d77e3a0458cd31, type: 3}
+    flightFrames:
+    - {fileID: 21300000, guid: 42ee84b44110b1a4f89c8c66d1a182a7, type: 3}
+    - {fileID: 21300000, guid: b0d9d994c89d98f4287b0a857dfc0d29, type: 3}
+    - {fileID: 21300000, guid: 42ee84b44110b1a4f89c8c66d1a182a7, type: 3}
+    - {fileID: 21300000, guid: 2f4165d323e7a2c4cb7fd12aaf1ebc37, type: 3}
   - flight: {fileID: 21300000, guid: 7be9881425f851d4ba08d9fd9f43e118, type: 3}
     portrait: {fileID: 21300000, guid: 99f4c2d6119959d42ae126811ed911d2, type: 3}
+    flightFrames:
+    - {fileID: 21300000, guid: 7be9881425f851d4ba08d9fd9f43e118, type: 3}
+    - {fileID: 21300000, guid: efb3d1140d2da004880902aee7519404, type: 3}
+    - {fileID: 21300000, guid: 7be9881425f851d4ba08d9fd9f43e118, type: 3}
+    - {fileID: 21300000, guid: cc35c607c6b69ac4cb93947053db1807, type: 3}
   - flight: {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
     portrait: {fileID: 21300000, guid: fcdbcc7ae8087da44a6e6c85b9b15e96, type: 3}
+    flightFrames:
+    - {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
+    - {fileID: 21300000, guid: 1b09b9b7b41305a448e8b0f1aea1383b, type: 3}
+    - {fileID: 21300000, guid: 8e00eb602a976ed42b5a87cf2eeea218, type: 3}
+    - {fileID: 21300000, guid: 0ac464590032a7e49b0708b9fe0a234e, type: 3}
+  flightFramesPerSecond: 7
   chargeField: {fileID: 21300000, guid: 4a16c05a8fd943049b9b308a4a2adf67, type: 3}
   bombField: {fileID: 21300000, guid: c46d5f0fcde7a234faec990766e98c8a, type: 3}
   bombFieldScale: 1.35

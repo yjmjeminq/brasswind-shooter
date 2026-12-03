@@ -293,11 +293,15 @@ namespace Brasswind.Editor
                 var teal = new Color(0.41f, 0.92f, 0.81f);
                 var copper = new Color(1f, 0.68f, 0.39f);
                 pilot.displayName = index == 0 ? "Yun Haerin" : "Seo Mina";
+                pilot.nativeName = index == 0 ? "윤해린" : "서미나";
                 pilot.age = index == 0 ? 29 : 32;
                 pilot.craftName = index == 0 ? "Jade Kestrel" : "Copper Magpie";
                 pilot.description = index == 0
-                    ? "Metro flight-test pilot. Quick turns and focused fire."
-                    : "City air rescue pilot. Steady handling and wide coverage.";
+                    ? "Seoul test pilot. A jade gauntlet channels her piercing lance."
+                    : "Busan rescue engineer. Twin resonators cast a wide barrage.";
+                pilot.nativeDescription = index == 0
+                    ? "서울 도심 항로의 시험비행사. 비취 장갑으로 관통 광창을 쏜다."
+                    : "부산 항만의 공중 구조기사. 쌍공명기로 넓은 탄막을 펼친다.";
                 pilot.accent = index == 0 ? teal : copper;
                 pilot.weapons = index == 0
                     ? new WeaponKit { glow = teal, shotDamage = 5, bombDamage = 53, bombShield = 1.65f }
@@ -311,11 +315,16 @@ namespace Brasswind.Editor
                 AssignDefaultCues(pilot, index);
                 AssignWeaponFields(pilot, index);
                 for (var damage = 0; damage < pilot.damageSprites.Length; damage++)
+                {
+                    var still = PrototypeArt.PilotFigure(index, damage);
                     pilot.damageSprites[damage] = new DamageSpriteSet
                     {
-                        flight = PrototypeArt.PilotCraft(index, damage),
-                        portrait = PrototypeArt.Portrait(index, damage)
+                        flight = still,
+                        portrait = PrototypeArt.Portrait(index, damage),
+                        flightFrames = new[] { still, PrototypeArt.PilotFigure(index, damage, 1),
+                            still, PrototypeArt.PilotFigure(index, damage, 2) }
                     };
+                }
             });
         }
 

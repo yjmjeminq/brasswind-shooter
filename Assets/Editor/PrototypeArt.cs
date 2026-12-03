@@ -103,6 +103,31 @@ namespace Brasswind.Editor
                     Array.Reverse(data, offset, stride);
             }
 
+            public void Wash(Vector2 center, Vector2 xAxis, Vector2 yAxis, Color32 tint, float strength)
+            {
+                center *= samples;
+                xAxis *= samples;
+                yAxis *= samples;
+                var determinant = xAxis.x * yAxis.y - xAxis.y * yAxis.x;
+                if (Mathf.Abs(determinant) < 0.001f) return;
+                var extentX = Mathf.Abs(xAxis.x) + Mathf.Abs(yAxis.x);
+                var extentY = Mathf.Abs(xAxis.y) + Mathf.Abs(yAxis.y);
+                var right = Mathf.Min(stride, Mathf.CeilToInt(center.x + extentX));
+                var top = Mathf.Min(Height * samples, Mathf.CeilToInt(center.y + extentY));
+                for (var y = Mathf.Max(0, Mathf.FloorToInt(center.y - extentY)); y < top; y++)
+                for (var x = Mathf.Max(0, Mathf.FloorToInt(center.x - extentX)); x < right; x++)
+                {
+                    var dx = x + .5f - center.x;
+                    var dy = y + .5f - center.y;
+                    var u = (dx * yAxis.y - dy * yAxis.x) / determinant;
+                    var v = (xAxis.x * dy - xAxis.y * dx) / determinant;
+                    var falloff = 1f - u*u - v*v;
+                    var offset = y * stride + x;
+                    if (falloff <= 0f || data[offset].a != 255) continue;
+                    data[offset] = Color32.Lerp(data[offset], tint, strength * falloff * falloff);
+                }
+            }
+
             public void Rect(int x, int y, int width, int height, Color32 color)
             {
                 Fill(x*samples, y*samples, width*samples, height*samples, color);
@@ -193,7 +218,14 @@ namespace Brasswind.Editor
             {
                 if (samples != 1) points = Array.ConvertAll(points, value => value*samples);
                 var intersections = new int[points.Length / 2];
-                for (var y = 0; y < Height*samples; y++)
+                var minY = Height * samples;
+                var maxY = 0;
+                for (var i = 1; i < points.Length; i += 2)
+                {
+                    minY = Mathf.Min(minY, points[i]);
+                    maxY = Mathf.Max(maxY, points[i]);
+                }
+                for (var y = Mathf.Max(0, minY); y < Mathf.Min(Height * samples, maxY); y++)
                 {
                     var count = 0;
                     for (var i = 0; i < points.Length; i += 2)

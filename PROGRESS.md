@@ -1,16 +1,31 @@
 # 아침에 할 일
 
-[두 파일럿의 차지·폭탄과 효과음 · 8.4초 영상](qa/previews/Windows-pilot-bombs.mp4) · [현대식 조종사와 손상 3단계](qa/previews/pilot-equipment.png) · [야간 검수 결과표](Logs/Overnight/20261201-165427/REVIEW.md) · [Windows 게임플레이 · 약 7초](qa/previews/Brasswind-patrol.webp) · [파일럿 선택](qa/previews/Windows-pilot-selection.png) · [3스테이지 보스](qa/previews/Windows-eclipse-foundry.png)
+[캐릭터와 장비 손상 3단계](qa/previews/Modern-pilot-equipment.png) · [Windows 캐릭터 선택 화면](qa/previews/Modern-pilot-selection.png) · [두 사람의 차지·폭탄 영상과 효과음 · 8.4초](qa/previews/Modern-pilots.mp4) · [서울 철도 보스전](qa/previews/Modern-Yun-railway.png) · [부산 항만 보스전](qa/previews/Modern-Seo-harbor.png) · [주조소 보스전](qa/previews/Modern-Seo-foundry.png)
 
-두 파일럿의 기체·초상화와 세 스테이지의 배경·보스가 들어 있다. PNG 66장 중 48장은 이 프로젝트에서 만들었고 18장은 이용 조건을 확인한 외부 그래픽이다. 효과음 10개 중 8개를 기본으로 사용하며 2개는 새 씬을 만들 때 쓸 대체음이다.
+성인 비행사 윤해린(29)과 서미나(32)가 전신으로 날아다닌다. 초상화 6장과 비행 자세 18장에 장비 손상을 3단계로 그렸다. 게임에 들어간 PNG 78장 중 60장은 자체 제작이고, 18장은 출처를 기록한 외부 그래픽이다. 효과음 10개 중 8개를 기본으로 사용하며 2개는 새 씬을 만들 때 쓸 대체음이다.
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
-- [ ] 화면은 영문이며 주요 이미지는 교체 가능한 도형 아트다. 효과음은 연결되어 있고 스테이지 음악 슬롯은 비어 있다. 일반 Windows 실행 파일에서 키 메시지로 두 파일럿의 완주를 확인했다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
+- [ ] 파일럿의 이름·나이·소개는 한국어로 표시된다. 지원하는 한글 글꼴이 없는 PC에서는 영문 소개를 표시한다. 메뉴와 전투 안내는 영문이다. 스테이지 음악 슬롯은 비어 있으며 효과음은 연결되어 있다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
-## 야간 검수 결과
+## 12월 3일 현대 한국 비행 캐릭터
+
+| 항목 | 한 일 | 검증 결과 |
+|---|---|---|
+| 두 비행사 | 해린은 저고리의 겹깃을 응용한 비취색 제복, 한강 표찰, 옥 노리개와 손목 광창을 갖췄다. 미나는 주황 구조 재킷, 구조 표찰, 무전기와 두 손의 공명기를 갖췄다. | 선택 화면의 한국어 이름·나이·소개, 전투 HUD 초상화, 손상 단계별 전신을 확인했다. |
+| 비행과 피격 | 머리카락·옷자락·다리를 세 자세로 그렸다. 기본 → 상승 자세 → 기본 → 하강 자세를 초당 7프레임으로 재생한다. 피격 순간엔 손상 단계의 첫 자세부터 재생한다. | 18개 전신 모두 중앙 피격 표식이 고정되어 있고, 그림의 발사구와 실제 발사 위치의 오차는 원본 기준 3픽셀 미만이다. |
+| 세 지역 | 도심 철도에는 전망 송신탑·아파트·전동차, 항만에는 2주탑 사장교, 주조소에는 냉각 설비·변전소를 그렸다. | 일반 Windows 게임을 두 사람으로 각각 실행했다. 두 캐릭터 모두 키 입력으로 1~3스테이지 보스를 돌파하고 클리어 화면에서 재시작했다. |
+| 씬 생성과 빌드 | 인스펙터에서 초상화·기본 자세·애니메이션을 교체할 수 있다. 빈 프로젝트 사본에서 메뉴의 생성 함수를 실행했다. | 새 씬에서 양쪽 캐릭터의 장비 단계 6세트가 연결됐고, 다시 만든 그림 28장의 SHA-256이 출고본과 모두 일치했다. |
+
+- **자동 검증** — Unity 6000.3.27f1 batchmode 컴파일, EditMode 36개, PlayMode 11개, Windows 플레이어 테스트 11개가 통과했다. 촬영한 일반 Windows 실행본의 구성 파일 전체를 빌드 직후 SHA-256과 대조했다. [컴파일](Logs/ModernFlight/Compile.log) · [EditMode](Logs/ModernFlight/EditMode.xml) · [PlayMode](Logs/ModernFlight/PlayMode.xml) · [Windows 테스트](Logs/ModernFlight/WindowsTests.xml) · [새 씬](Logs/ModernFlight/FreshScene.log) · [완주·캡처 기록](Logs/ModernFlight/delivery.json)
+- **수정한 실패** — 첫 PlayMode 실행에서 피격 직후 이전 비행 자세의 재생 시간이 이어져 손상 상태 테스트 2개가 실패했다. 피격할 때 자세 타이머를 초기화하고 동일 테스트와 Windows 테스트를 다시 통과했다. [수정 전 XML](Logs/ModernFlight/first-pass/PlayMode.xml) · [자세·발사구 실측](Logs/ModernFlight/pose-geometry.json)
+- **일반 게임 출격** — 총 3회 중 클리어 2회, 게임오버 1회였다. 게임오버 후에도 1스테이지 재시작을 확인했다. [해린 첫 출격의 게임오버와 재시작](Logs/ModernFlight/attempts/Yun-1/native/run.json)
+- **촬영 방법** — 선택과 보스전 PNG는 일반 Windows 실행 파일의 1280×720 창 원본이다. 영상은 같은 씬의 촬영용 사본에서 두 비행사의 차지와 폭탄을 실제 Unity 화면과 48 kHz 스테레오로 녹화했다. 인코딩 뒤 252프레임과 두 채널을 다시 확인했다. [영상 검증 기록](Logs/ModernFlight/final-film/verified.json)
+- **아침에 확인할 일** — 게임을 열어 두 비행사의 비행 자세와 탄막 속 피격 표식이 편하게 보이는지 비교한다. 캐릭터를 교체할 때 쓸 크기와 슬롯은 아래 교체용 에셋 표에 있다.
+
+## 이전 빌드의 12월 2일 야간 검수 결과
 
 - 12월 02일 07:00 한국 시각까지 다섯 창 크기에서 141회차를 통과했다. Windows 테스트 1,263건, 게임 화면 캡처 2,670회, 고정 UI 영역 대조 4,445건이다. 중단했던 27회차도 수정 후 다시 통과했다. [야간 결과와 실패 기록](Logs/Overnight/20261201-165427/REVIEW.md) · [원기록 대조](Logs/Overnight/20261201-165427/audit-final.json)
 - 일반 Windows 빌드 `6c86b425` 한 프로세스에서 두 파일럿을 번갈아 320회 출격했다. 최종 보스 클리어 296회, 게임오버 24회이며 모든 결과 화면에서 재시작했다. [연속 출격과 메모리](Logs/CampaignSoak/20261201-225300-6c86b425/REVIEW.md) · [화면과 프로세스 검증](Logs/CampaignSoak/20261201-225300-6c86b425/verified.json)
@@ -389,13 +404,13 @@
 
 | 용도 | 권장 위치와 파일명 | Unity 설정 |
 |---|---|---|
-| 파일럿 비행 스프라이트 | `Assets/ThirdParty/CustomPilots/{Yun,Seo}/pilot_<id>_flight_<normal/damage_01/damage_02>.png` · 256×128 투명 PNG | Sprite (2D and UI), Single, 중앙 Pivot, 128 Pixels Per Unit |
-| 파일럿 초상화 | 같은 폴더의 `pilot_<id>_portrait_<normal/damage_01/damage_02>.png` · 384×456 투명 PNG | Sprite (2D and UI), Single, Full Rect |
+| 파일럿 비행 스프라이트 | `Assets/ThirdParty/CustomPilots/{Yun,Seo}/pilot_<id>_flight_<normal/damage_01/damage_02>.png` · 400×312 투명 PNG. 추가 자세는 `_pose_1`, `_pose_2` 접미사 | Sprite (2D and UI), Single, 중앙 Pivot, 168 Pixels Per Unit, Bilinear |
+| 파일럿 초상화 | 같은 폴더의 `pilot_<id>_portrait_<normal/damage_01/damage_02>.png` · 432×520 투명 PNG | Sprite (2D and UI), Single, Full Rect, 200 Pixels Per Unit, Bilinear |
 | 배경 | `Assets/ThirdParty/CustomStages/stage_<01/02/03>_band_<01/02/03>.png` · 1536×864 | 왼쪽과 오른쪽 끝이 이어지는 이미지. `Stage_*`의 Background Sprites에서 원경·중경·근경 순으로 연결 |
 | 적·보스·탄 | `Assets/ThirdParty/CustomCombat/` 아래에 영문 소문자와 밑줄 사용 | `Enemy_*`, `Boss_*`의 Sprite 및 Bullet 프리팹의 Friendly/Hostile Sprite에 연결 |
 | 음악·효과음 | `Assets/ThirdParty/CustomAudio/` 아래의 `stage_01_music.ogg`, `pilot_yun_shot.ogg` 형식 | Stage 에셋의 Music 및 Pilot 에셋의 Shot/Charge/Bomb/Hit Sound에 연결 |
 
-`Assets/ScriptableObjects/Pilot_Yun.asset`과 `Pilot_Seo.asset`의 **Damage Sprites**에 정상 → 손상 1 → 손상 2 순으로 넣는다. 각 단계에 Flight와 Portrait가 있다. 빈 슬롯은 앞 단계 이미지로 표시된다. 성인 파일럿의 자체 교체용 폴더는 필요한 때 만들면 된다.
+`Assets/ScriptableObjects/Pilot_Yun.asset`과 `Pilot_Seo.asset`의 **Damage Sprites**에 정상 → 손상 1 → 손상 2 순으로 넣는다. 각 단계에 Flight, Portrait, Flight Frames가 있다. 애니메이션을 교체할 때는 첫 프레임에 Flight와 같은 이미지를 넣는다. Flight만 교체하면 그 정지 자세를 표시한다. 비어 있는 Flight 또는 Portrait는 앞 단계 이미지로 표시된다. 성인 파일럿의 자체 교체용 폴더는 필요한 때 만들면 된다.
 
 ## 외부 에셋
 
@@ -404,7 +419,7 @@
 - [OpenGameArt 2D Plane Shooter Side Scrolling Game](https://opengameart.org/content/2d-plane-shooter-side-scrolling-game)의 CC0 폭발 프레임 8장을 연결했다. [출처 및 라이선스 기록](Assets/ThirdParty/OGAPlaneExplosion/LICENSE_SOURCE.txt)
 - [FieraRyan의 Steampunk Mechanical Butterflies](https://fieraryan.itch.io/steampunk-mechanical-butterflies)에서 CC0 1.0을 확인했다. 무료 그래픽 ZIP의 2번 나비에서 3프레임마다 PNG를 추출해 12fps로 재생한다. [출처 및 파일 기록](Assets/ThirdParty/FieraRyanButterfly/LICENSE_SOURCE.txt)
 - Kenney의 Particle Pack에서 원본 PNG 한 장을 가져와 회색 밝기를 알파로 가져오는 임포트 설정을 적용했다. 저작자가 올린 두 페이지에서 CC0를 확인했다. [Kenney](https://kenney.nl/assets/particle-pack) · [OpenGameArt](https://opengameart.org/content/particle-pack-80-sprites) · [출처 및 라이선스 기록](Assets/ThirdParty/KenneyParticles/LICENSE_SOURCE.txt)
-- **확인 필요** — 외부의 측면 한옥·산업 도시 배경을 새로 가져올 경우에는 개별 파일의 이용 조건과 반복 경계를 확인해야 한다. 현재 파일럿·기체·보스·3층 배경은 직접 만든 도형 스프라이트를 사용한다. 검토한 Joseon 배경은 등각 시점이고, 무료 16×16 비행선 타일은 풍선과 선체 조립용이다. [Joseon Sampler](https://gurumworks.itch.io/joseon-asset-sampler) · [Sky Islands and Airship](https://reodesuxz.itch.io/free-pixel-platformer-sky-islands-and-airship-tileset-16x16) · [OpenGameArt의 등각 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)
+- **확인 필요** — 외부의 측면 한옥·산업 도시 배경을 새로 가져올 경우에는 개별 파일의 이용 조건과 반복 경계를 확인해야 한다. 현재 파일럿 전신·초상화와 보스·3층 배경에는 프로젝트에서 그린 스프라이트를 쓴다. 검토한 Joseon 배경은 등각 시점이고, 무료 16×16 비행선 타일은 풍선과 선체 조립용이다. [Joseon Sampler](https://gurumworks.itch.io/joseon-asset-sampler) · [Sky Islands and Airship](https://reodesuxz.itch.io/free-pixel-platformer-sky-islands-and-airship-tileset-16x16) · [OpenGameArt의 등각 스팀펑크 탑](https://opengameart.org/content/steampunk-archer-tower-medieval-series)
 
 ## 환경 및 판단
 

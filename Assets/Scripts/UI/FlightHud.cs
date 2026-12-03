@@ -20,11 +20,14 @@ namespace Brasswind
         private GUIStyle button;
         private readonly Dictionary<Sprite, Mesh> spriteMeshes = new();
         private Material spriteMaterial;
+        private Font characterFont;
+        private Font systemCharacterFont;
 
         public void Render()
         {
             if (label == null)
             {
+                characterFont = ResolveCharacterFont();
                 label = new GUIStyle(GUI.skin.label) { font = interfaceFont, padding = new RectOffset() };
                 button = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 17 };
             }
@@ -89,12 +92,18 @@ namespace Brasswind
             SpriteIn(new Rect(portraitBox.x + 58, portraitBox.y + 231, 92, 49), data.FlightSprite(0));
 
             var x = rect.x + 241;
-            Label(new Rect(x, rect.y + 33, 275, 38), data.displayName, 34, Text, bold: true);
-            Label(new Rect(x, rect.y + 76, 275, 26), data.craftName, 19, data.accent, bold: true);
-            Label(new Rect(x, rect.y + 113, 271, 53), data.description, 17, Muted, TextAnchor.UpperLeft, wrap: true);
+            var native = characterFont != null && !string.IsNullOrEmpty(data.nativeName);
+            Label(new Rect(x, rect.y + 16, 275, 45), native ? data.nativeName : data.displayName, 34, Text,
+                bold: true, font: native ? characterFont : null);
+            var identity = native ? $"{data.displayName}   ·   {data.age}세" : $"Age {data.age}";
+            Label(new Rect(x, rect.y + 63, 270, 25), identity, 16, Muted, font: native ? characterFont : null);
+            Label(new Rect(x, rect.y + 92, 275, 26), data.craftName, 19, data.accent, bold: true);
+            var localBio = native && !string.IsNullOrEmpty(data.nativeDescription);
+            Label(new Rect(x, rect.y + 121, 269, 53), localBio ? data.nativeDescription : data.description,
+                16, Text, TextAnchor.UpperLeft, wrap: true, font: localBio ? characterFont : null);
             Fill(new Rect(x, rect.y + 177, 261, 1), Frame);
             var kit = data.weapons;
-            Label(new Rect(x, rect.y + 186, 261, 25), kit.shotLanes == 1 ? "Single cannon  +  narrow spread" : "Twin cannons  +  wide spread", 15, Text);
+            Label(new Rect(x, rect.y + 186, 261, 25), kit.shotLanes == 1 ? "Jade gauntlet  +  narrow spread" : "Twin resonators  +  wide spread", 15, Text);
             Label(new Rect(x, rect.y + 215, 261, 25), kit.chargePierces ? "Charge  •  Piercing lance" : "Charge  •  Scatter burst", 15, Text);
             Label(new Rect(x, rect.y + 244, 261, 25), kit.bombDamage > 60 ? "Bomb  •  High damage" : "Bomb  •  Extended shield", 15, Text);
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) session.Select(index);
@@ -131,7 +140,10 @@ namespace Brasswind
             var footer = new Rect(0, 690, 1280, 30);
             Fill(footer, Ink);
             Fill(new Rect(0, 690, 1280, 1), Frame);
-            Label(new Rect(20, 690, 475, 29), $"{session.SelectedPilot.displayName}  /  {session.SelectedPilot.craftName}", 14, accent, bold: true);
+            var data = session.SelectedPilot;
+            var native = characterFont != null && !string.IsNullOrEmpty(data.nativeName);
+            Label(new Rect(20, 690, 475, 29), $"{(native ? data.nativeName : data.displayName)}  /  {data.craftName}",
+                14, accent, bold: true, font: native ? characterFont : null);
             if (session.State != RunState.Playing || session.Paused) return;
 
             var footerRight = 1258f;
@@ -235,11 +247,29 @@ namespace Brasswind
         {
             foreach (var mesh in spriteMeshes.Values) Destroy(mesh);
             if (spriteMaterial != null) Destroy(spriteMaterial);
+            if (systemCharacterFont != null) Destroy(systemCharacterFont);
+        }
+
+        private Font ResolveCharacterFont()
+        {
+            if (interfaceFont != null && interfaceFont.HasCharacter('윤')) return interfaceFont;
+            // Windows에 설치된 한글 글꼴을 사용하고 한글 글꼴이 없는 환경에서는 영문 이름을 쓴다.
+            var candidates = new[] { "Malgun Gothic", "맑은 고딕", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo" };
+            var available = Font.GetOSInstalledFontNames();
+            foreach (var name in candidates)
+            {
+                if (!Array.Exists(available, font => string.Equals(font, name, StringComparison.OrdinalIgnoreCase))) continue;
+                systemCharacterFont = Font.CreateDynamicFontFromOSFont(name, 32);
+                if (systemCharacterFont != null && systemCharacterFont.HasCharacter('윤')) return systemCharacterFont;
+                if (systemCharacterFont != null) Destroy(systemCharacterFont);
+            }
+            return null;
         }
 
         private void Label(Rect rect, string value, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,
-            bool bold = false, bool wrap = false)
+            bool bold = false, bool wrap = false, Font font = null)
         {
+            label.font = font != null ? font : interfaceFont;
             label.fontSize = size;
             label.normal.textColor = color;
             label.alignment = anchor;

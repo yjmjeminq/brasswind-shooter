@@ -6,6 +6,36 @@ namespace Brasswind.Tests
     public sealed class PilotDataTests
     {
         [Test]
+        public void FlyingPoseFollowsDamageAndPreservesAReplacedInspectorSprite()
+        {
+            var data = ScriptableObject.CreateInstance<PilotData>();
+            var texture = new Texture2D(12, 4);
+            var basePose = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.one * .5f);
+            var sleeveUp = Sprite.Create(texture, new Rect(4, 0, 4, 4), Vector2.one * .5f);
+            var replacement = Sprite.Create(texture, new Rect(8, 0, 4, 4), Vector2.one * .5f);
+            try
+            {
+                data.flightFramesPerSecond = 4f;
+                data.damageSprites[0] = new DamageSpriteSet { flight = basePose, flightFrames = new[] { basePose, sleeveUp, null } };
+                data.damageSprites[2] = new DamageSpriteSet { flight = replacement };
+                Assert.That(data.AnimatedFlight(0, .25), Is.SameAs(sleeveUp));
+                Assert.That(data.AnimatedFlight(0, .5), Is.SameAs(basePose));
+                Assert.That(data.AnimatedFlight(1, 3.25), Is.SameAs(sleeveUp));
+                Assert.That(data.AnimatedFlight(2, .25), Is.SameAs(replacement));
+                data.damageSprites[0].flight = replacement;
+                Assert.That(data.AnimatedFlight(0, .25), Is.SameAs(replacement));
+            }
+            finally
+            {
+                Object.DestroyImmediate(basePose);
+                Object.DestroyImmediate(sleeveUp);
+                Object.DestroyImmediate(replacement);
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(data);
+            }
+        }
+
+        [Test]
         public void DamageIndexSaturatesAndEmptySlotsFallBack()
         {
             var data = ScriptableObject.CreateInstance<PilotData>();

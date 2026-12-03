@@ -6,232 +6,179 @@ namespace Brasswind.Editor
     {
         public static Sprite Portrait(int pilot, int damage)
         {
-            return Save($"pilot_{pilot}_portrait_{damage}", 192, 228, 100f, p =>
+            return Save($"pilot_{pilot}_portrait_{damage}", 432, 520, 200f, pixels =>
             {
+                var plate = new PilotInk(pixels, 2f);
                 var yun = pilot == 0;
-                var ink = Hex(0x172631);
-                var skin = yun ? Hex(0xdfab87) : Hex(0xc5896d);
-                var blush = yun ? Hex(0xc88874) : Hex(0xab6a5e);
-                var shadow = yun ? Hex(0xab7167) : Hex(0x89574e);
-                var sun = yun ? Hex(0xf0c59b) : Hex(0xdba182);
-                var cloth = yun ? Hex(0x38535f) : Hex(0xd86637);
-                var trim = yun ? Hex(0x64c6ba) : Hex(0xe9efba);
-                var hair = yun ? Hex(0x2a3640) : Hex(0x45323d);
-                var hairLight = yun ? Hex(0x4b5960) : Hex(0x714c54);
-
-                IdentityFrame(p, trim, damage);
-
-                if (yun)
-                {
-                    p.Oval(95,145,47,57,ink);
-                    p.Poly(hair, 49,150, 59,181, 76,191, 99,180, 102,110, 88,81, 65,72, 70,89, 47,80, 55,96, 43,92);
-                    p.Poly(hairLight, 50,132, 63,157, 63,108, 53,90, 56,106, 48,100);
-                }
-                else
-                {
-                    p.Oval(70,172,29,32,ink);
-                    p.Oval(68,175,24,27,hair);
-                    p.Arc(69,175,20,22,75,254,hairLight,2);
-                    p.Poly(ink, 58,173, 70,178, 79,185, 83,181, 72,171, 59,168);
-                    p.Oval(99,151,42,52,hair);
-                    p.Poly(hair, 56,172, 86,176, 85,122, 68,99, 57,93, 60,103, 49,100);
-                }
-
-                p.Poly(ink, 7,9, 12,43, 32,67, 66,80, 80,99, 110,104, 127,83, 156,70, 178,50, 185,9);
-                p.Poly(cloth, 11,12, 19,44, 37,64, 71,78, 91,65, 124,81, 151,68, 172,49, 181,12);
-                p.Poly(Iron, 22,13, 28,43, 40,56, 52,58, 45,44, 41,12);
-                p.Poly(trim, 19,45, 37,65, 50,70, 46,61, 29,49);
-                p.Poly(hair, 146,63, 157,63, 172,49, 181,15, 169,15, 162,42);
-                p.Poly(shadow, 78,84, 84,112, 103,118, 116,102, 115,83, 104,69, 89,66);
-                p.Poly(skin, 88,88, 95,108, 112,108, 111,88, 101,78);
-                if (yun) FlightSuit(p, trim);
-                else RescueJacket(p, trim);
-
-                var jaw = yun ? 0 : 4;
-                var chin = yun ? 0 : 3;
-                p.Poly(ink, 66,155, 78,177, 107,190, 131,181, 141,158, 138,145, 142,135, 134+jaw,127,
-                    131+jaw,113+chin, 116,100+chin, 102,96+chin, 87-jaw,102+chin, 74-jaw,115, 66,136);
-                p.Poly(skin, 69,153, 82,176, 109,187, 130,179, 138,157, 135,145, 139,136, 133+jaw,130,
-                    129+jaw,115+chin, 114,103+chin, 102,99+chin, 88-jaw,105+chin, 76-jaw,118, 69,136);
-                p.Poly(sun, 97,169, 119,177, 130,169, 135,154, 128,148, 113,151, 103,145, 92,148);
-                p.Poly(blush, 70,151, 81,148, 84,137, 94,130, 96,121, 103,113+chin, 116,106+chin,
-                    104,101+chin, 89-jaw,107+chin, 76-jaw,120);
-                p.Poly(shadow, 110,151, 115,148, 116,137, 121,133, 115,130, 108,132, 115,134);
-                p.Line(116,135,119,135,sun,2);
-                p.Poly(shadow, yun ? 98 : 101,yun ? 122 : 120, 105,122, 110,121, 114,122, 120,120, 110,118, 103,119);
-                p.Line(106,116,114,116,sun,2);
-                if (!yun)
-                {
-                    p.Disc(95,137,1,shadow);
-                    p.Disc(98,135,1,shadow);
-                    p.Disc(101,138,1,shadow);
-                }
-                // 속눈썹, 홍채, 눈썹은 HUD 축소 시 한 덩어리로 뭉치지 않게 간격을 둔다.
-                Eye(p,96,148,14,yun,ink);
-                Eye(p,128,150,10,yun,ink);
-                p.Line(85,yun ? 157 : 156,101,158,hair,3);
-                p.Line(122,159,132,yun ? 160 : 162,hair,2);
-                p.Poly(skin, 72,145, 66,148, 61,144, 63,133, 70,129, 76,134);
-                p.Line(65,140,69,137,shadow,2);
-                if (yun)
-                {
-                    p.Poly(hair, 54,151, 61,179, 83,198, 107,202, 126,193, 138,177, 140,161, 132,164, 122,178, 114,164, 105,159, 111,173, 92,163, 80,150, 75,127, 66,114, 68,133);
-                    p.Poly(hairLight, 67,175, 83,192, 104,197, 93,190, 81,182, 75,172);
-                    p.Line(63,132,59,111,hairLight,2);
-                    p.Line(59,108,54,99,hairLight);
-                    FlightHelmet(p, damage);
-                }
-                else
-                {
-                    p.Poly(hair, 57,152, 61,178, 78,193, 100,201, 124,197, 140,181, 142,164, 136,152, 135,170, 124,183, 111,186, 100,179, 82,169, 75,155, 73,133, 65,125);
-                    p.Poly(hairLight, 66,168, 80,188, 100,196, 116,196, 102,191, 83,181);
-                    RescueHeadset(p, damage);
-                }
-                if (damage > 0)
-                {
-                    // 손상 1단계에서는 기름 얼룩과 어깨의 황색 장비 경고등이 보인다.
-                    p.Poly(shadow, 83,137, 94,133, 91,130, 82,134);
-                    p.Line(89,128,93,126,shadow,2);
-                    p.Poly(ink, 30,50, 45,63, 53,61, 51,53, 37,43, 30,44);
-                    p.Poly(Hex(0xf0ad58), 33,49, 45,59, 49,58, 47,54, 35,46);
-                    p.Line(53,49,61,48,Hex(0xb9adb0),2);
-                }
-                if (damage > 1)
-                {
-                    p.Poly(Light, 113,130, 124,135, 128,130, 117,124);
-                    p.Line(118,129,122,131,Brass);
-                    // 찢어진 소매의 보수 테이프는 작은 HUD에서도 색과 면적으로 구분한다.
-                    p.Poly(ink, 22,36, 38,46, 55,37, 52,23, 35,14, 22,20);
-                    p.Poly(Hex(0x83949a), 25,32, 43,42, 48,39, 31,26);
-                    p.Poly(Hex(0xc3cec9), 27,24, 33,20, 51,31, 48,35);
-                }
-                if (!yun) p.Mirror();
-            }, smooth: true, samples: 3);
+                var head = yun ? plate.At(61, 13, 1.02f, 1.02f, -3f) : plate.At(159, 16, -1.05f, 1.02f, 3f);
+                HairBack(head, yun);
+                if (yun) YunJacket(plate, damage);
+                else SeoJacket(plate, damage);
+                Face(head, yun, damage);
+                if (yun) YunCollar(plate, damage);
+                else SeoCollar(plate, damage);
+            }, smooth: true, samples: 2);
         }
 
-        private static void IdentityFrame(Pixels p, Color32 accent, int damage)
+        private static void YunJacket(PilotInk p, int damage)
         {
-            // 항공 승무원 신분증의 모서리와 짧은 상태 표시등을 형상화했다.
-            var rim = Hex(0x38515e);
-            p.Poly(Hex(0x1c303d), 10,25, 10,164, 34,192, 154,192, 181,166, 181,39, 163,20, 26,20);
-            p.Line(10,106,10,164,rim,2);
-            p.Line(10,164,34,192,rim,2);
-            p.Line(34,192,64,192,rim,2);
-            p.Line(159,185,180,164,rim,2);
-            p.Line(180,163,180,78,rim,2);
-            for (var i = 0; i < 3; i++)
+            const int ink = 0x1b303e, jade = 0x518f8c, pale = 0xc8e4cf;
+            // 짧은 저고리형 항공 재킷, 교차 여밈, 접힌 방수 원단과 분할된 소매.
+            p.Shape(0x344c5a, "M 96 134 Q 82 134 72 143 L 43 153 Q 30 156 23 173 L 6 221 L -1 259 L 199 262 Q 201 242 200 218 L 193 176 Q 187 156 169 150 L 145 138 L 135 131 Z", ink, 2.4f);
+            p.Shape(0x57747a, "M 36 163 Q 44 151 69 146 L 86 140 L 97 146 L 77 162 Q 59 164 47 180 L 35 204 L 21 198 Z");
+            p.Shape(0x273e50, "M 69 153 Q 57 180 61 204 L 66 234 L 61 260 L 26 260 L 40 201 Q 49 172 69 153 Z");
+            p.Shape(0x42636a, "M 80 149 Q 97 159 111 163 L 142 145 Q 162 153 176 162 L 159 191 L 163 225 L 177 260 L 63 260 Q 69 232 62 206 Q 59 172 80 149 Z");
+            p.Shape(0x2b424e, "M 77 174 Q 83 193 107 201 Q 87 199 77 195 Q 84 209 99 216 L 79 210 L 81 219 Q 97 223 114 239 L 81 228 L 84 257 L 66 260 Q 71 232 65 210 Z");
+            p.Shape(0x688981, "M 144 151 Q 162 155 169 163 L 161 175 Q 146 170 132 178 L 118 182 Z");
+            p.Shape(0x385863, "M 174 155 Q 190 166 192 187 L 200 248 L 189 256 L 174 245 L 173 209 L 166 190 Z", ink, 1.25f);
+            p.Shape(jade, "M 23 174 Q 31 157 46 156 L 55 162 L 43 182 L 34 185 L 30 197 L 19 201 Z", ink, 1.1f);
+            p.Shape(0x82b9ac, "M 29 171 Q 36 161 45 159 L 49 162 L 39 168 L 31 180 L 26 182 Z");
+            p.Shape(pale, "M 15 213 L 35 201 L 32 208 L 12 222 Z");
+            p.Shape(0xa4b4a7, "M 14 222 L 30 212 L 29 215 L 13 226 Z");
+            p.Shape(0x243b48, "M 3 251 L 39 230 L 37 239 L 21 251 L 32 249 L 28 258 L 1 260 Z");
+            p.Line(0x88a49a, 1f, "M 47 163 Q 38 174 36 185");
+            p.Line(0x213948, 1f, "M 36 203 Q 36 214 43 219");
+            p.Line(0x98afa0, .8f, "M 48 169 Q 36 189 37 195");
+            p.Shape(0x223844, "M 139 187 L 160 182 L 162 189 L 142 196 Z", 0x263947, .85f);
+            p.Line(0xb9c5b2, 1f, "M 140 188 L 158 184");
+            p.Shape(0xc5af7e, "M 154 186 L 157 185 L 156 192 L 153 193 Z");
+            p.Shape(ink, "M 70 247 L 161 238 L 167 252 L 164 259 L 69 259 Z");
+            p.Line(0x9ea895, 1f, "M 75 250 L 158 242");
+            p.Shape(0xbd9868, "M 109 246 L 126 244 L 128 254 L 111 256 Z", 0x2b3b44, 1.1f);
+            p.Shape(0x354955, "M 112 248 L 124 247 L 125 252 L 113 254 Z");
+            // 매듭에서 내려오는 비취 노리개.
+            p.Line(0xa87952, 2.3f, "M 130 200 Q 138 218 132 232");
+            p.Line(0xecd7a4, .8f, "M 130 202 Q 136 216 132 229");
+            p.Shape(0x66b6a4, "M 132 224 Q 141 230 134 237 Q 124 233 132 224 Z", 0x224b50, 1f);
+            p.Shape(0x6eaca0, "M 132 236 Q 135 238 136 251 L 133 249 L 132 254 L 130 249 L 127 251 Q 128 242 132 236 Z");
+            p.Wash(85, 169, 24, 26, 0x7daba1, .36f);
+            p.Wash(155, 210, 22, 36, 0x1e394d, .44f);
+            p.Line(0x749290, .85f, "M 79 203 Q 84 208 92 211");
+            p.Line(0xa0aea0, .75f, "M 43 186 Q 47 173 55 168");
+            p.Line(0x283e4d, 1.2f, "M 147 218 Q 141 228 131 232");
+            var plate = p.At(78, 181, .93f, .93f, -8);
+            plate.Shape(0x2b4852, "M -4 -5 L 25 -5 L 27 -2 L 26 12 L -4 12 Z", 0x90b2a5, .9f);
+            HangangPatch(plate, 0xc5d8bb);
+            var shoulder = p.At(40, 172, .8f, .8f, 20);
+            shoulder.Line(0xccb386, 1.3f, "M -8 3 L -2 -3 L 4 1 L 10 -5");
+            shoulder.Line(0xd8d7b1, .75f, "M -8 6 L -2 0 L 4 4 L 10 -2");
+            if (damage > 0)
             {
-                var lamp = i == 0 ? accent : i <= damage ? Hex(0xf79064) : rim;
-                p.Rect(18,148-i*8,9,3,lamp);
+                p.Shape(0x483e42, "M 25 180 L 36 170 L 32 177 L 40 174 L 30 184 L 23 186 Z");
+                p.Line(0xf2c388, 1.8f, "M 23 186 L 30 183 L 34 179");
             }
-            p.Rect(162,51,9,2,rim);
-            p.Rect(165,45,6,2,rim);
+            if (damage > 1)
+            {
+                p.Shape(0x3d363c, "M 143 193 L 163 186 L 158 201 L 148 206 L 152 198 L 140 202 Z");
+                p.Line(0xdd995d, 2f, "M 144 195 L 157 190 L 155 197");
+            }
         }
 
-        private static void FlightSuit(Pixels p, Color32 accent)
+        private static void YunCollar(PilotInk p, int damage)
         {
-            var graphite = Hex(0x202f3b);
-            var webbing = Hex(0x566a73);
-            var metal = Hex(0xa6babd);
-            // 방염 비행복의 세운 옷깃, 넓은 안전 하네스와 평평한 신분 패치.
-            p.Poly(graphite, 63,78, 77,91, 82,83, 95,69, 103,66, 112,79, 120,88, 127,79, 118,65, 103,54, 88,62);
-            p.Line(76,84,91,67,webbing,3);
-            p.Line(104,60,102,12,graphite,3);
-            p.Line(106,59,104,13,metal);
-            p.Poly(graphite, 40,64, 51,71, 66,42, 78,12, 66,12, 55,37);
-            p.Poly(webbing, 44,64, 50,67, 61,43, 70,17, 64,23, 55,43);
-            p.Poly(graphite, 133,75, 145,69, 137,45, 129,12, 118,12, 126,46);
-            p.Poly(webbing, 135,70, 141,67, 134,44, 127,22, 124,25, 131,50);
-            p.Poly(metal, 53,47, 63,50, 66,43, 56,40);
-            p.Poly(graphite, 56,46, 62,47, 63,44, 57,43);
-            p.Poly(metal, 127,48, 137,47, 136,39, 125,40);
-            p.Rect(129,43,5,2,graphite);
-            p.Rect(75,40,22,9,graphite);
-            p.Rect(79,44,12,2,accent);
-            p.Rect(79,41,7,1,metal);
-            p.Poly(accent, 23,47, 38,61, 43,62, 39,55, 27,45);
-            p.Line(27,41,40,52,metal,2);
+            p.Shape(0x1b313e, "M 90 129 L 100 124 Q 108 139 126 146 L 144 130 L 151 136 L 137 159 L 117 172 L 86 150 Z", 0x22323c, 1.3f);
+            p.Shape(0x73a49b, "M 91 131 L 97 127 Q 106 141 126 149 L 118 158 L 97 146 Z");
+            p.Shape(0xd4dfc9, "M 98 127 L 102 126 Q 110 139 129 145 L 125 151 Q 111 147 101 137 Z");
+            p.Shape(0x497d79, "M 144 134 L 151 140 Q 137 160 125 178 L 110 203 L 99 212 L 100 202 L 117 170 Z", 0x29434b, 1f);
+            p.Shape(0xe5e3c8, "M 145 135 L 149 137 Q 134 157 120 178 L 112 189 L 107 192 Q 118 170 130 154 Z");
+            p.Line(0x92baaa, 1f, "M 150 144 Q 135 165 123 183 L 111 202");
+            Knot(p.At(128, 193, .87f, .87f), damage == 0 ? 0xc8a377 : 0xb78563, 0x8ad1be);
+            if (damage > 1)
+                p.Shape(0xe6c38c, "M 103 143 L 113 149 L 111 155 L 101 149 Z", 0x7a5e50, .9f);
         }
 
-        private static void RescueJacket(Pixels p, Color32 reflective)
+        private static void SeoJacket(PilotInk p, int damage)
         {
-            var navy = Hex(0x263944);
-            var silver = Hex(0xcfdbd6);
-            // 연안 구조대의 고시인성 셸, 반사띠와 액정 무전기.
-            p.Poly(navy, 63,83, 77,89, 77,79, 95,69, 105,66, 121,86, 130,83, 136,71, 116,55, 86,57, 61,69);
-            p.Poly(Hex(0xb64b2c), 65,78, 76,84, 80,72, 94,64, 86,62, 68,70);
-            p.Poly(Hex(0xe77c45), 113,66, 124,83, 130,79, 125,69, 111,59);
-            p.Line(102,62,101,12,navy,4);
-            p.Line(104,57,103,12,silver);
-            p.Poly(reflective, 23,44, 29,53, 51,63, 56,59, 48,54, 30,46);
-            p.Poly(reflective, 140,63, 158,58, 172,45, 174,37, 156,50, 138,56);
-            p.Poly(navy, 39,21, 72,31, 94,30, 94,23, 73,24, 38,15);
-            p.Poly(silver, 40,23, 72,33, 94,32, 94,28, 72,28, 39,19);
-            p.Poly(navy, 111,30, 138,32, 161,25, 164,18, 137,25, 111,23);
-            p.Poly(silver, 111,32, 138,34, 160,28, 161,24, 137,29, 111,28);
-            p.Line(140,35,145,62,navy,3);
-            p.Poly(navy, 122,50, 142,51, 147,46, 144,22, 122,24, 119,43);
-            p.Rect(124,39,14,6,Hex(0x87c6c6));
-            p.Rect(125,36,11,1,Hex(0x687e86));
-            p.Rect(125,33,13,1,Hex(0x687e86));
-            p.Disc(140,46,2,Hex(0xf2b061));
-            p.Poly(navy, 52,51, 72,57, 77,52, 74,42, 60,40, 52,44);
-            p.Line(58,46,64,51,silver,2);
-            p.Line(64,51,69,46,silver,2);
+            const int ink = 0x352f3d, orange = 0xe88a54, shadow = 0x954e48;
+            p.Shape(0xaf6250, "M 83 132 Q 97 130 123 135 L 148 137 L 177 150 Q 190 156 195 174 L 210 230 L 216 260 L 0 261 L 6 211 Q 11 174 29 159 L 58 145 Z", ink, 2.5f);
+            p.Shape(orange, "M 67 144 L 82 138 Q 101 155 125 153 L 148 142 L 165 148 L 179 163 L 160 197 L 162 230 L 171 260 L 41 260 Q 47 235 38 208 Q 36 177 51 161 Z");
+            p.Shape(0xdb7855, "M 38 161 L 59 149 L 66 158 Q 53 170 51 184 L 40 204 L 30 233 L 9 228 Q 13 185 25 173 Z");
+            p.Shape(0x884b46, "M 55 180 Q 54 201 68 212 L 56 209 Q 62 221 80 225 L 55 222 L 65 240 L 82 247 L 56 249 L 50 258 L 39 260 L 42 224 L 38 205 Z");
+            p.Shape(0x874c47, "M 162 155 Q 175 163 182 179 L 198 228 L 209 256 L 186 260 L 171 239 L 162 202 L 153 185 Z");
+            p.Shape(0xca7051, "M 173 154 Q 190 160 194 177 L 204 210 L 195 223 L 181 206 L 170 179 Z", 0x794749, 1.25f);
+            p.Shape(0x313f4c, "M 20 179 L 39 160 L 50 160 L 45 174 L 35 182 L 26 199 L 12 207 Z", ink, 1.1f);
+            p.Shape(0xced1b8, "M 13 211 L 33 197 L 34 204 L 12 220 Z");
+            p.Shape(0x818e90, "M 12 221 L 32 207 L 31 211 L 10 226 Z");
+            p.Shape(0x343f4b, "M 170 162 L 184 166 L 194 184 L 193 193 L 183 188 L 174 176 Z", ink, 1.2f);
+            p.Shape(0xe2d7b2, "M 179 190 L 197 197 L 200 205 L 182 199 Z");
+            p.Shape(0xbebba7, "M 182 202 L 201 209 L 202 213 L 183 206 Z");
+            p.Shape(0x2d3a47, "M 72 199 L 101 204 L 119 203 L 116 209 L 72 208 Z", 0x503e40, .9f);
+            p.Line(0xeac995, 1.2f, "M 75 201 L 100 206 L 114 205");
+            p.Shape(0x384550, "M 44 245 Q 88 253 164 237 L 168 253 Q 111 262 44 258 Z", ink, 1f);
+            p.Shape(0xd1a373, "M 101 248 L 117 246 L 120 256 L 102 258 Z", 0x2b3743, 1.2f);
+            p.Shape(0x33434b, "M 104 250 L 115 248 L 116 254 L 105 256 Z");
+            p.Line(0xf4ae74, 1.4f, "M 39 169 Q 27 183 25 189");
+            p.Line(0x9a564c, 1.1f, "M 62 237 Q 77 243 91 240");
+            p.Wash(84, 184, 26, 42, 0xffb17c, .41f);
+            p.Wash(53, 222, 23, 24, 0x764e59, .37f);
+            p.Line(0xce8868, .9f, "M 118 228 Q 103 229 96 236");
+            p.Line(0xf1aa7e, .8f, "M 180 184 Q 185 195 185 205");
+            var badge = p.At(59, 217, 1f, 1f, -4);
+            badge.Shape(0x43525a, "M -4 -4 L 24 -4 L 26 -2 L 25 12 L -4 12 Z", 0xf4ce96, 1f);
+            RescuePatch(badge, 0xe8dcb6);
+            // 가슴의 휴대 무전기와 음량 노브.
+            p.Shape(0x283946, "M 140 167 L 145 166 L 143 185 L 139 187 Z");
+            p.Shape(0x334954, "M 128 184 L 149 179 L 156 196 L 149 217 L 126 220 L 122 201 Z", 0x293641, 1.5f);
+            p.Shape(damage > 0 ? 0xeb9e62 : 0xa1d9ca, "M 127 190 L 146 186 L 148 191 L 129 195 Z");
+            for (var line = 0; line < 4; line++)
+                p.Line(0x7a9290, 1f, $"M 129 {200+line*3} L 144 {197+line*3}");
+            if (damage > 0)
+            {
+                p.Shape(0x68484a, "M 182 172 L 190 177 L 194 187 L 187 183 L 183 187 L 180 181 Z");
+                p.Line(0xffc58c, 1.4f, "M 182 174 L 187 179 L 190 179");
+            }
+            if (damage > 1)
+            {
+                p.Shape(0x654347, "M 50 199 L 62 194 L 59 202 L 66 201 L 52 213 L 48 209 Z");
+                p.Line(0xf5bea0, 2f, "M 50 203 L 58 199 L 54 205");
+            }
         }
 
-        private static void FlightHelmet(Pixels p, int damage)
+        private static void SeoCollar(PilotInk p, int damage)
         {
-            var graphite = Hex(0x233542);
-            var shell = Hex(0xaebec3);
-            var light = Hex(0xe0e8e5);
-            var visor = Hex(0x354e5f);
-            // 하나로 이어진 올려 쓴 차광 바이저와 무광 합성소재 헬멧.
-            p.Poly(graphite, 45,146, 44,163, 51,185, 67,200, 88,210, 109,210, 129,203, 141,191, 146,176, 142,162, 134,163, 125,175, 82,172, 72,154, 67,133, 57,125, 47,132);
-            p.Poly(shell, 47,160, 53,182, 70,197, 89,206, 109,206, 127,199, 139,187, 143,175, 135,170, 120,178, 81,176, 69,158, 62,137, 51,137);
-            p.Poly(light, 55,182, 72,198, 91,205, 108,205, 119,201, 91,198, 68,188);
-            p.Poly(Hex(0x65838c), 52,168, 70,185, 75,186, 62,169, 54,152, 50,150);
-            p.Poly(graphite, 65,172, 77,186, 105,193, 123,192, 138,185, 147,175, 143,163, 136,160, 121,168, 100,171, 76,164);
-            p.Poly(visor, 70,172, 79,184, 106,190, 123,189, 137,182, 144,175, 141,166, 137,164, 122,171, 99,175, 78,168);
-            p.Poly(Hex(0x6e969f), 78,181, 106,188, 125,185, 131,181, 107,184, 81,178);
-            p.Line(76,170,97,175,Hex(0x81d8cb),2);
-            p.Poly(graphite, 48,148, 54,158, 65,159, 72,150, 70,132, 62,125, 51,130);
-            p.Poly(Hex(0x536671), 51,146, 56,153, 64,152, 68,147, 65,132, 57,130, 51,135);
-            p.Rect(54,141,10,3,Hex(0x77d3c2));
-            p.Line(59,128,72,117,graphite,3);
-            p.Line(71,117,87,118,graphite,3);
-            p.Oval(89,119,5,3,graphite);
-            if (damage > 0) p.Line(92,201,103,199,Hex(0x749097),2);
-            if (damage > 1) p.Line(119,186,126,179,light);
+            p.Shape(0x303f4b, "M 74 125 L 87 125 Q 91 143 108 149 L 125 130 L 137 131 L 148 144 L 139 162 L 120 171 L 93 166 L 71 150 Z", 0x302e39, 1.8f);
+            p.Shape(0xf0a66d, "M 72 127 L 79 125 L 89 142 L 107 153 L 99 161 L 80 149 Z");
+            p.Shape(0xcdd1b7, "M 74 129 L 76 128 L 85 141 L 96 149 L 92 152 L 80 142 Z");
+            p.Shape(0xc17a56, "M 126 132 L 137 136 L 144 145 L 136 155 L 114 168 L 110 164 Z");
+            p.Line(0xffcb8d, 1.2f, "M 130 135 L 137 142 L 133 147");
+            p.Line(0x61484a, 3.2f, "M 104 160 L 90 186 L 86 233");
+            p.Line(0xe4b184, 1f, "M 105 162 L 92 187 L 88 232");
+            p.Shape(0xc4bca6, "M 91 178 L 95 180 L 93 187 L 89 188 Z", 0x3d4147, .8f);
+            Knot(p.At(65, 178, .75f, .75f), 0xe7ae66, damage > 1 ? 0xb36a51 : 0xf1cc90);
         }
 
-        private static void RescueHeadset(Pixels p, int damage)
+        private static void Knot(PilotInk p, int brass, int enamel)
         {
-            var baseColor = Hex(0x273742);
-            var rim = Hex(0x72848b);
-            // 앞머리 위의 얇은 헤드밴드와 길게 뻗은 붐 마이크.
-            p.Arc(100,157,39,43,45,173,baseColor,5);
-            p.Arc(100,157,39,43,68,168,rim,2);
-            p.Line(63,166,61,149,baseColor,5);
-            p.Poly(baseColor, 55,146, 60,152, 69,151, 75,146, 74,132, 69,126, 59,126, 54,131);
-            p.Poly(Hex(0x566873), 57,143, 61,148, 68,147, 71,144, 70,133, 66,130, 59,132);
-            p.Rect(59,140,9,3,Hex(0xed9b60));
-            p.Line(67,128,80,117,baseColor,3);
-            p.Line(80,117,98,120,baseColor,3);
-            p.Oval(100,120,5,3,baseColor);
-            p.Line(97,121,101,121,rim);
-            if (damage > 0) p.Line(57,135,61,138,rim,2);
+            p.Line(0x493e47, 3.8f, "M -7 0 Q -8 -6 -3 -4 L 5 3 Q 9 7 10 2 Q 11 -4 6 -3 L -2 4 Q -7 8 -8 4 Z");
+            p.Line(brass, 2f, "M -7 0 Q -8 -6 -3 -4 L 5 3 Q 9 7 10 2 Q 11 -4 6 -3 L -2 4 Q -7 8 -8 4 Z");
+            p.Shape(enamel, "M 1 -3 L 4 0 L 1 4 L -2 0 Z", 0x4a4c4a, .9f);
         }
 
-        private static void Eye(Pixels p, int x, int y, int width, bool yun, Color32 ink)
+        // 작은 직조 명찰의 '한강'과 '구조'를 글꼴 파일 없이 자수 선으로 그린다.
+        private static void HangangPatch(PilotInk p, int thread)
         {
-            var half = width / 2;
-            p.Poly(Hex(0xf2dbc0), x-half,y, x-2,y+3, x+3,y+3, x+half,y+1, x+3,y-2, x-2,y-2);
-            p.Disc(x+1,y+1,3,yun ? Hex(0x477274) : Hex(0x74534b));
-            p.Disc(x+1,y+1,1,ink);
-            p.Line(x-half-1,y+1,x-2,y+4,ink,2);
-            p.Line(x-2,y+4,x+half,y+2,ink,2);
-            p.Rect(x,y+2,1,1,Light);
+            p.Line(thread, 1f, "M 2 -1 L 5 -1");
+            p.Line(thread, 1f, "M 0 1 L 7 1");
+            p.Oval(3.5f, 4, 2.2f, 1.65f, -1, thread, 1f);
+            p.Line(thread, 1f, "M 9 -1 L 9 6");
+            p.Line(thread, 1f, "M 9 2 L 11 2");
+            p.Line(thread, 1f, "M 2 7 L 2 9 L 10 9");
+            p.Line(thread, 1f, "M 14 0 L 19 0 L 19 5");
+            p.Line(thread, 1f, "M 21 -1 L 21 5");
+            p.Line(thread, 1f, "M 21 2 L 23 2");
+            p.Oval(18.7f, 7.7f, 3f, 1.75f, -1, thread, 1f);
+        }
+
+        private static void RescuePatch(PilotInk p, int thread)
+        {
+            p.Line(thread, 1.2f, "M 0 0 L 8 0 L 8 4");
+            p.Line(thread, 1.2f, "M -1 6 L 10 6");
+            p.Line(thread, 1.2f, "M 5 6 L 5 10");
+            p.Line(thread, 1.2f, "M 13 0 L 22 0");
+            p.Line(thread, 1.2f, "M 18 1 L 13 5");
+            p.Line(thread, 1.2f, "M 18 1 L 22 5");
+            p.Line(thread, 1.2f, "M 18 5 L 18 9");
+            p.Line(thread, 1.2f, "M 12 9 L 23 9");
         }
     }
 }

@@ -18,6 +18,7 @@ namespace Brasswind
         private bool charging;
         private float bombFieldTime;
         private float fieldAngle;
+        private double flightSeconds;
 
         public int Lives { get; private set; } = 3;
         public int HitsTaken { get; private set; }
@@ -46,6 +47,7 @@ namespace Brasswind
             invulnerableFor = 0f;
             bombFieldTime = 0f;
             fieldAngle = 0f;
+            flightSeconds = 0d;
             if (steam != null) steam.Clear();
             RefreshWeaponField();
             RefreshArt();
@@ -75,6 +77,8 @@ namespace Brasswind
             var impact = Position;
             Lives--;
             HitsTaken++;
+            // 피격 순간에는 새 손상 단계의 첫 자세를 보여 준 뒤 다시 옷자락을 움직인다.
+            flightSeconds = 0d;
             invulnerableFor = 1.45f;
             RefreshArt();
             if (Alive)
@@ -97,7 +101,7 @@ namespace Brasswind
         {
             if (art == null) return;
 
-            if (profile != null) art.sprite = profile.FlightSprite(HitsTaken);
+            if (profile != null) art.sprite = profile.AnimatedFlight(HitsTaken, flightSeconds);
             var tint = Color.white;
             if (Invulnerable && Mathf.FloorToInt(invulnerableFor * 16f) % 2 == 1) tint.a = 0.38f;
             art.color = tint;
@@ -162,6 +166,7 @@ namespace Brasswind
             if (!Alive) return;
 
             PreviousPosition = Position;
+            flightSeconds += delta;
             AdvanceRecovery(delta);
             bombFieldTime = Mathf.Max(0f, bombFieldTime - delta);
             fieldAngle = Mathf.Repeat(fieldAngle + delta * 92f, 360f);
