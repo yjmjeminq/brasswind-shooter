@@ -37,7 +37,7 @@ namespace Brasswind
             wave = new WavePlayer(stage.wave);
             world.ClearBattle();
             pilot.ResetPosition(new Vector2(-7.2f, 0f));
-            if (backdrop != null) backdrop.Apply(stage.sky, stage.backgroundSprites, stage.backgroundTints);
+            if (backdrop != null) backdrop.Apply(stage.sky, stage.backgroundSprites, stage.backgroundTints, stage.horizonStart);
         }
 
         public void Advance(float delta)

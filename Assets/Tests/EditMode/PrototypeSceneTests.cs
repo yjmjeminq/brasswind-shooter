@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -71,6 +74,9 @@ namespace Brasswind.Tests
                     Assert.That(stage.wave.spawns.All(spawn => spawn.enemy != null && spawn.enemy.sprite != null), Is.True);
                     Assert.That(stage.wave.spawns.Length, Is.GreaterThanOrEqualTo(10));
                     Assert.That(stage.boss.sprite, Is.Not.Null);
+                    Assert.That(stage.nativeName, Is.Not.Null.And.Not.Empty);
+                    Assert.That(stage.boss.nativeName, Is.Not.Null.And.Not.Empty);
+                    Assert.That(stage.boss.volleySignal, Is.Not.Null);
                     if (previous != null)
                     {
                         Assert.That(stage.enemyHealthScale, Is.GreaterThan(previous.enemyHealthScale));
@@ -99,6 +105,7 @@ namespace Brasswind.Tests
             var data = AssetDatabase.LoadAssetAtPath<EnemySpec>("Assets/ScriptableObjects/Enemy_Sine.asset");
             Assert.That(data.flightFrames.Length, Is.EqualTo(9));
             Assert.That(data.flightFrames.All(frame => frame != null), Is.True);
+            AssertDistinctPoses(data.flightFrames);
             var enemy = Object.Instantiate(prefab);
             try
             {
@@ -127,6 +134,26 @@ namespace Brasswind.Tests
             Assert.That(tall.y, Is.Positive);
         }
 
+        private static void AssertDistinctPoses(Sprite[] frames)
+        {
+            var seen = new HashSet<string>();
+            var preview = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            using var sha = SHA256.Create();
+            try
+            {
+                foreach (var frame in frames)
+                {
+                    // 파일 이름과 GUID가 달라도 같은 포즈를 두 번 저장한 경우를 잡는다.
+                    var path = AssetDatabase.GetAssetPath(frame.texture);
+                    Assert.That(preview.LoadImage(File.ReadAllBytes(path)), Is.True, path);
+                    var pixels = sha.ComputeHash(preview.GetRawTextureData());
+                    var signature = System.Convert.ToBase64String(pixels) + frame.rect;
+                    Assert.That(seen.Add(signature), Is.True, $"중복된 포즈: {path}");
+                }
+            }
+            finally { Object.DestroyImmediate(preview); }
+        }
+
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
@@ -136,7 +163,7 @@ namespace Brasswind.Tests
             var spec = AssetDatabase.LoadAssetAtPath<BossSpec>($"Assets/ScriptableObjects/Boss_{number:00}.asset");
             Assert.That(spec.flightFrames.Length, Is.EqualTo(6));
             Assert.That(spec.flightFrames.All(frame => frame != null), Is.True);
-            Assert.That(spec.flightFrames.Distinct().Count(), Is.EqualTo(spec.flightFrames.Length));
+            AssertDistinctPoses(spec.flightFrames);
             var boss = Object.Instantiate(prefab);
             try
             {

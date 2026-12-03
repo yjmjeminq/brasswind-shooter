@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_02
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.BossSpec
   displayName: Copper Leviathan
+  nativeName: "\uccad\ub3d9 \uc774\ubb34\uae30"
   sprite: {fileID: 21300000, guid: 01d34825671441d4e87302cb36577997, type: 3}
   flightFrames:
   - {fileID: 21300000, guid: 01d34825671441d4e87302cb36577997, type: 3}
@@ -23,6 +24,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: eba4657f574cd654db8e046b1ca94e70, type: 3}
   framesPerSecond: 9
   tint: {r: 1, g: 1, b: 1, a: 1}
+  volleySignal: {fileID: 21300000, guid: 1044dd970fd8b644ab9262a77efbf16c, type: 3}
   health: 251
   score: 4500
   radius: 1.15

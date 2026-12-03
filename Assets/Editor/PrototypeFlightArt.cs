@@ -11,19 +11,39 @@ namespace Brasswind.Editor
                 var white = Hex(0xffffff);
                 if (name == "hostile")
                 {
-                    p.Disc(28,18,13,new Color32(255,255,255,62));
-                    p.Disc(28,18,10,Dark);
-                    p.Disc(28,18,8,white);
-                    p.Disc(28,18,4,Hex(0x534b57));
-                    p.Disc(27,19,2,white);
+                    // 유색 고리, 불투명한 어두운 테두리, 밝은 심을 겹쳐 복잡한 배경에서도 궤적을 읽게 한다.
+                    p.Disc(28, 18, 15, new Color32(255, 255, 255, 20));
+                    p.Disc(28, 18, 13, new Color32(255, 255, 255, 46));
+                    p.Disc(28, 18, 11, Hex(0x172433));
+                    p.Disc(28, 18, 9, white);
+                    p.Disc(28, 18, 6, Hex(0x756b76));
+                    p.Poly(white, 24,18, 28,22, 32,18, 28,14);
+                    p.Line(24, 24, 26, 25, white);
                 }
                 else
                 {
-                    p.Poly(new Color32(255,255,255,74), 0,18, 32,9, 47,11, 55,18, 47,25, 32,27);
-                    p.Poly(white, 10,18, 36,15, 44,12, 53,18, 44,24, 36,21);
-                    p.Line(20,18,42,18,Hex(0x7995a0));
+                    p.Poly(new Color32(255, 255, 255, 38), 0,18, 25,13, 43,9, 55,18, 43,26, 24,21);
+                    p.Poly(Hex(0x263e4a), 14,18, 37,13, 46,12, 55,18, 46,24, 37,23);
+                    p.Poly(white, 13,18, 37,16, 46,13, 54,18, 46,22, 37,20);
+                    p.Line(4, 18, 30, 18, new Color32(244, 255, 255, 150));
                 }
-            });
+            }, smooth: true, samples: 3);
+        }
+
+        public static Sprite VolleySignal()
+        {
+            return Save("boss_volley_signal", 96, 96, 96f, p =>
+            {
+                var white = Hex(0xffffff);
+                for (var i = 0; i < 3; i++)
+                {
+                    var a = 120f * i;
+                    p.Arc(48, 48, 36, 36, a + 15, a + 93, Hex(0x364653), 5);
+                    p.Arc(48, 48, 36, 36, a + 16, a + 92, white, 3);
+                }
+                p.Disc(48, 48, 6, Hex(0x263440));
+                p.Disc(48, 48, 3, white);
+            }, smooth: true, samples: 2);
         }
 
         public static Sprite WeaponField(int pilot, bool bomb)

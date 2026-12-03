@@ -243,7 +243,7 @@ namespace Brasswind.Editor
 
             var hud = new GameObject("Flight HUD").AddComponent<FlightHud>();
             Apply(hud, so => Ref(so, "session", session));
-            background.Apply(data[0].sky, data[0].backgroundSprites, data[0].backgroundTints);
+            background.Apply(data[0].sky, data[0].backgroundSprites, data[0].backgroundTints, data[0].horizonStart);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save prototype scene");
         }
 
@@ -335,6 +335,16 @@ namespace Brasswind.Editor
         private static void SetButterflyFrames(EnemySpec config)
         {
             var frames = new Sprite[9];
+            if (CombatMachineAtlas.Available)
+            {
+                for (var frame = 0; frame < frames.Length; frame++)
+                    frames[frame] = PrototypeArt.Enemy(1, false, frame);
+                config.sprite = frames[0];
+                config.flightFrames = frames;
+                config.framesPerSecond = 12f;
+                config.muzzleOffsetInRadii = Vector2.zero;
+                return;
+            }
             for (var i = 0; i < frames.Length; i++)
             {
                 var path = $"Assets/ThirdParty/FieraRyanButterfly/moth_{i * 3:000}.png";
@@ -397,6 +407,8 @@ namespace Brasswind.Editor
                 new Color(0.135f, 0.079f, 0.115f) };
             var names = new[] { "Signal Yard", "Furnace Port", "Eclipse Foundry" };
             var bosses = new[] { "Switchyard Warden", "Copper Leviathan", "Eclipse Engine" };
+            var stageNamesKo = new[] { "한강 철도", "부산 항만", "일식 주조소" };
+            var bossNamesKo = new[] { "분기선 파수기관", "청동 이무기", "일식 천문기" };
             var output = new StageSpec[3];
             for (var i = 0; i < output.Length; i++)
             {
@@ -405,6 +417,8 @@ namespace Brasswind.Editor
                 var boss = Asset<BossSpec>($"Boss_{i + 1:00}", config =>
                 {
                     config.displayName = bosses[index];
+                    config.nativeName = bossNamesKo[index];
+                    config.volleySignal = PrototypeArt.VolleySignal();
                     config.sprite = PrototypeArt.Enemy(index, true);
                     config.emitsSteam = index == 0;
                     AssignBossFrames(config, index);
@@ -417,9 +431,11 @@ namespace Brasswind.Editor
                 output[i] = Asset<StageSpec>($"Stage_{i + 1:00}", config =>
                 {
                     config.displayName = names[index];
+                    config.nativeName = stageNamesKo[index];
                     config.wave = wave;
                     config.boss = boss;
                     config.sky = colors[index];
+                    config.horizonStart = index == 0 ? .82f : 0f;
                     config.enemyHealthScale = 1f + index * 0.23f;
                     config.projectileSpeedScale = 1f + index * 0.14f;
                     for (var depth = 0; depth < config.backgroundSprites.Length; depth++)

@@ -35,27 +35,24 @@ namespace Brasswind.Editor
                 ApartmentGroup(p, 144, 63, haze, Hex(0x806d78));
                 ApartmentGroup(p, 888, 73, haze, Hex(0x806d78));
                 // 부산 외항의 교량은 두 주탑과 부채꼴 케이블 사이로 하늘이 보인다.
-                for (var span = 0; span < 2; span++)
+                const int x = 823;
+                for (var tower = 0; tower < 2; tower++)
                 {
-                    var x = 334 + span * 636;
-                    for (var tower = 0; tower < 2; tower++)
+                    var t = x + 162 * tower;
+                    p.Poly(haze, t-14,60, t-3,195, t+1,201, t+5,195, t+16,60, t+11,60, t+2,169, t-9,60);
+                    p.Line(t-6,131,t+6,131,wire,2);
+                    p.Rect(t,200,2,2,Hex(0xb29287));
+                    for (var cable = 1; cable <= 6; cable++)
                     {
-                        var t = x + 162 * tower;
-                        p.Poly(haze, t-14,60, t-3,195, t+1,201, t+5,195, t+16,60, t+11,60, t+2,169, t-9,60);
-                        p.Line(t-6,131,t+6,131,wire,2);
-                        p.Rect(t,200,2,2,Hex(0xb29287));
-                        for (var cable = 1; cable <= 6; cable++)
-                        {
-                            var reach = 12 * cable;
-                            p.Line(t,156+6*cable,t-reach,98,wire);
-                            p.Line(t+3,156+6*cable,t+reach,98,wire);
-                        }
+                        var reach = 12 * cable;
+                        p.Line(t,156+6*cable,t-reach,98,wire);
+                        p.Line(t+3,156+6*cable,t+reach,98,wire);
                     }
-                    p.Rect(x-107,94,381,4,haze);
-                    p.Rect(x-107,98,381,1,wire);
-                    for (var post = 0; post < 13; post++)
-                        p.Rect(x-94+post*28,99,1,3,haze);
                 }
+                p.Rect(x-107,94,381,4,haze);
+                p.Rect(x-107,98,381,1,wire);
+                for (var post = 0; post < 13; post++)
+                    p.Rect(x-94+post*28,99,1,3,haze);
             }
             else
             {

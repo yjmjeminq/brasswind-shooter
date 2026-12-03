@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Stage_02
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.StageSpec
   displayName: Furnace Port
+  nativeName: "\ubd80\uc0b0 \ud56d\ub9cc"
   wave: {fileID: 11400000, guid: fd4166154b99f1145873a20d30ab3d8d, type: 2}
   boss: {fileID: 11400000, guid: 2f12bc4105c66e741b8f3561c796a572, type: 2}
   sky: {r: 0.088, g: 0.082, b: 0.147, a: 1}
+  horizonStart: 0
   backgroundSprites:
   - {fileID: 21300000, guid: 484bc2edc47ee0a49bfe1688e4f49540, type: 3}
   - {fileID: 21300000, guid: ea87a85afc6e63741ad7f02e86133e5e, type: 3}

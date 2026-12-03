@@ -62,56 +62,6 @@ namespace Brasswind
             if (session != null) Render();
         }
 
-        private void CombatHud()
-        {
-            var stage = session.Director;
-            var pilot = session.Pilot;
-            var accent = session.SelectedPilot.accent;
-            Fill(new Rect(0, 0, 1280, 55), Ink);
-            Fill(new Rect(0, 54, 1280, 1), Frame);
-            Label(new Rect(21, 8, 352, 38), $"STAGE {stage.Number:00} / {stage.Count:00}   {stage.Current.displayName}", 18, Brass, bold: true);
-            SpriteIn(new Rect(344, 3, 47, 49), session.SelectedPilot.Portrait(pilot.HitsTaken));
-            Label(new Rect(398, 8, 124, 38), $"LIVES  {pilot.Lives:00}", 17, Text, bold: true);
-            Label(new Rect(519, 8, 132, 38), $"BOMBS  {pilot.Bombs:00}", 17, Text, bold: true);
-            var ready = pilot.ChargeFraction >= 1f;
-            Label(new Rect(661, 8, 88, 38), ready ? "READY" : "CHARGE", 15, ready ? accent : Muted,
-                bold: ready);
-            Meter(new Rect(749, 21, 138, 13), pilot.ChargeFraction, accent);
-            Label(new Rect(923, 8, 334, 38), $"SCORE   {session.Score:0000000}", 22, Text, TextAnchor.MiddleRight, true);
-
-            if (session.State == RunState.Playing && stage.Phase == StagePhase.Boss && stage.Boss != null)
-            {
-                var boss = stage.Boss;
-                Fill(new Rect(0, 55, 1280, 30), Ink);
-                Label(new Rect(21, 55, 277, 29), boss.DisplayName, 15, Red, bold: true);
-                Meter(new Rect(295, 65, 816, 10), (float)boss.Health / boss.MaxHealth, Red);
-                Fill(new Rect(566, 65, 2, 10), Ink);
-                Fill(new Rect(838, 65, 2, 10), Ink);
-                Label(new Rect(1124, 55, 132, 29), $"PHASE  {boss.Phase} / 3", 14, Text, TextAnchor.MiddleRight, true);
-            }
-
-            var footer = new Rect(0, 690, 1280, 30);
-            Fill(footer, Ink);
-            Fill(new Rect(0, 690, 1280, 1), Frame);
-            var data = session.SelectedPilot;
-            var native = characterFont != null && !string.IsNullOrEmpty(data.nativeName);
-            Label(new Rect(20, 690, 475, 29), $"{(native ? data.nativeName : data.displayName)}  /  {data.craftName}",
-                14, accent, bold: true, font: native ? characterFont : null);
-            if (session.State != RunState.Playing || session.Paused) return;
-
-            var footerRight = 1258f;
-            if (Debug.isDebugBuild && !Application.isEditor)
-            {
-                // 개발 빌드 표식은 창 픽셀 크기가 일정하므로 가상 좌표로 환산한다.
-                var viewport = ScreenFrame.Fit(Screen.width, Screen.height);
-                footerRight = ScreenFrame.Width - 142f * ScreenFrame.Width / Mathf.Max(1f, viewport.width);
-            }
-            Label(new Rect(480, 690, footerRight - 480, 29), "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE", 14, Muted, TextAnchor.MiddleRight);
-
-            if (stage.Phase == StagePhase.Intro) Banner($"STAGE {stage.Number:00}", stage.Current.displayName, Brass);
-            if (stage.Phase == StagePhase.Transfer) Banner("SECTOR SECURED", "Proceeding to the next stage", accent);
-        }
-
         private void Result()
         {
             Fill(new Rect(0, 55, 1280, 635), new Color(0.015f, 0.025f, 0.037f, 0.70f));
@@ -127,14 +77,6 @@ namespace Brasswind
                 else session.BeginRun();
             }
             if (Action(new Rect(418, 426, 444, 42), "PILOT SELECT   [ TAB ]", Muted)) session.OpenSelection();
-        }
-
-        private void Banner(string heading, string subtitle, Color accent)
-        {
-            var box = new Rect(348, 279, 584, 130);
-            Card(box, Ink, accent);
-            Label(new Rect(360, 290, 560, 50), heading, 34, accent, TextAnchor.MiddleCenter, true);
-            Label(new Rect(360, 342, 560, 47), subtitle, 28, Text, TextAnchor.MiddleCenter);
         }
 
         private bool Action(Rect rect, string value, Color accent)

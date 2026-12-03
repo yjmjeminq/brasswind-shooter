@@ -48,6 +48,52 @@ namespace Brasswind.Tests
         }
 
         [Test]
+        public void SplitVolleyAnnouncesBothLaunchPositionsAndClearsSignalsOnReuse()
+        {
+            var root = new GameObject("Signal test");
+            var config = ScriptableObject.CreateInstance<BossSpec>();
+            var texture = new Texture2D(8, 8);
+            var signal = Sprite.Create(texture, new Rect(0, 0, 8, 8), new Vector2(.5f, .5f));
+            try
+            {
+                config.health = 120;
+                config.volleySignal = signal;
+                var world = root.AddComponent<BattleWorld>();
+                var template = new GameObject("Bullet template");
+                template.transform.SetParent(root.transform);
+                world.SetBulletPrefab(template.AddComponent<Bullet>());
+                var boss = root.AddComponent<BossUnit>();
+                boss.Activate(config, 1, 1);
+                boss.TakeDamage(45);
+                boss.Advance(2f, world, Vector2.left);
+                boss.Advance(.60f, world, Vector2.left);
+                var signals = root.GetComponentsInChildren<SpriteRenderer>();
+                Assert.That(signals.Length, Is.EqualTo(2));
+                foreach (var port in signals)
+                {
+                    Assert.That(port.enabled, Is.True);
+                    Assert.That(port.sprite, Is.SameAs(signal));
+                    Assert.That(port.transform.localPosition.x, Is.EqualTo(-.8f * config.radius).Within(.0001f));
+                    Assert.That(Mathf.Abs(port.transform.localPosition.y), Is.EqualTo(.48f).Within(.0001f));
+                }
+                Assert.That(signals[0].transform.localPosition.y, Is.EqualTo(-signals[1].transform.localPosition.y));
+                boss.Advance(.21f, world, Vector2.left);
+                Assert.That(signals[0].enabled || signals[1].enabled, Is.False);
+                boss.Advance(.60f, world, Vector2.left);
+                Assert.That(signals[0].enabled, Is.True);
+                boss.Activate(config, 1, 2);
+                Assert.That(signals[0].enabled || signals[1].enabled, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(signal);
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        [Test]
         public void ConfiguredBossUsesThreeHealthPhasesAndFiresDifferentPatterns()
         {
             var root = new GameObject("Boss test");

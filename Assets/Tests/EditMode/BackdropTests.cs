@@ -37,6 +37,11 @@ namespace Brasswind.Tests
                     Assert.That(left.bounds.center.y, Is.EqualTo(0f).Within(.001f));
                     band.Advance(span / 37f);
                 }
+                band.Apply(sprite, Color.white, .82f);
+                Assert.That(band.Offset, Is.EqualTo(.82f * span).Within(.001f));
+                band.Advance(.22f * span);
+                Assert.That(band.Offset, Is.EqualTo(.04f * span).Within(.001f));
+                Assert.That(left.bounds.max.x, Is.EqualTo(right.bounds.min.x).Within(.001f));
             }
             finally
             {

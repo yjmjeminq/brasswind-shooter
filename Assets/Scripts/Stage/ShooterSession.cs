@@ -48,7 +48,7 @@ namespace Brasswind
             State = RunState.Selection;
             pilot.gameObject.SetActive(false);
             if (backdrop != null && stages.Length > 0)
-                backdrop.Apply(stages[0].sky, stages[0].backgroundSprites, stages[0].backgroundTints);
+                backdrop.Apply(stages[0].sky, stages[0].backgroundSprites, stages[0].backgroundTints, stages[0].horizonStart);
         }
 
         public void BeginRun()

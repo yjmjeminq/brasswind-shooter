@@ -14,7 +14,7 @@ namespace Brasswind
 
         public float Offset => offset;
 
-        public void Apply(Sprite sprite, Color tint)
+        public void Apply(Sprite sprite, Color tint, float start = 0f)
         {
             // 한 화면보다 넓은 원경은 가로 비율을 보존하고, 일반 배경은 한 화면을 채운다.
             var height = 2f * Playfield.HalfHeight;
@@ -28,7 +28,7 @@ namespace Brasswind
             }
             ApplyTile(leftTile, sprite, tint);
             ApplyTile(rightTile, sprite, tint);
-            offset = 0f;
+            offset = Mathf.Repeat(start, 1f) * repeatWidth;
             Advance(0f);
         }
 

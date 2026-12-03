@@ -8,20 +8,37 @@ namespace Brasswind.Editor
         {
             var size = boss ? 270 : 120;
             var name = (boss ? "boss_" : "enemy_") + design + (frame == 0 ? "" : $"_frame_{frame}");
-            return Save(name, size, size * 2 / 3, boss ? 81f : 87f, p =>
+            if (CombatMachineAtlas.Available)
+                return SaveTexture(name, CombatMachineAtlas.Width(boss), CombatMachineAtlas.Height(boss),
+                    CombatMachineAtlas.Scale(boss), () => CombatMachineAtlas.Render(design, boss, frame), true);
+            return SaveTexture(name, size, size * 2 / 3, boss ? 74f : 82f, () =>
             {
-                if (!boss)
+                var p = new Pixels(size, size * 2 / 3, 3);
+                if (!boss) Scout(p, design);
+                else if (design == 0) Warden(p, frame);
+                else if (design == 1) Leviathan(p, frame);
+                else Eclipse(p, frame);
+                var colors = p.Resolve();
+                var raw = (Color32[])colors.Clone();
+                // 비트맵 원화가 없는 사본은 기존 기계 도면의 판금 경계와 상부 반사광을 음영으로 살린다.
+                for (var y = 1; y < p.Height - 1; y++)
+                for (var x = 1; x < p.Width - 1; x++)
                 {
-                    Scout(p, design);
-                    return;
+                    var i = y * p.Width + x;
+                    var c = raw[i];
+                    if (c.a < 32) continue;
+                    var top = raw[i + p.Width];
+                    var boundary = Mathf.Clamp01((c.r - top.r + c.g - top.g) / 160f);
+                    var grain = Mathf.PerlinNoise(x * .16f, y * .22f);
+                    var lit = Color32.Lerp(c, new Color32(247, 220, 168, 255),
+                        boundary * .37f + Mathf.Max(0, grain - .52f) * .21f);
+                    var shade = Mathf.Clamp01(.56f - y / (float)p.Height) * .40f;
+                    lit = Color32.Lerp(lit, new Color32(25, 40, 53, 255), shade);
+                    lit.a = c.a;
+                    colors[i] = lit;
                 }
-                switch (design)
-                {
-                    case 0: Warden(p, frame); break;
-                    case 1: Leviathan(p, frame); break;
-                    default: Eclipse(p, frame); break;
-                }
-            });
+                return colors;
+            }, true);
         }
 
         private static void Scout(Pixels p, int design)

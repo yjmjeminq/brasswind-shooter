@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Stage_01
   m_EditorClassIdentifier: Brasswind.Runtime::Brasswind.StageSpec
   displayName: Signal Yard
+  nativeName: "\ud55c\uac15 \ucca0\ub3c4"
   wave: {fileID: 11400000, guid: 299dbc632c4bd8549bc1f143f67ec0e5, type: 2}
   boss: {fileID: 11400000, guid: d6511578843910747a3b6961512928e2, type: 2}
   sky: {r: 0.064, g: 0.117, b: 0.178, a: 1}
+  horizonStart: 0.82
   backgroundSprites:
   - {fileID: 21300000, guid: bf8cb30364ea0cd4a9849570e2463301, type: 3}
   - {fileID: 21300000, guid: 8b716d8a8af5fa34ea13f0ce788b876f, type: 3}

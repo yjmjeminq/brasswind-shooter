@@ -12,9 +12,12 @@ namespace Brasswind
         private float fireIn;
         private float flightAngle;
         private int volley;
+        private SpriteRenderer upperSignal;
+        private SpriteRenderer lowerSignal;
 
         public int Phase => Health * 3 > MaxHealth * 2 ? 1 : Health * 3 > MaxHealth ? 2 : 3;
         public string DisplayName => spec.displayName;
+        public string NativeName => spec.nativeName;
 
         public void Activate(BossSpec config, float projectileScale, int id)
         {
@@ -23,6 +26,8 @@ namespace Brasswind
             fireIn = 0.65f;
             flightAngle = 0f;
             volley = 0;
+            ShowSignal(upperSignal, false);
+            ShowSignal(lowerSignal, false);
             Begin(new Vector2(Playfield.HalfWidth + 2.2f, 0f), spec.health, spec.score, spec.radius,
                 projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
         }
@@ -40,6 +45,7 @@ namespace Brasswind
             if (position.x > anchor + 0.05f) return;
 
             fireIn -= delta * spec.patternSpeed;
+            UpdateSignals(fireIn / Mathf.Max(.1f, spec.patternSpeed));
             if (fireIn > 0f) return;
 
             volley++;
@@ -66,6 +72,53 @@ namespace Brasswind
                     if (volley % 3 == 0) Fan(world, muzzle, aim, speed * 1.23f, 1, 8f, Vermilion);
                     break;
             }
+        }
+
+        private void UpdateSignals(float remaining)
+        {
+            const float warningTime = .30f;
+            if (remaining <= 0 || remaining > warningTime || spec.volleySignal == null)
+            {
+                ShowSignal(upperSignal, false);
+                ShowSignal(lowerSignal, false);
+                return;
+            }
+            // 실제 발사구와 같은 로컬 좌표를 써서 이중 부채꼴의 발사 높이까지 예고한다.
+            var split = Phase == 2;
+            var x = -Radius * .8f;
+            var progress = 1f - remaining / warningTime;
+            PositionSignal(ref upperSignal, new Vector2(x, split ? .48f : 0f),
+                Phase == 1 ? Amber : split ? Vermilion : Violet, progress);
+            if (split) PositionSignal(ref lowerSignal, new Vector2(x, -.48f), Amber, progress);
+            else ShowSignal(lowerSignal, false);
+        }
+
+        private static void ShowSignal(SpriteRenderer signal, bool enabled)
+        {
+            if (signal != null) signal.enabled = enabled;
+        }
+
+        private void PositionSignal(ref SpriteRenderer signal, Vector2 offset, Color color, float progress)
+        {
+            if (signal == null)
+            {
+                var mount = new GameObject("Volley signal");
+                mount.transform.SetParent(transform, false);
+                signal = mount.AddComponent<SpriteRenderer>();
+                var hull = GetComponent<SpriteRenderer>();
+                if (hull != null)
+                {
+                    signal.sortingLayerID = hull.sortingLayerID;
+                    signal.sortingOrder = hull.sortingOrder + 1;
+                }
+            }
+            signal.sprite = spec.volleySignal;
+            signal.enabled = true;
+            color.a = Mathf.Lerp(.45f, 1f, progress);
+            signal.color = color;
+            signal.transform.localPosition = offset;
+            signal.transform.localRotation = Quaternion.Euler(0f, 0f, 42f * progress);
+            signal.transform.localScale = Vector3.one * Mathf.Lerp(.81f, .35f, progress);
         }
 
         private static void Fan(BattleWorld world, Vector2 muzzle, Vector2 aim, float speed,
