@@ -4,7 +4,7 @@
 
 1280×720에서 보스가 차지하는 가로 폭은 한강 30.0%, 부산 34.5%, 주조소 35.6%다. 부산 사진은 일반 Windows 실행 파일에서 미나로 세 번째 패턴을 상대한 장면이다. 한강·주조소 사진과 부산 전후 비교는 Windows 테스트 플레이어에서 해린으로 두 번째 패턴을 촬영했다.
 
-- [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
+- [ ] GitHub에서 받으려면 [Windows x64 ZIP](https://github.com/yjmjeminq/brasswind-shooter/releases/download/windows-113bbbe/Brasswind-Windows-x64-113bbbe.zip)의 압축을 풀고 `Brasswind.exe`를 연다. 개발 PC에서는 [로컬 실행 파일](Builds/Windows/Brasswind.exe)을 바로 열 수 있다. `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
@@ -29,6 +29,7 @@
 | 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
 | 전투 화면 개편 | 새 전장 세 곳, 기계 적·보스, 발사 예고와 한국어 계기판 | 컴파일·씬 생성, EditMode 39개, PlayMode 11개, Windows 플레이어 11개 통과 | [실제 화면 및 검증 기록](#12월-3일-전투-화면-개편) |
 | 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
+| GitHub 백업 | 개인 학습용 비공개 저장소에 소스와 Windows ZIP을 올림 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일과 다시 받은 ZIP의 SHA-256 확인 | [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
 
 ## 12월 3일 보스 크기 조정
 
