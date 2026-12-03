@@ -296,6 +296,9 @@ namespace Brasswind.Editor
                 pilot.nativeName = index == 0 ? "윤해린" : "서미나";
                 pilot.age = index == 0 ? 29 : 32;
                 pilot.craftName = index == 0 ? "Jade Kestrel" : "Copper Magpie";
+                var sceneName = index == 0 ? "HanRiverLeap" : "HarborDescent";
+                pilot.departureArt = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/DepartureArt/{sceneName}.png");
+                pilot.infoOnRight = index == 1;
                 pilot.description = index == 0
                     ? "Seoul test pilot. A jade gauntlet channels her piercing lance."
                     : "Busan rescue engineer. Twin resonators cast a wide barrage.";

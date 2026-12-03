@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Brasswind
 {
-    public sealed class FlightHud : MonoBehaviour
+    public sealed partial class FlightHud : MonoBehaviour
     {
         [SerializeField] private ShooterSession session;
         [SerializeField] private Font interfaceFont;
@@ -60,53 +60,6 @@ namespace Brasswind
         private void OnGUI()
         {
             if (session != null) Render();
-        }
-
-        private void Selection()
-        {
-            Fill(new Rect(0, 0, 1280, 720), new Color(0.016f, 0.028f, 0.045f, 0.60f));
-            Fill(new Rect(84, 62, 61, 4), Brass);
-            Label(new Rect(84, 75, 650, 76), "BRASSWIND", 68, Text, bold: true);
-            Label(new Rect(88, 152, 600, 32), "YARD PATROL", 22, Brass, bold: true);
-            Label(new Rect(890, 99, 300, 31), "SELECT PILOT", 23, Text, TextAnchor.MiddleRight, true);
-            Label(new Rect(740, 137, 450, 26), "1 / 2 or  ← / →", 17, Muted, TextAnchor.MiddleRight);
-
-            for (var index = 0; index < session.PilotCount; index++)
-                PilotCard(index, new Rect(88 + index * 565, 214, 536, 322));
-
-            Label(new Rect(89, 577, 770, 31), "WASD / Arrows  Move      Z  Fire      Hold / release X  Charge      C  Bomb", 17, Muted);
-            if (Action(new Rect(916, 564, 275, 58), "LAUNCH   [ ENTER ]", Brass)) session.BeginRun();
-        }
-
-        private void PilotCard(int index, Rect rect)
-        {
-            var data = session.PilotAt(index);
-            var selected = index == session.SelectedIndex;
-            var accent = selected ? data.accent : Frame;
-            Card(rect, selected ? Panel : Ink, accent);
-            Fill(new Rect(rect.x, rect.y, rect.width, 4), accent);
-
-            var portraitBox = new Rect(rect.x + 12, rect.y + 14, 208, rect.height - 28);
-            Fill(portraitBox, new Color(0.036f, 0.072f, 0.10f));
-            SpriteIn(new Rect(portraitBox.x + 14, portraitBox.y + 16, portraitBox.width - 28, 218), data.Portrait(0));
-            SpriteIn(new Rect(portraitBox.x + 58, portraitBox.y + 231, 92, 49), data.FlightSprite(0));
-
-            var x = rect.x + 241;
-            var native = characterFont != null && !string.IsNullOrEmpty(data.nativeName);
-            Label(new Rect(x, rect.y + 16, 275, 45), native ? data.nativeName : data.displayName, 34, Text,
-                bold: true, font: native ? characterFont : null);
-            var identity = native ? $"{data.displayName}   ·   {data.age}세" : $"Age {data.age}";
-            Label(new Rect(x, rect.y + 63, 270, 25), identity, 16, Muted, font: native ? characterFont : null);
-            Label(new Rect(x, rect.y + 92, 275, 26), data.craftName, 19, data.accent, bold: true);
-            var localBio = native && !string.IsNullOrEmpty(data.nativeDescription);
-            Label(new Rect(x, rect.y + 121, 269, 53), localBio ? data.nativeDescription : data.description,
-                16, Text, TextAnchor.UpperLeft, wrap: true, font: localBio ? characterFont : null);
-            Fill(new Rect(x, rect.y + 177, 261, 1), Frame);
-            var kit = data.weapons;
-            Label(new Rect(x, rect.y + 186, 261, 25), kit.shotLanes == 1 ? "Jade gauntlet  +  narrow spread" : "Twin resonators  +  wide spread", 15, Text);
-            Label(new Rect(x, rect.y + 215, 261, 25), kit.chargePierces ? "Charge  •  Piercing lance" : "Charge  •  Scatter burst", 15, Text);
-            Label(new Rect(x, rect.y + 244, 261, 25), kit.bombDamage > 60 ? "Bomb  •  High damage" : "Bomb  •  Extended shield", 15, Text);
-            if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) session.Select(index);
         }
 
         private void CombatHud()
@@ -247,6 +200,7 @@ namespace Brasswind
         {
             foreach (var mesh in spriteMeshes.Values) Destroy(mesh);
             if (spriteMaterial != null) Destroy(spriteMaterial);
+            if (selectionShade != null) Destroy(selectionShade);
             if (systemCharacterFont != null) Destroy(systemCharacterFont);
         }
 

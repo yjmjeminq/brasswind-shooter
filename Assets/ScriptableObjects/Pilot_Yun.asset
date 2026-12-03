@@ -16,6 +16,8 @@ MonoBehaviour:
   nativeName: "\uc724\ud574\ub9b0"
   age: 29
   craftName: Jade Kestrel
+  departureArt: {fileID: 2800000, guid: 3bbf0e51142fb0f4684adc1cdc5c8805, type: 3}
+  infoOnRight: 0
   description: Seoul test pilot. A jade gauntlet channels her piercing lance.
   nativeDescription: "\uc11c\uc6b8 \ub3c4\uc2ec \ud56d\ub85c\uc758 \uc2dc\ud5d8\ube44\ud589\uc0ac. \ube44\ucde8 \uc7a5\uac11\uc73c\ub85c \uad00\ud1b5 \uad11\ucc3d\uc744 \uc3dc\ub2e4."
   accent: {r: 0.41, g: 0.92, b: 0.81, a: 1}

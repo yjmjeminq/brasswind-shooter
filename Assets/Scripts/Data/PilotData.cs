@@ -19,6 +19,10 @@ namespace Brasswind
         public string nativeName;
         [Min(18)] public int age = 26;
         public string craftName;
+        [Tooltip("선택 화면 전체에 표시할 출격 장면입니다. 빈 슬롯은 파일럿의 초상과 편대 비행 그림을 사용합니다.")]
+        public Texture2D departureArt;
+        [Tooltip("출격 장면 오른쪽 여백에 이름과 장비 정보를 표시합니다.")]
+        public bool infoOnRight;
         [TextArea] public string description;
         [TextArea] public string nativeDescription;
         public Color accent = Color.white;

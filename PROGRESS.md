@@ -1,14 +1,14 @@
 # 아침에 할 일
 
-[두 비행사의 새 원화](qa/previews/Painted-pilots.png) · [이전·현재 같은 크기 비교](qa/previews/Painted-comparison.png) · [Windows 캐릭터 선택](qa/previews/Painted-pilot-selection.png) · [차지·폭탄 영상 8.4초](qa/previews/Painted-pilots.mp4) · [서울 철도](qa/previews/Painted-Yun-railway.png) · [부산 항만](qa/previews/Painted-Seo-harbor.png) · [주조소](qa/previews/Painted-Seo-foundry.png)
+[윤해린 · 한강 철교 출격 화면](qa/previews/Departure-Yun.png) · [서미나 · 부산항 출격 화면](qa/previews/Departure-Seo.png) · [이전 선택 화면](qa/previews/Painted-pilot-selection.png) · [전투 영상 8.4초](qa/previews/Painted-pilots.mp4)
 
-윤해린(29세)과 서미나(32세)의 초상화·전신·장비 손상 그림 24장을 반실사 원화로 교체했다. 게임용 PNG 78장 가운데 60장은 이 프로젝트에서 제작했고 18장은 출처를 기록한 외부 그래픽이다. 고해상도 원화 3장은 에디터에 따로 보관한다.
+선택한 파일럿에 따라 화면 전체의 카메라 시점과 정보 위치가 바뀐다. 해린은 열차 발판에서 올려다보고, 미나는 부산항 크레인 위에서 내려다본다. 게임용 PNG 80장 가운데 62장은 이 프로젝트에서 제작했고 18장은 출처를 기록한 외부 그래픽이다. 캐릭터 제작에 쓰는 에디터 원화 3장은 별도로 보관한다.
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
-- [ ] 파일럿의 이름·나이·소개는 한국어로 표시된다. 지원하는 한글 글꼴이 없는 PC에서는 영문 소개를 표시한다. 메뉴와 전투 안내는 영문이다. 스테이지 음악 슬롯은 비어 있으며 효과음은 연결되어 있다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
+- [ ] 비행사 선택·장비 안내와 출격 버튼은 한국어로 표시된다. 한글 글꼴이 없는 PC에서는 영문으로 표시한다. 전투 HUD와 결과 화면에는 영문을 사용한다. 스테이지 음악 슬롯은 비어 있으며 효과음은 연결되어 있다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
 ## 단계별 완료 현황
 
@@ -26,6 +26,14 @@
 | 09 | 3스테이지 진행과 난이도 상승 | 컴파일, EditMode 13개 통과 | `7f26e99` |
 | 10 | 파일럿 2종과 피격 이미지 교체 | 컴파일, EditMode 14개 통과 | `c155c52` |
 | 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
+
+## 12월 3일 출격 선택 화면의 카메라와 구도
+
+- **한 일** — 해린은 열차 옆 철길 높이에서 올려다보는 새벽 장면으로, 미나는 케이블을 잡은 인물 너머로 항만을 내려다보는 저녁 장면으로 그렸다. 각 1672×941 원화에는 선택한 비행사가 전경에, 동료는 중경에 있다. 이름과 장비는 해린의 왼쪽 여백과 미나의 오른쪽 여백에 표시한다. [한강 철교](qa/previews/Departure-Yun.png) · [부산항](qa/previews/Departure-Seo.png) · [장면 원화 기록](Assets/DepartureArt/SOURCE.md)
+- **Unity 검증** — Unity 6000.3.27f1 batchmode 컴파일, EditMode 38개, PlayMode 11개 및 Windows 플레이어 테스트 11개가 통과했다. 두 선택 상태에서 실제 화면 픽셀을 원화와 대조했다. 원화 슬롯을 비운 뒤 양쪽 구도에서 초상화·동료 비행 스프라이트도 Unity의 SpriteRenderer와 대조했다. 새 프로젝트 사본에서 메뉴로 씬을 생성해 연결을 확인하고, 사용자가 바꾼 그림과 비워 둔 슬롯이 메뉴 재실행 후에도 보존되는 것을 확인했다. [컴파일](Logs/DepartureSequence/Compile.log) · [EditMode](Logs/DepartureSequence/EditMode.xml) · [PlayMode](Logs/DepartureSequence/PlayMode.xml) · [Windows 테스트](Logs/DepartureSequence/WindowsTests.xml) · [씬 생성](Logs/DepartureSequence/Fresh.log)
+- **Windows 화면 검수** — 일반 실행 파일을 1280×720과 1024×768에서 각각 열었다. 창마다 방향키·숫자키 선택, 마우스 선택과 출격, 일시정지·선택 복귀, Enter 출격 등 10개 지점의 화면을 저장했다. 4:3 창은 16:9 그림 위아래의 검은 여백을 확인했다. 위 두 예시 이미지는 1280×720 Windows 창에서 저장한 원본이다. [1280×720 기록](Logs/DepartureSequence/native/1280x720/verification.json) · [1024×768 기록](Logs/DepartureSequence/native/1024x768/verification.json) · [출고 파일·화면 대조](Logs/DepartureSequence/delivery.json)
+- **판단과 보류** — 승인받은 두 장면에만 이미지 생성 캐시를 사용하고 원화를 프로젝트 안에 보관했다. 물리 키보드 조작감과 다른 모니터에서의 색감은 검증 안 됨.
+- **아침에 직접 확인할 일** — Windows 게임을 열고 1번 해린과 2번 미나를 번갈아 고른다. 아래 이름을 클릭해서 선택하고 오른쪽 아래 출격을 클릭해도 된다. 장면을 교체할 때는 해당 Pilot 에셋의 **Departure Art**와 **Info On Right**를 사용한다.
 
 ## 12월 3일 반실사 비행사 원화
 
@@ -425,6 +433,7 @@
 
 | 용도 | 권장 위치와 파일명 | Unity 설정 |
 |---|---|---|
+| 출격 장면 | 교체용 폴더의 가로형 PNG. 기본 그림은 `Assets/DepartureArt/HanRiverLeap.png`와 `HarborDescent.png`이고 각 1672×941 | Texture Type Default, 약 16:9. Pilot 에셋의 Departure Art에 연결하고 Info On Right로 글 위치를 고른다. |
 | 파일럿 비행 스프라이트 | `Assets/ThirdParty/CustomPilots/{Yun,Seo}/pilot_<id>_flight_<normal/damage_01/damage_02>.png` · 400×312 투명 PNG. 추가 자세는 `_pose_1`, `_pose_2` 접미사 | Sprite (2D and UI), Single, 중앙 Pivot, 168 Pixels Per Unit, Bilinear |
 | 파일럿 초상화 | 같은 폴더의 `pilot_<id>_portrait_<normal/damage_01/damage_02>.png` · 432×520 투명 PNG | Sprite (2D and UI), Single, Full Rect, 200 Pixels Per Unit, Bilinear |
 | 배경 | `Assets/ThirdParty/CustomStages/stage_<01/02/03>_band_<01/02/03>.png` · 1536×864 | 왼쪽과 오른쪽 끝이 이어지는 이미지. `Stage_*`의 Background Sprites에서 원경·중경·근경 순으로 연결 |

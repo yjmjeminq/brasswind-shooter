@@ -50,9 +50,12 @@ namespace Brasswind.Tests
                 {
                     var pilot = session.PilotAt(index);
                     Assert.That(pilot.age, Is.GreaterThanOrEqualTo(18));
+                    Assert.That(pilot.departureArt, Is.Not.Null);
+                    Assert.That(pilot.infoOnRight, Is.EqualTo(index == 1));
                     Assert.That(pilot.damageSprites.Length, Is.EqualTo(3));
                     Assert.That(pilot.damageSprites.All(set => set.flight != null && set.portrait != null), Is.True);
                 }
+                Assert.That(session.PilotAt(0).departureArt, Is.Not.SameAs(session.PilotAt(1).departureArt));
                 Assert.That(session.PilotAt(0).weapons.shotLanes, Is.Not.EqualTo(session.PilotAt(1).weapons.shotLanes));
                 Assert.That(session.PilotAt(0).weapons.chargePierces, Is.Not.EqualTo(session.PilotAt(1).weapons.chargePierces));
                 Assert.That(session.PilotAt(0).weapons.bombDamage, Is.Not.EqualTo(session.PilotAt(1).weapons.bombDamage));
