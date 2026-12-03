@@ -1,6 +1,6 @@
 # 아침에 할 일
 
-[캐릭터와 장비 손상 3단계](qa/previews/Modern-pilot-equipment.png) · [Windows 캐릭터 선택 화면](qa/previews/Modern-pilot-selection.png) · [두 사람의 차지·폭탄 영상과 효과음 · 8.4초](qa/previews/Modern-pilots.mp4) · [서울 철도 보스전](qa/previews/Modern-Yun-railway.png) · [부산 항만 보스전](qa/previews/Modern-Seo-harbor.png) · [주조소 보스전](qa/previews/Modern-Seo-foundry.png)
+[새 캐릭터 원화](qa/previews/Studio-pilots.png) · [Windows 캐릭터 선택](qa/previews/Studio-pilot-selection.png) · [전신과 손상 3단계](qa/previews/Studio-pilot-equipment.png) · [두 비행사의 차지·폭탄 영상 8.4초](qa/previews/Studio-pilots.mp4) · [서울 철도 보스전](qa/previews/Studio-Yun-railway.png) · [부산 항만 보스전](qa/previews/Studio-Seo-harbor.png) · [주조소 보스전](qa/previews/Studio-Seo-foundry.png)
 
 성인 비행사 윤해린(29)과 서미나(32)가 전신으로 날아다닌다. 초상화 6장과 비행 자세 18장에 장비 손상을 3단계로 그렸다. 게임에 들어간 PNG 78장 중 60장은 자체 제작이고, 18장은 출처를 기록한 외부 그래픽이다. 효과음 10개 중 8개를 기본으로 사용하며 2개는 새 씬을 만들 때 쓸 대체음이다.
 
@@ -10,7 +10,17 @@
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
 - [ ] 파일럿의 이름·나이·소개는 한국어로 표시된다. 지원하는 한글 글꼴이 없는 PC에서는 영문 소개를 표시한다. 메뉴와 전투 안내는 영문이다. 스테이지 음악 슬롯은 비어 있으며 효과음은 연결되어 있다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
-## 12월 3일 현대 한국 비행 캐릭터
+## 12월 3일 캐릭터 원화 수정
+
+- **한 일** — 해린(29)은 높은 포니테일, 청록색 머리핀과 진주빛 겹깃 재킷을 입은 시험비행사로 그렸다. 미나(32)는 짧은 허쉬컷, 일체형 바이저와 살구색 후드 바람막이를 착용한 항만 구조기사로 그렸다. 얼굴 비율, 눈매, 미소와 자세에 맞춰 초상화 6장과 전신 비행 스프라이트 18장을 새로 렌더링했다.
+- **화면 검수** — 첫 렌더를 보고 두 사람의 볼 음영을 옅게 하고 눈의 세로 폭과 앞머리 낱가닥을 조정했다. 에디터는 가는 선을 최종 픽셀의 3배 해상도로 그린 뒤 축소한다. 실제 Windows 파일럿 선택과 보스전 창을 1280×720으로 캡처했다. [캐릭터 선택](qa/previews/Studio-pilot-selection.png) · [서울 보스전](qa/previews/Studio-Yun-railway.png) · [부산 보스전](qa/previews/Studio-Seo-harbor.png)
+- **검증 결과** — Unity batchmode 컴파일, EditMode 36개, PlayMode 11개, Windows 플레이어 테스트 11개를 통과했다. 새 프로젝트 사본에서 씬을 다시 생성해 캐릭터 24장의 픽셀 파일을 출고본과 해시로 대조했다. 인스펙터의 캐릭터 에셋이 가리키는 24개 그림의 GUID와 임포트 설정을 대조했다. 18개 전신 자세의 중앙 피격 표식과 발사구를 점검했다. [인스펙터 연결](Logs/StudioRefresh/asset-references.json) · [원화별 변경 기록](Logs/StudioRefresh/redraw.json) · [컴파일](Logs/StudioRefresh/Compile.log) · [EditMode](Logs/StudioRefresh/EditMode.xml) · [PlayMode](Logs/StudioRefresh/PlayMode.xml) · [Windows 테스트](Logs/StudioRefresh/WindowsTests.xml) · [신규 씬](Logs/StudioRefresh/FreshScene.log) · [발사구 검사](Logs/StudioRefresh/pose-geometry.json)
+- **Windows 출격** — 일반 Windows 실행 파일로 4회 출격해 클리어 2회와 게임오버 2회를 기록했다. 두 캐릭터 모두 3스테이지를 클리어하고 재시작했다. 두 캐릭터의 차지와 폭탄은 같은 씬의 촬영용 빌드에서 48 kHz 스테레오로 녹화했다. [일반 게임 출격과 캡처](Logs/StudioRefresh/delivery.json) · [영상 검증](Logs/StudioRefresh/final-film/verified.json)
+- **아침에 직접 확인할 일** — 실행 파일을 연 뒤 1번 해린과 2번 미나를 고르면 새 초상화와 전신을 볼 수 있다. 물리 키보드 조작감과 스피커 재생은 검증 안 됨. 스테이지 음악 슬롯은 비어 있다.
+
+## 12월 3일 첫 번째 한국 비행 캐릭터 빌드
+
+[이전 원화](qa/previews/Modern-pilot-equipment.png) · [이전 선택 화면](qa/previews/Modern-pilot-selection.png)
 
 | 항목 | 한 일 | 검증 결과 |
 |---|---|---|

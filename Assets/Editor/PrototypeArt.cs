@@ -59,6 +59,7 @@ namespace Brasswind.Editor
         {
             public int Width { get; }
             public int Height { get; }
+            public int Samples => samples;
             private readonly int samples;
             private readonly int stride;
             private readonly Color32[] data;
@@ -217,6 +218,21 @@ namespace Brasswind.Editor
             public void Poly(Color32 color, params int[] points)
             {
                 if (samples != 1) points = Array.ConvertAll(points, value => value*samples);
+                FillSamplePolygon(points, color);
+            }
+
+            // 선화는 최종 픽셀보다 촘촘한 좌표를 유지해야 가는 속눈썹과 옷의 바느질이 매끄럽다.
+            public void DrawSamplePath(int[] points, int fill, int outline, int width)
+            {
+                if (fill >= 0) FillSamplePolygon(points, Hex(fill));
+                if (outline < 0) return;
+                var color = Hex(outline);
+                for (var i = 2; i < points.Length; i += 2)
+                    Stroke(points[i-2], points[i-1], points[i], points[i+1], color, width);
+            }
+
+            private void FillSamplePolygon(int[] points, Color32 color)
+            {
                 var intersections = new int[points.Length / 2];
                 var minY = Height * samples;
                 var maxY = 0;

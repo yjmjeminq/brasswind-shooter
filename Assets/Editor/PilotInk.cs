@@ -94,18 +94,15 @@ namespace Brasswind.Editor
             private void Paint(List<Vector2> points, int fill, int outline, float weight)
             {
                 var xy = new int[points.Count * 2];
+                var samples = pixels.Samples;
                 for (var i = 0; i < points.Count; i++)
                 {
                     var position = matrix.MultiplyPoint3x4(points[i]);
-                    xy[i*2] = Mathf.RoundToInt(position.x);
-                    xy[i*2+1] = pixels.Height - 1 - Mathf.RoundToInt(position.y);
+                    xy[i*2] = Mathf.RoundToInt(position.x * samples);
+                    xy[i*2+1] = Mathf.RoundToInt((pixels.Height - 1 - position.y) * samples);
                 }
-                if (fill >= 0) pixels.Poly(Hex(fill), xy);
-                if (outline < 0) return;
-                var width = Mathf.Max(1, Mathf.RoundToInt(weight * strokeScale));
-                var color = Hex(outline);
-                for (var i = 2; i < xy.Length; i += 2)
-                    pixels.Line(xy[i-2], xy[i-1], xy[i], xy[i+1], color, width);
+                var width = Mathf.Max(1, Mathf.RoundToInt(weight * strokeScale * samples));
+                pixels.DrawSamplePath(xy, fill, outline, width);
             }
         }
     }

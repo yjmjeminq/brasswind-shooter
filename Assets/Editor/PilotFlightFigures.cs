@@ -11,7 +11,7 @@ namespace Brasswind.Editor
                 var wind = frame == 1 ? 1f : frame == 2 ? -1f : 0f;
                 if (pilot == 0) YunInFlight(p, damage, wind);
                 else SeoInFlight(p, damage, wind);
-            }, smooth: true, samples: 2);
+            }, smooth: true, samples: 3);
         }
 
         private static void YunInFlight(PilotInk p, int damage, float wind)
@@ -46,9 +46,10 @@ namespace Brasswind.Editor
             p.Oval(75, 69, 3.5f, 3.5f, piping);
             var hair = p.At(96, 23, .267f, .267f, 5f);
             HairBack(hair, true);
-            var ribbon = p.At(98, 41, 1f, 1f, wind * 6f);
-            ribbon.Shape(0x253a4a, "M 3 -3 Q -7 -9 -18 -5 Q -32 4 -45 -5 Q -36 7 -23 5 Q -38 16 -51 7 Q -44 20 -27 14 Q -12 7 1 5 Z", edge, 1.2f);
-            ribbon.Line(0x657f87, 1f, "M -38 10 Q -26 13 -17 2");
+            var ribbon = p.At(101, 31, 1f, 1f, wind * 6f);
+            ribbon.Shape(0x323a57, "M 3 -2 C -7 -13 -16 -12 -27 -7 Q -39 -1 -49 -9 Q -41 4 -27 1 Q -33 8 -46 5 Q -38 16 -23 8 C -11 1 -5 4 1 5 Z", edge, 1.2f);
+            ribbon.Line(0x8293a8, .76f, "M -39 5 Q -28 8 -20 1");
+            ribbon.Shape(0x79c7c8, "M -4 -5 Q -14 -11 -25 -5 L -22 -5 L -28 -1 Q -15 -7 -6 -2 Z");
             ribbon.Shape(0x8bcdbc, "M -1 -1 L -12 -6 L -24 -4 L -17 -2 L -9 -2 L -19 3 L -9 2 Z");
             p.Shape(0x416572, "M 99 48 Q 110 44 116 53 L 119 59 L 139 46 L 145 48 L 145 54 L 122 71 L 113 72 L 101 65 Z", edge, 1.65f);
             p.Shape(0xadb9a7, "M 132 52 L 139 47 L 145 47 L 147 50 L 141 56 L 136 58 Z", edge, 1f);
@@ -56,15 +57,19 @@ namespace Brasswind.Editor
             p.Line(0xcde2c9, 1f, "M 144 48 L 147 46 L 150 45");
             p.Shape(jacket, "M 99 47 Q 108 47 113 54 L 117 68 L 106 81 L 94 92 Q 82 93 72 88 L 78 80 L 81 67 L 86 54 Z", edge, 2.2f);
             p.Shape(0x367485, "M 84 63 L 92 69 L 88 79 L 97 86 L 90 89 L 76 87 L 82 78 Z");
-            p.Shape(piping, "M 89 54 Q 98 49 106 52 L 104 55 L 94 59 L 87 71 L 84 68 Z");
-            p.Shape(0xc1d7c6, "M 97 52 L 103 47 L 111 53 L 106 61 L 98 75 L 88 82 L 89 78 L 102 59 Z", edge, 1f);
+            p.Shape(0xe1ebe0, "M 90 53 Q 101 47 109 53 L 111 62 L 99 80 L 86 86 L 82 83 L 88 70 Z", 0x587b84, .8f);
+            p.Shape(0xaecbc8, "M 87 75 L 94 71 L 91 80 L 99 75 L 94 82 L 84 85 Z");
+            p.Shape(piping, "M 87 55 L 98 50 L 100 53 L 91 59 L 87 68 L 83 68 Z");
+            p.Shape(0x609d9b, "M 97 52 L 103 47 L 112 53 L 109 58 L 99 73 L 88 82 L 89 78 L 102 59 Z", edge, .9f);
+            p.Line(0xf8f1d8, 1.25f, "M 108 54 L 104 59 L 96 71");
             p.Shape(0x354a58, "M 75 81 L 86 84 L 100 78 L 106 79 L 103 85 L 90 92 L 73 88 Z", edge, 1.2f);
             p.Line(0xb4c7b3, 1.25f, "M 78 84 L 87 87 L 98 82");
             Face(hair, true, damage);
             p.Shape(0x568e87, "M 102 55 L 107 52 L 111 57 L 104 67 L 99 70 L 100 65 Z", edge, 1f);
             // 장갑 발사구는 모든 비행 프레임에서 피벗 오른쪽 0.84 월드 단위에 머문다.
             p.Shape(jacket, "M 105 58 Q 111 53 117 58 L 123 67 L 135 72 L 138 78 L 132 83 L 115 77 L 106 71 Z", edge, 1.8f);
-            p.Shape(piping, "M 110 58 Q 116 59 119 65 L 116 68 L 108 65 Z");
+            p.Shape(0xe7eadb, "M 109 58 Q 116 57 121 65 L 119 68 L 114 68 L 107 64 Z");
+            p.Line(0x88d8c1, 1.2f, "M 108 64 L 114 68 L 118 69");
             p.Shape(0x495c67, "M 126 68 L 136 70 L 142 75 L 139 83 L 128 81 L 124 76 Z", edge, 1.4f);
             p.Shape(0xc8b98f, "M 138 70 L 147 73 L 149 77 L 145 81 L 137 81 L 133 77 Z", edge, 1.2f);
             p.Shape(0x497a80, "M 144 71 L 151 70 L 157 74 L 166 74 L 171 77 L 170 80 L 154 80 L 151 83 L 143 80 Z", edge, 1.5f);
@@ -114,16 +119,21 @@ namespace Brasswind.Editor
             p.Shape(0x5d666d, "M 137 54 L 148 50 L 155 53 L 155 59 L 146 63 L 140 62 Z", edge, 1.2f);
             p.Shape(copper, "M 92 46 Q 102 44 111 53 Q 119 67 114 82 L 107 93 L 87 99 L 76 92 L 80 80 L 78 65 Q 81 53 92 46 Z", edge, 2.2f);
             p.Shape(shade, "M 82 61 L 93 66 L 88 77 L 95 86 L 87 95 L 78 91 L 82 81 Z");
-            p.Shape(0xf6b379, "M 88 54 Q 96 47 106 51 L 107 55 L 98 57 L 91 63 L 85 62 Z");
+            p.Shape(0xfb9c7b, "M 87 54 Q 97 47 106 51 L 108 57 L 96 69 L 87 71 L 84 62 Z");
+            p.Shape(cream, "M 86 53 Q 93 46 99 46 L 103 50 L 101 54 L 93 54 L 84 62 L 81 61 Z");
+            p.Shape(0x636171, "M 89 58 L 93 55 L 103 78 L 102 84 L 98 84 Z", edge, .7f);
+            p.Line(0xffc8a0, .75f, "M 91 58 L 98 75");
             p.Shape(0x53616a, "M 82 84 L 91 87 L 104 81 L 112 80 L 110 87 L 94 96 L 79 94 Z", edge, 1.25f);
             p.Line(cream, 1f, "M 81 87 L 92 90 L 105 84");
 
             var head = p.At(92, 21, .29f, .29f, 1f);
             HairBack(head, false);
             Face(head, false, damage);
-            p.Shape(0x525c62, "M 94 53 L 98 50 L 110 54 L 114 51 L 113 59 L 104 65 L 95 62 Z", edge, 1.15f);
+            p.Shape(0x776f78, "M 92 53 L 97 49 L 108 54 L 114 51 L 113 57 L 105 64 L 96 61 Z", edge, 1f);
+            p.Shape(0xffe3bf, "M 89 52 L 96 48 L 102 53 L 108 55 L 103 59 L 97 57 Z");
             p.Shape(copper, "M 106 57 Q 115 53 121 63 L 128 77 L 144 88 L 142 94 L 135 96 L 116 85 L 107 72 Z", edge, 2f);
-            p.Shape(0xf0c89c, "M 110 61 L 117 61 L 122 68 L 118 71 L 112 69 Z");
+            p.Shape(0xffb091, "M 108 59 Q 116 55 122 65 L 122 69 L 116 69 L 110 65 Z");
+            p.Shape(0xf6dec3, "M 112 65 L 119 66 L 123 70 L 120 73 L 115 70 Z");
             p.Shape(0x4f5963, "M 130 79 L 142 85 L 151 91 L 148 98 L 140 99 L 129 92 L 125 85 Z", edge, 1.4f);
             p.Line(cream, 1.4f, "M 132 83 L 143 90");
             p.Line(0x9a9e91, .8f, "M 135 85 L 136 89 L 140 92");
