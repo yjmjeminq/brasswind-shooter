@@ -16,6 +16,21 @@ namespace Brasswind.Tests
         }
 
         [Test]
+        public void CapsuleSweepUsesTheFirstSideOrEndContact()
+        {
+            var left = new Vector2(-2f, 0f);
+            var right = new Vector2(2f, 0f);
+            Assert.That(SweptHit.Capsule(Vector2.up * 2f, Vector2.down * 2f, left, right, .5f, out var side), Is.True);
+            Assert.That(side, Is.EqualTo(.375f).Within(.0001f));
+            Assert.That(SweptHit.Capsule(left * 2f, Vector2.zero, left, right, .5f, out var cap), Is.True);
+            Assert.That(cap, Is.EqualTo(.375f).Within(.0001f));
+            Assert.That(SweptHit.Capsule(Vector2.zero, Vector2.zero, left, right, .5f, out var inside), Is.True);
+            Assert.That(inside, Is.Zero);
+            Assert.That(SweptHit.Capsule(left + Vector2.up, right + Vector2.up, left, right, .5f, out _), Is.False);
+            Assert.That(SweptHit.Capsule(Vector2.up, Vector2.down, left, left, .5f, out _), Is.False);
+        }
+
+        [Test]
         public void AHitConsumesOneLifeThenGrantsBriefInvulnerability()
         {
             var root = new GameObject("Damage test");

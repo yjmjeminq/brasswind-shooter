@@ -109,7 +109,7 @@ namespace Brasswind.Editor
                 var boss = bossRoot.GetComponent<BossUnit>();
                 if (new SerializedObject(boss).FindProperty("steam").objectReferenceValue == null)
                 {
-                    AddSteam(boss, new Vector2(-.68f,.74f), new Vector2(1.15f,.96f));
+                    AddSteam(boss, new Vector2(-.74f,.60f), new Vector2(1.15f,.96f));
                     PrefabUtility.SaveAsPrefabAsset(bossRoot, bossPath);
                     var warden = AssetDatabase.LoadAssetAtPath<BossSpec>(Data + "/Boss_01.asset");
                     if (warden != null && warden.sprite == PrototypeArt.Enemy(0, true))
@@ -422,6 +422,7 @@ namespace Brasswind.Editor
                     config.sprite = PrototypeArt.Enemy(index, true);
                     config.emitsSteam = index == 0;
                     AssignBossFrames(config, index);
+                    ConfigureBossHull(config, index);
                     config.health = 182 + index * 69;
                     config.score = 2800 + index * 1700;
                     config.patternSpeed = 0.88f + index * 0.14f;
@@ -444,6 +445,56 @@ namespace Brasswind.Editor
             }
 
             return output;
+        }
+
+        private static void ConfigureBossHull(BossSpec boss, int index)
+        {
+            // 원화의 선체 윤곽과 포구를 스프라이트 피벗 기준 로컬 단위로 맞춘다.
+            switch (index)
+            {
+                case 0:
+                    boss.visualScale = 1.85f;
+                    boss.muzzleOffsetInRadii = new(-1.037f, .02f);
+                    boss.splitMuzzleOffset = new(.115f, .169f);
+                    boss.hull = new HullCapsule[]
+                    {
+                        new(new(-.954f, -.008f), new(1.085f, -.008f), .285f),
+                        new(new(-1.262f, -.369f), new(.977f, -.354f), .185f),
+                        new(new(-1.569f, -.531f), new(-1.108f, -.369f), .046f),
+                        new(new(1.077f, -.115f), new(1.554f, -.085f), .231f),
+                        new(new(-.738f, .523f), new(-.738f, .185f), .108f),
+                    };
+                    break;
+                case 1:
+                    boss.visualScale = 2.1f;
+                    boss.muzzleOffsetInRadii = new(-1.458f, .02f);
+                    boss.splitMuzzleOffset = new(.208f, .092f);
+                    boss.hull = new HullCapsule[]
+                    {
+                        new(new(-1.569f, 0f), new(-.992f, 0f), .1f),
+                        new(new(-1.054f, -.008f), new(-.369f, -.046f), .238f),
+                        new(new(-.392f, -.046f), new(.346f, -.1f), .169f),
+                        new(new(.308f, -.092f), new(1.054f, -.015f), .108f),
+                        new(new(1.023f, -.015f), new(1.462f, .2f), .062f),
+                        new(new(1.046f, -.023f), new(1.523f, -.285f), .062f),
+                    };
+                    break;
+                default:
+                    boss.visualScale = 2.25f;
+                    boss.muzzleOffsetInRadii = new(-1.485f, .04f);
+                    boss.splitMuzzleOffset = new(1.054f, .246f);
+                    boss.hull = new HullCapsule[]
+                    {
+                        new(new(-1.662f, .046f), new(-.623f, .046f), .027f),
+                        new(new(-1.115f, .038f), new(-.485f, .038f), .069f),
+                        new(new(-.646f, .038f), new(-.208f, -.015f), .146f),
+                        new(new(.023f, -.062f), new(.515f, .085f), .492f),
+                        new(new(-.123f, -.254f), new(.092f, -.454f), .185f),
+                        new(new(.7f, .008f), new(1.277f, .046f), .177f),
+                        new(new(1.169f, .092f), new(1.562f, .138f), .054f),
+                    };
+                    break;
+            }
         }
 
         private static void AssignBossFrames(BossSpec boss, int index)
@@ -518,7 +569,7 @@ namespace Brasswind.Editor
                 renderer.sortingOrder = order;
                 var unit = root.AddComponent<T>();
                 Apply(unit, so => Ref(so, "art", renderer));
-                if (unit is BossUnit boss) AddSteam(boss, new Vector2(-.68f,.74f), new Vector2(1.15f,.96f));
+                if (unit is BossUnit boss) AddSteam(boss, new Vector2(-.74f,.60f), new Vector2(1.15f,.96f));
                 return unit;
             });
         }

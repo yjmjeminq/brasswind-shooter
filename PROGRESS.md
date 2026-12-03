@@ -1,8 +1,8 @@
 # 아침에 할 일
 
-[한강 철도 교전](qa/previews/Combat-HanRiver.png) · [부산 항만 보스전](qa/previews/Combat-Busan.png) · [일식 주조소 보스전](qa/previews/Combat-Foundry.png) · [세 구역 실플레이 영상 12초](qa/previews/Combat-patrol.mp4)
+[부산 보스 크기 전후 비교](qa/previews/BossScale-Busan-compare.jpg) · [한강 파수기관](qa/previews/BossScale-HanRiver.png) · [부산 청동 이무기](qa/previews/BossScale-Busan.png) · [일식 천문기](qa/previews/BossScale-Foundry.png)
 
-1구역은 새벽 한강 철교, 2구역은 비 갠 부산항, 3구역은 일식 아래 주조소를 지난다. 기계 적과 보스는 전용 원화로 만들었다. 위의 한강·부산은 일반 Windows 실행 파일의 플레이 화면이고, 주조소는 Windows 테스트 플레이어에서 진행 중인 보스전이다.
+1280×720에서 보스가 차지하는 가로 폭은 한강 30.0%, 부산 34.5%, 주조소 35.6%다. 부산 사진은 일반 Windows 실행 파일에서 미나로 세 번째 패턴을 상대한 장면이다. 한강·주조소 사진과 부산 전후 비교는 Windows 테스트 플레이어에서 해린으로 두 번째 패턴을 촬영했다.
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -28,8 +28,26 @@
 | 10 | 파일럿 2종과 피격 이미지 교체 | 컴파일, EditMode 14개 통과 | `c155c52` |
 | 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
 | 전투 화면 개편 | 새 전장 세 곳, 기계 적·보스, 발사 예고와 한국어 계기판 | 컴파일·씬 생성, EditMode 39개, PlayMode 11개, Windows 플레이어 11개 통과 | [실제 화면 및 검증 기록](#12월-3일-전투-화면-개편) |
+| 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
+
+## 12월 3일 보스 크기 조정
+
+| 스테이지와 보스 | 변경 전 가로 폭 | 변경 후 가로 폭 | 화면 점유율 |
+|---|---:|---:|---:|
+| 한강 철도 · 분기선 파수기관 | 207px | 384px | 30.0% |
+| 부산 항만 · 청동 이무기 | 210px | 441px | 34.5% |
+| 일식 주조소 · 일식 천문기 | 203px | 456px | 35.6% |
+
+- **한 일** — 세 보스가 오른쪽 화면 밖에서 들어와 꼬리까지 보이는 위치에 머문다. 기관차의 전조등, 이무기의 입, 천문기의 포신에 사격 위치를 맞췄다. 이중 사격의 두 경고 고리는 실제 탄의 출발점과 같은 좌표를 쓴다. 탄과 파일럿의 충돌은 차체·마디·포신을 따라 배치한 캡슐로 계산한다.
+- **크기와 구도 검증** — 이전 커밋 `0483232`와 이번 버전을 각각 Windows 테스트 플레이어로 실행했다. 1280×720, 해린, 같은 카메라와 입력으로 웨이브를 건너뛰고 보스 체력을 약 60%로 맞춘 뒤 60Hz로 293틱을 진행했다. 같은 순간에 선체만 숨긴 프레임을 한 장 더 찍어 RGB 채널 차이가 8을 넘는 픽셀의 좌우 끝을 쟀다. 진입 후 세 선체의 오른쪽 여백은 각각 34·35·46px였다. [부산 전후 비교](qa/previews/BossScale-Busan-compare.jpg) · [세 구역 측정값과 원본 해시](Logs/BossScale/measurements.json)
+- **게임 검증** — Unity 6000.3.27f1 batchmode 컴파일, 씬 생성과 Windows 빌드에 성공했다. EditMode 43개, PlayMode 12개, Windows 플레이어 테스트 12개를 통과했다. 두 파일럿은 별도의 전 구역 자동 플레이에서 일반 이동·무기로 엔딩에 도달했다. Windows 테스트의 남은 목숨은 해린 1개, 미나 2개였다. 새 씬을 만든 사본에서 세 보스의 여섯 자세·크기·충돌 캡슐·발사구·스테이지 연결과 기관차 증기구 위치를 확인했다. [컴파일](Logs/BossScale/Compile.log) · [Windows 빌드](Logs/BossScale/Build.log) · [EditMode](Logs/BossScale/EditMode.xml) · [PlayMode](Logs/BossScale/PlayMode.xml) · [Windows 테스트](Logs/BossScale/WindowsTests.xml) · [새 씬 비교](Logs/BossScale/FreshWithArt/boss-data.json)
+- **Windows 일반판** — 별도의 게임 창에서 숫자키와 Enter로 출격해 사격·회피·폭탄 키를 보냈다. 미나가 한강과 부산 보스를 처치하고 주조소에 진입한 출격에서 부산 보스의 세 번째 패턴을 캡처했다. 공개한 사진과 원본 캡처, 실행 폴더의 파일 141개를 해시로 대조했다. [부산 일반판 원본](qa/previews/BossScale-Busan.png) · [출격 기록](Logs/ReleaseInput/BossSize-Seo-140831/run.json) · [빌드와 사진 대조](Logs/BossScale/delivery.json)
+- **실패·보류** — 처음 만든 검수용 사본에는 선택 사항인 연기 텍스처가 빠져 증기구 좌표 검사를 통과하지 못했다. 프로젝트에 있는 텍스처를 포함한 새 사본에서 다시 생성해 통과했다. 일반판 자동 키 입력 네 번은 1구역에서 한 번, 2구역에서 두 번, 3구역에서 한 번 게임오버였다. 두 파일럿의 엔딩은 위 Windows 테스트에서 확인했다. 사람이 직접 키보드를 쥐고 느끼는 회피 난이도는 검증 안 됨.
+- **아침에 직접 확인할 일** — 부산 보스를 바로 보려면 Unity의 **Shooter Session → Editor Start Stage**를 2로 두고 출격한다. 크기는 `Assets/ScriptableObjects/Boss_01~03.asset`의 **Visual Scale**로 조절할 수 있다.
 
 ## 12월 3일 전투 화면 개편
+
+[당시 한강 교전](qa/previews/Combat-HanRiver.png) · [당시 부산 보스전](qa/previews/Combat-Busan.png) · [당시 주조소 보스전](qa/previews/Combat-Foundry.png) · [당시 세 구역 영상 12초](qa/previews/Combat-patrol.mp4)
 
 - **한 일** — 한강 철교와 강 건너 송신탑, 부산항의 컨테이너선과 하역 크레인, 일식이 비치는 주조동을 각각 한 장의 연속된 원경으로 구성했다. 중경의 안개와 하단의 철교 난간·계선주·배관은 다른 속도로 지나간다. 에디터에서 스테이지별 **Horizon Start**로 첫 화면의 구도를 조정한다.
 - **적과 전투 정보** — 기계 제비·나방·압력 포대와 기관차·이무기·천문기를 투명 원화에서 분리했다. 보스는 각각 여섯 자세, 나방은 아홉 자세를 사용한다. 적탄은 어두운 테두리의 원형, 아군탄은 진행 방향이 보이는 가는 화살촉이다. 보스는 발사하기 0.30초 전부터 발사 위치를 표시한다. 상단에 구역·목숨·폭탄·차지·점수를 모으고 진입 안내는 왼쪽 아래에 뒀다. [원화와 교체 위치](Assets/Editor/CombatMasters/SOURCE.md)

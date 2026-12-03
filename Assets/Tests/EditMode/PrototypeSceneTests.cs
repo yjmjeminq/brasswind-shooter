@@ -182,5 +182,54 @@ namespace Brasswind.Tests
                 Object.DestroyImmediate(boss.gameObject);
             }
         }
+
+        [TestCase(1, .29f, -.51f)]
+        [TestCase(2, .32f, 0f)]
+        [TestCase(3, .35f, .046f)]
+        public void StagedHullFitsTheArenaAndItsPortsMatchTheSplitVolley(int stage, float minimumWidth, float noseY)
+        {
+            var root = new GameObject("Boss encounter test");
+            try
+            {
+                var world = root.AddComponent<BattleWorld>();
+                var prefab = AssetDatabase.LoadAssetAtPath<BossUnit>("Assets/Prefabs/Boss.prefab");
+                var projectile = AssetDatabase.LoadAssetAtPath<Bullet>("Assets/Prefabs/Bullet.prefab");
+                var spec = AssetDatabase.LoadAssetAtPath<BossSpec>($"Assets/ScriptableObjects/Boss_{stage:00}.asset");
+                world.SetCombatPrefabs(projectile, null, prefab);
+                var boss = world.SpawnBoss(spec, 1f);
+                var art = boss.GetComponent<SpriteRenderer>();
+                Assert.That(art.bounds.min.x, Is.GreaterThan(Playfield.HalfWidth));
+                boss.TakeDamage(boss.MaxHealth * 2 / 5);
+                boss.Advance(3f, world, Vector2.left);
+                boss.Advance(0f, world, Vector2.left);
+                Assert.That(art.bounds.size.x / (Playfield.HalfWidth * 2f), Is.GreaterThan(minimumWidth));
+                Assert.That(art.bounds.max.x, Is.LessThan(Playfield.HalfWidth - .39f));
+                var nose = boss.Position + new Vector2(-1.55f, noseY) * spec.visualScale;
+                Assert.That(boss.IntersectsSweep(nose, nose, .05f, out _), Is.True);
+                var clearSky = boss.Position + new Vector2(-1.55f, .73f) * spec.visualScale;
+                Assert.That(boss.IntersectsSweep(clearSky, clearSky, PlayerPilot.HitRadius, out _), Is.False);
+
+                world.ClearBullets();
+                boss.Advance(.79f / spec.patternSpeed - .14f, world, Vector2.left);
+                var ports = boss.GetComponentsInChildren<SpriteRenderer>()
+                    .Where(port => port.enabled && port.sprite == spec.volleySignal)
+                    .Select(port => (Vector2)port.transform.position - boss.Position)
+                    .OrderBy(port => port.y).ToArray();
+                Assert.That(ports.Length, Is.EqualTo(2));
+                boss.Advance(.141f, world, Vector2.left);
+                var shots = world.GetComponentsInChildren<Bullet>();
+                Assert.That(shots.Length, Is.EqualTo(8));
+                Assert.That(shots.Count(shot => Vector2.Distance(shot.Position, boss.Position + ports[0]) < .001f), Is.EqualTo(3));
+                Assert.That(shots.Count(shot => Vector2.Distance(shot.Position, boss.Position + ports[1]) < .001f), Is.EqualTo(5));
+
+                world.ClearBattle();
+                var nextSpec = AssetDatabase.LoadAssetAtPath<BossSpec>($"Assets/ScriptableObjects/Boss_{stage % 3 + 1:00}.asset");
+                var reused = world.SpawnBoss(nextSpec, 1f);
+                Assert.That(reused, Is.SameAs(boss));
+                Assert.That(reused.transform.localScale.x, Is.EqualTo(nextSpec.visualScale));
+                Assert.That(art.bounds.min.x, Is.GreaterThan(Playfield.HalfWidth));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
     }
 }

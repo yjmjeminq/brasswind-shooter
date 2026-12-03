@@ -141,8 +141,8 @@ namespace Brasswind
                 if (enemy.Defeated) continue;
 
                 enemy.Advance(delta, this, pilot.Position);
-                if (SweptHit.Circle(enemy.PreviousPosition, enemy.Position, pilot.PreviousPosition,
-                    pilot.Position, enemy.Radius + PlayerPilot.HitRadius, out _)) pilot.TryHit(this);
+                if (enemy.IntersectsSweep(pilot.PreviousPosition, pilot.Position, PlayerPilot.HitRadius, out _))
+                    pilot.TryHit(this);
             }
 
             for (var index = bullets.Count - 1; index >= 0; index--)
@@ -194,8 +194,8 @@ namespace Brasswind
             var firstTime = float.PositiveInfinity;
             foreach (var enemy in enemies)
             {
-                if (enemy.Defeated || enemy.Escaped || !SweptHit.Circle(bullet.PreviousPosition, bullet.Position,
-                    enemy.PreviousPosition, enemy.Position, bullet.Radius + enemy.Radius, out var entry)) continue;
+                if (enemy.Defeated || enemy.Escaped ||
+                    !enemy.IntersectsSweep(bullet.PreviousPosition, bullet.Position, bullet.Radius, out var entry)) continue;
 
                 if (bullet.Pierces)
                 {

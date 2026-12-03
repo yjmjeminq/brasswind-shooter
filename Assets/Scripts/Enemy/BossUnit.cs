@@ -11,6 +11,8 @@ namespace Brasswind
         private BossSpec spec;
         private float fireIn;
         private float flightAngle;
+        private float anchorX;
+        private float visualScale;
         private int volley;
         private SpriteRenderer upperSignal;
         private SpriteRenderer lowerSignal;
@@ -22,34 +24,43 @@ namespace Brasswind
         public void Activate(BossSpec config, float projectileScale, int id)
         {
             spec = config;
+            visualScale = Mathf.Max(.1f, spec.visualScale);
+            transform.localScale = Vector3.one * visualScale;
+            // 여섯 비행 자세 중 가장 긴 앞뒤 끝을 기준으로 진입점과 정박 위치를 정한다.
+            var extent = new Bounds(Vector3.zero, Vector3.zero);
+            if (spec.sprite != null) extent.Encapsulate(spec.sprite.bounds);
+            if (spec.flightFrames != null)
+                foreach (var frame in spec.flightFrames)
+                    if (frame != null) extent.Encapsulate(frame.bounds);
+            anchorX = Mathf.Min(7.5f, Playfield.HalfWidth - extent.max.x * visualScale - .40f);
+            var startX = Playfield.HalfWidth + Mathf.Max(2.2f, -extent.min.x * visualScale + .10f);
             if (steam != null) steam.Clear();
             fireIn = 0.65f;
             flightAngle = 0f;
             volley = 0;
             ShowSignal(upperSignal, false);
             ShowSignal(lowerSignal, false);
-            Begin(new Vector2(Playfield.HalfWidth + 2.2f, 0f), spec.health, spec.score, spec.radius,
+            Begin(new Vector2(startX, 0f), spec.health, spec.score, spec.radius * visualScale,
                 projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
         }
 
         protected override void MoveAndFire(float delta, BattleWorld world, Vector2 target)
         {
-            const float anchor = 7.5f;
             var position = Position;
-            position.x = Mathf.MoveTowards(position.x, anchor, 4f * delta);
+            position.x = Mathf.MoveTowards(position.x, anchorX, 4f * delta);
             // 패턴이 바뀌어도 현재 비행 각도에서 이어서 움직인다.
             flightAngle = Mathf.Repeat(flightAngle + delta * (1.05f + Phase * 0.12f), 2f * Mathf.PI);
             position.y = Mathf.Sin(flightAngle) * spec.verticalTravel;
             transform.position = position;
             if (steam != null && spec.emitsSteam) steam.Advance(delta, .45f + Phase*.15f);
-            if (position.x > anchor + 0.05f) return;
+            if (position.x > anchorX + 0.05f) return;
 
             fireIn -= delta * spec.patternSpeed;
             UpdateSignals(fireIn / Mathf.Max(.1f, spec.patternSpeed));
             if (fireIn > 0f) return;
 
             volley++;
-            var muzzle = position + Vector2.left * (Radius * 0.8f);
+            Vector2 muzzle = transform.TransformPoint(LocalMuzzle(0));
             var aim = Aim(muzzle, target);
             var speed = spec.bulletSpeed * BulletSpeedScale;
 
@@ -62,8 +73,8 @@ namespace Brasswind
                     break;
                 case 2:
                     fireIn = 0.79f;
-                    Fan(world, muzzle + Vector2.up * 0.48f, Playfield.Angled(aim, -6f), speed, 2, 12f, Vermilion);
-                    Fan(world, muzzle - Vector2.up * 0.48f, Playfield.Angled(aim, 9f), speed * 0.75f, 1, 19f, Amber);
+                    Fan(world, transform.TransformPoint(LocalMuzzle(1)), Playfield.Angled(aim, -6f), speed, 2, 12f, Vermilion);
+                    Fan(world, transform.TransformPoint(LocalMuzzle(-1)), Playfield.Angled(aim, 9f), speed * 0.75f, 1, 19f, Amber);
                     break;
                 default:
                     fireIn = 0.42f;
@@ -85,12 +96,33 @@ namespace Brasswind
             }
             // 실제 발사구와 같은 로컬 좌표를 써서 이중 부채꼴의 발사 높이까지 예고한다.
             var split = Phase == 2;
-            var x = -Radius * .8f;
             var progress = 1f - remaining / warningTime;
-            PositionSignal(ref upperSignal, new Vector2(x, split ? .48f : 0f),
+            PositionSignal(ref upperSignal, LocalMuzzle(split ? 1 : 0),
                 Phase == 1 ? Amber : split ? Vermilion : Violet, progress);
-            if (split) PositionSignal(ref lowerSignal, new Vector2(x, -.48f), Amber, progress);
+            if (split) PositionSignal(ref lowerSignal, LocalMuzzle(-1), Amber, progress);
             else ShowSignal(lowerSignal, false);
+        }
+
+        private Vector2 LocalMuzzle(int side)
+        {
+            var muzzle = spec.muzzleOffsetInRadii * spec.radius;
+            if (side != 0) muzzle += new Vector2(spec.splitMuzzleOffset.x, side * spec.splitMuzzleOffset.y);
+            return muzzle;
+        }
+
+        public override bool IntersectsSweep(Vector2 from, Vector2 to, float movingRadius, out float entry)
+        {
+            if (spec.hull == null || spec.hull.Length == 0)
+                return base.IntersectsSweep(from, to, movingRadius, out entry);
+
+            var relativeStart = from - PreviousPosition;
+            var relativeEnd = to - Position;
+            entry = float.PositiveInfinity;
+            foreach (var part in spec.hull)
+                if (SweptHit.Capsule(relativeStart, relativeEnd, part.start * visualScale, part.end * visualScale,
+                    part.radius * visualScale + movingRadius, out var time))
+                    entry = Mathf.Min(entry, time);
+            return entry <= 1f;
         }
 
         private static void ShowSignal(SpriteRenderer signal, bool enabled)
@@ -118,7 +150,8 @@ namespace Brasswind
             signal.color = color;
             signal.transform.localPosition = offset;
             signal.transform.localRotation = Quaternion.Euler(0f, 0f, 42f * progress);
-            signal.transform.localScale = Vector3.one * Mathf.Lerp(.81f, .35f, progress);
+            // 고리는 탄 크기에 맞춰 유지해 대형 기체에서도 발사구를 가리지 않는다.
+            signal.transform.localScale = Vector3.one * (Mathf.Lerp(.81f, .35f, progress) / visualScale);
         }
 
         private static void Fan(BattleWorld world, Vector2 muzzle, Vector2 aim, float speed,

@@ -73,6 +73,11 @@ namespace Brasswind
             Health = Mathf.Max(0, Health - damage);
         }
 
+        public virtual bool IntersectsSweep(Vector2 from, Vector2 to, float movingRadius, out float entry)
+        {
+            return SweptHit.Circle(from, to, PreviousPosition, Position, Radius + movingRadius, out entry);
+        }
+
         public static Vector2 Aim(Vector2 muzzle, Vector2 target)
         {
             var offset = target - muzzle;

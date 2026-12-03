@@ -29,6 +29,25 @@ MonoBehaviour:
   health: 182
   score: 2800
   radius: 1.15
+  visualScale: 1.85
+  muzzleOffsetInRadii: {x: -1.037, y: 0.02}
+  splitMuzzleOffset: {x: 0.115, y: 0.169}
+  hull:
+  - start: {x: -0.954, y: -0.008}
+    end: {x: 1.085, y: -0.008}
+    radius: 0.285
+  - start: {x: -1.262, y: -0.369}
+    end: {x: 0.977, y: -0.354}
+    radius: 0.185
+  - start: {x: -1.569, y: -0.531}
+    end: {x: -1.108, y: -0.369}
+    radius: 0.046
+  - start: {x: 1.077, y: -0.115}
+    end: {x: 1.554, y: -0.085}
+    radius: 0.231
+  - start: {x: -0.738, y: 0.523}
+    end: {x: -0.738, y: 0.185}
+    radius: 0.108
   patternSpeed: 0.88
   bulletSpeed: 4.75
   verticalTravel: 1.55

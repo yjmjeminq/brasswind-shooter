@@ -139,6 +139,47 @@ namespace Brasswind.Tests
         }
 
         [UnityTest]
+        public IEnumerator StageBossesFitTheViewportAfterEntry()
+        {
+            yield return SceneManager.LoadSceneAsync("Brasswind");
+            yield return null;
+            var session = Object.FindFirstObjectByType<ShooterSession>();
+            var world = Object.FindFirstObjectByType<BattleWorld>();
+            session.enabled = false;
+            for (var stage = 1; stage <= 3; stage++)
+            {
+                session.Select(0);
+                session.BeginRun();
+                session.Director.Begin(stage);
+                // 같은 시점의 보스전을 비교하도록 웨이브만 건너뛰고 보스전은 고정 입력으로 진행한다.
+                for (var tick = 0; tick < 2400 && session.Director.Phase != StagePhase.Boss; tick++)
+                {
+                    world.ClearBullets();
+                    foreach (var enemy in world.GetComponentsInChildren<EnemyUnit>()) enemy.TakeDamage(enemy.Health);
+                    session.Advance(default, Step);
+                }
+                Assert.That(session.Director.Phase, Is.EqualTo(StagePhase.Boss));
+                var boss = session.Director.Boss;
+                boss.TakeDamage(boss.MaxHealth * 2 / 5);
+                for (var tick = 0; tick < 293; tick++)
+                    session.Advance(new FlightInput(Vector2.zero, tick >= 267, false), Step);
+
+                Assert.That(boss.Phase, Is.EqualTo(2));
+                var hull = boss.GetComponent<SpriteRenderer>();
+                var bounds = hull.bounds;
+                Assert.That(bounds.max.x, Is.LessThan(Playfield.HalfWidth));
+                Assert.That(bounds.min.y, Is.GreaterThan(-Playfield.HalfHeight));
+                Assert.That(bounds.max.y, Is.LessThan(Playfield.HalfHeight));
+                if (!ExtendedReview) continue;
+                yield return Capture($"boss-stage-{stage}");
+                // 선체만 끈 두 번째 프레임을 저장해 투명 여백을 제외한 실제 픽셀 폭을 잰다.
+                hull.enabled = false;
+                try { yield return Capture($"boss-stage-{stage}-background"); }
+                finally { hull.enabled = true; }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DamageBlinkExpiresAfterTheBossFalls()
         {
             yield return SceneManager.LoadSceneAsync("Brasswind");
