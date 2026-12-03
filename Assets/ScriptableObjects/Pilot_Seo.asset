@@ -20,8 +20,9 @@ MonoBehaviour:
   nativeDescription: "\ubd80\uc0b0 \ud56d\ub9cc\uc758 \uacf5\uc911 \uad6c\uc870\uae30\uc0ac. \uc30d\uacf5\uba85\uae30\ub85c \ub113\uc740 \ud0c4\ub9c9\uc744 \ud3bc\uce5c\ub2e4."
   accent: {r: 1, g: 0.68, b: 0.39, a: 1}
   weapons:
-    muzzleOffset: {x: 0.84, y: 0}
-    shotLaneSpacing: 0.48
+    muzzleOffset: {x: 0.809910774, y: 0.225166664}
+    shotLaneSpacing: 0.280309528
+    shotLaneStagger: 0.0850118995
     moveSpeed: 6.2
     shotInterval: 0.19
     shotLanes: 2

@@ -312,6 +312,7 @@ namespace Brasswind.Editor
                         chargeDamage = 15, chargePierces = false, bombDamage = 82, bombShield = 0.65f,
                         glow = new Color(1f, 0.937f, 0.749f), bombTint = new Color(1f, 0.56f, 0.30f)
                     };
+                PaintedPilotArt.SetGlovePositions(pilot.weapons, index);
                 AssignDefaultCues(pilot, index);
                 AssignWeaponFields(pilot, index);
                 for (var damage = 0; damage < pilot.damageSprites.Length; damage++)

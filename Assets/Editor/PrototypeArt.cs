@@ -19,6 +19,17 @@ namespace Brasswind.Editor
         private static Sprite Save(string name, int width, int height, float pixelsPerUnit, Action<Pixels> render,
             bool smooth = false, int samples = 1)
         {
+            return SaveTexture(name, width, height, pixelsPerUnit, () =>
+            {
+                var pixels = new Pixels(width, height, samples);
+                render(pixels);
+                return pixels.Resolve();
+            }, smooth);
+        }
+
+        private static Sprite SaveTexture(string name, int width, int height, float pixelsPerUnit,
+            Func<Color32[]> render, bool smooth)
+        {
             var path = $"{Root}/{name}.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite != null) return sprite;
@@ -26,13 +37,15 @@ namespace Brasswind.Editor
             Directory.CreateDirectory(Root);
             if (!File.Exists(path))
             {
-                var pixels = new Pixels(width, height, samples);
-                render(pixels);
+                var colors = render();
                 var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-                texture.SetPixels32(pixels.Resolve());
-                texture.Apply();
-                File.WriteAllBytes(path, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
+                try
+                {
+                    texture.SetPixels32(colors);
+                    texture.Apply();
+                    File.WriteAllBytes(path, texture.EncodeToPNG());
+                }
+                finally { UnityEngine.Object.DestroyImmediate(texture); }
             }
 
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);

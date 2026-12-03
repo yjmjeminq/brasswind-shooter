@@ -214,8 +214,9 @@ namespace Brasswind
             world.PlayCue(profile != null ? profile.shotSound : null, 0.38f);
             for (var lane = 0; lane < kit.shotLanes; lane++)
             {
-                var offset = (lane - (kit.shotLanes - 1) * 0.5f) * kit.shotLaneSpacing;
-                world.Fire(muzzle + Vector2.up * offset, Vector2.right, kit.shotSpeed, true, kit.shotDamage, tint: kit.glow);
+                var laneIndex = lane - (kit.shotLanes - 1) * 0.5f;
+                var offset = new Vector2(kit.shotLaneStagger, kit.shotLaneSpacing) * laneIndex;
+                world.Fire(muzzle + offset, Vector2.right, kit.shotSpeed, true, kit.shotDamage, tint: kit.glow);
             }
 
             // 기본 샷과 함께 바깥쪽으로 퍼지는 보조탄을 발사한다.

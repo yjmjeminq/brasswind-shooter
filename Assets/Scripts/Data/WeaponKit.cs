@@ -8,6 +8,8 @@ namespace Brasswind
     {
         public Vector2 muzzleOffset = new(0.84f, 0f);
         [Min(0f)] public float shotLaneSpacing = 0.48f;
+        [Tooltip("위쪽 장갑과 아래쪽 장갑의 가로 위치 차이입니다.")]
+        public float shotLaneStagger;
         [Min(0.1f)] public float moveSpeed = 7.2f;
         [Min(0.04f)] public float shotInterval = 0.14f;
         [Range(1, 3)] public int shotLanes = 1;

@@ -91,6 +91,28 @@ namespace Brasswind.Tests
             }
         }
 
+        [TestCase(0f)]
+        [TestCase(.18f)]
+        public void TwinShotsStartAtTheConfiguredGloves(float stagger)
+        {
+            var data = ScriptableObject.CreateInstance<PilotData>();
+            try
+            {
+                data.weapons = new WeaponKit { shotLanes = 2, spreadPairs = 0,
+                    muzzleOffset = new Vector2(.7f, .1f), shotLaneSpacing = .36f, shotLaneStagger = stagger };
+                pilot.Equip(data);
+                pilot.ResetPosition(new Vector2(-2f, .3f));
+                pilot.Advance(new FlightInput(Vector2.zero, fire: true), .02f, world);
+                Assert.That(world.BulletCount, Is.EqualTo(2));
+                var center = pilot.Position + data.weapons.muzzleOffset;
+                var half = new Vector2(stagger * .5f, .18f);
+                var bullets = root.GetComponentsInChildren<Bullet>();
+                Assert.That(System.Array.Exists(bullets, b => b.Friendly && Vector2.Distance(b.Position, center - half) < .0001f), Is.True);
+                Assert.That(System.Array.Exists(bullets, b => b.Friendly && Vector2.Distance(b.Position, center + half) < .0001f), Is.True);
+            }
+            finally { Object.DestroyImmediate(data); }
+        }
+
         [Test]
         public void HeldFireUsesCooldownAndMovementStaysInsideTheField()
         {

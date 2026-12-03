@@ -5,6 +5,9 @@ namespace Brasswind.Editor
         public static UnityEngine.Sprite PilotFigure(int pilot, int damage, int frame = 0)
         {
             var name = $"pilot_{pilot}_flight_{damage}" + (frame == 0 ? "" : $"_pose_{frame}");
+            if (PaintedPilotArt.HasSource(pilot, false))
+                return SaveTexture(name, PaintedPilotArt.FlightWidth, PaintedPilotArt.FlightHeight,
+                    PaintedPilotArt.FlightPixelsPerUnit, () => PaintedPilotArt.Flight(pilot, damage, frame), true);
             return Save(name, 400, 312, 168f, pixels =>
             {
                 var p = new PilotInk(pixels, 2f);

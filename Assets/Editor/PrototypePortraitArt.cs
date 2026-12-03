@@ -6,7 +6,12 @@ namespace Brasswind.Editor
     {
         public static Sprite Portrait(int pilot, int damage)
         {
-            return Save($"pilot_{pilot}_portrait_{damage}", 432, 520, 200f, pixels =>
+            var name = $"pilot_{pilot}_portrait_{damage}";
+            if (PaintedPilotArt.HasSource(pilot, true))
+                return SaveTexture(name, PaintedPilotArt.PortraitWidth, PaintedPilotArt.PortraitHeight,
+                    200f, () => PaintedPilotArt.Portrait(pilot, damage), true);
+            // 원화가 없는 코드 전용 사본에서도 기본 씬을 열 수 있다.
+            return Save(name, 432, 520, 200f, pixels =>
             {
                 var plate = new PilotInk(pixels, 2f);
                 var yun = pilot == 0;

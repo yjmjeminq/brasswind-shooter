@@ -1,8 +1,8 @@
 # 아침에 할 일
 
-[새 캐릭터 원화](qa/previews/Studio-pilots.png) · [Windows 캐릭터 선택](qa/previews/Studio-pilot-selection.png) · [전신과 손상 3단계](qa/previews/Studio-pilot-equipment.png) · [두 비행사의 차지·폭탄 영상 8.4초](qa/previews/Studio-pilots.mp4) · [서울 철도 보스전](qa/previews/Studio-Yun-railway.png) · [부산 항만 보스전](qa/previews/Studio-Seo-harbor.png) · [주조소 보스전](qa/previews/Studio-Seo-foundry.png)
+[두 비행사의 새 원화](qa/previews/Painted-pilots.png) · [이전·현재 같은 크기 비교](qa/previews/Painted-comparison.png) · [Windows 캐릭터 선택](qa/previews/Painted-pilot-selection.png) · [차지·폭탄 영상 8.4초](qa/previews/Painted-pilots.mp4) · [서울 철도](qa/previews/Painted-Yun-railway.png) · [부산 항만](qa/previews/Painted-Seo-harbor.png) · [주조소](qa/previews/Painted-Seo-foundry.png)
 
-성인 비행사 윤해린(29)과 서미나(32)가 전신으로 날아다닌다. 초상화 6장과 비행 자세 18장에 장비 손상을 3단계로 그렸다. 게임에 들어간 PNG 78장 중 60장은 자체 제작이고, 18장은 출처를 기록한 외부 그래픽이다. 효과음 10개 중 8개를 기본으로 사용하며 2개는 새 씬을 만들 때 쓸 대체음이다.
+윤해린(29세)과 서미나(32세)의 초상화·전신·장비 손상 그림 24장을 반실사 원화로 교체했다. 게임용 PNG 78장 가운데 60장은 이 프로젝트에서 제작했고 18장은 출처를 기록한 외부 그래픽이다. 고해상도 원화 3장은 에디터에 따로 보관한다.
 
 - [ ] [Windows 실행 파일](Builds/Windows/Brasswind.exe)을 열고 `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다. 실행 파일은 같은 폴더의 데이터 파일과 함께 둔다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
@@ -10,7 +10,35 @@
 - [ ] 특정 스테이지를 시험하려면 Play 전에 Hierarchy의 **Shooter Session**에서 **Editor Start Stage**를 1~3으로 지정한다. Windows 실행 파일의 새 게임은 항상 1스테이지에서 시작한다.
 - [ ] 파일럿의 이름·나이·소개는 한국어로 표시된다. 지원하는 한글 글꼴이 없는 PC에서는 영문 소개를 표시한다. 메뉴와 전투 안내는 영문이다. 스테이지 음악 슬롯은 비어 있으며 효과음은 연결되어 있다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨.
 
-## 12월 3일 캐릭터 원화 수정
+## 단계별 완료 현황
+
+| 단계 | 구현 | Unity 검증 | 커밋 |
+|---|---|---|---|
+| 00 | 설치된 2D 템플릿 설정과 별도 Git 초기화 | batchmode 컴파일 통과 | `547c46f` |
+| 01 | 화면 제한 이동과 기본 샷 | 컴파일, EditMode 2개 통과 | `576b89b` |
+| 02 | 부채꼴 보조탄, 차지, 폭탄 | 컴파일, EditMode 3개 통과 | `2e49913` |
+| 03 | 3개 패럴랙스 레이어 | 컴파일, EditMode 4개 통과 | `4437e70` |
+| 04 | 적 이동 3종과 조준탄 | 컴파일, EditMode 7개 통과 | `47079a9` |
+| 05 | 탄·적·이펙트 풀링 | 컴파일, EditMode 8개 통과 | `122a2ce` |
+| 06 | 충돌·피격·무적시간·목숨 | 컴파일, EditMode 10개 통과 | `0d0b994` |
+| 07 | 시간·장소 기반 웨이브 에셋 | 컴파일, EditMode 11개 통과 | `cf1bfe1` |
+| 08 | 3단계 보스 탄막과 데이터 | 컴파일, EditMode 12개 통과 | `868c9fe` |
+| 09 | 3스테이지 진행과 난이도 상승 | 컴파일, EditMode 13개 통과 | `7f26e99` |
+| 10 | 파일럿 2종과 피격 이미지 교체 | 컴파일, EditMode 14개 통과 | `c155c52` |
+| 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
+
+## 12월 3일 반실사 비행사 원화
+
+- **한 일** — 해린의 긴 땋은 머리와 옥색 댕기가 비행 방향 뒤로 흐른다. 겹깃의 짙은 남색 비행복과 비취 장갑을 맞췄다. 미나는 짧은 적갈색 머리 위에 황동 고글을 얹고, 주홍색 구조 재킷과 두 손의 공명기로 실루엣을 구분했다. 초상화 6장과 전신 18장은 같은 인물과 복장을 유지한다. 피격될수록 천과 금속 장비에 그을음과 긁힌 자국이 쌓인다. [원화와 제작 기록](Assets/Editor/PilotMasters/SOURCE.md) · [이전·현재 나란히 보기](qa/previews/Painted-comparison.png)
+- **게임 적용** — 머리끈·옷자락·뒷다리는 바람에 흔들리고 허리 버클은 피격 중심에 고정된다. 해린의 기본탄은 앞 장갑에서, 미나의 기본탄 두 줄은 높이와 전후 위치가 서로 다른 양쪽 장갑에서 출발한다. 전신 18장에서 계산한 발사 좌표와 실제 발광 픽셀 사이의 최대 거리는 0.427픽셀이다. [자세·발사구 측정](Logs/PaintedCrew/pose-geometry.json)
+- **Unity 검증** — Unity 6000.3.27f1 batchmode 컴파일, EditMode 38개, PlayMode 11개, Windows 플레이어 테스트 11개를 통과했다. 완성 씬·프리팹·게임용 그림을 비운 사본에서 메뉴로 생성한 24개 PNG는 출고본과 바이트 단위로 일치했다. 두 캐릭터 에셋의 24개 스프라이트 연결과 임포트 설정을 확인했다. 47×49 전투 HUD에서 장비 손상 단계가 바뀔 때 채널 밝기 차이가 6을 넘는 픽셀은 해린 16·15개, 미나 13·15개였다. [HUD 실측](Logs/PaintedCrew/hud-portraits.json) [컴파일](Logs/PaintedCrew/Compile.log) · [EditMode](Logs/PaintedCrew/EditMode.xml) · [PlayMode](Logs/PaintedCrew/PlayMode.xml) · [Windows 테스트](Logs/PaintedCrew/WindowsTests.xml) · [신규 씬](Logs/PaintedCrew/FreshScene.log) · [Unity 에셋 연결](Logs/PaintedCrew/asset-references.json)
+- **Windows 출격** — 일반 실행 파일에서 키보드 입력으로 두 비행사가 각각 1~3스테이지 보스를 돌파하고 클리어 화면에서 재시작했다. 자동 출격 3회 중 클리어 2회, 게임오버 1회였다. 선택과 보스전 이미지는 1280×720 게임 창에서 캡처했다. 영상은 같은 씬의 촬영용 빌드에서 차지와 폭탄을 30fps, 48kHz 스테레오로 기록한 8.4초 분량이다. [출격 기록과 보스전 캡처](Logs/PaintedCrew/delivery.json) · [영상 검증](Logs/PaintedCrew/final-film/verified.json)
+- **판단과 보류** — 이번 원화 3장에 대해 허용받은 ImageGen 캐시를 사용하고 원본을 프로젝트 안에 보관했다. 선택·HUD·전투에서 얼굴과 실루엣을 확인했다. 물리 키보드 조작감과 스피커 청취는 검증 안 됨. 스테이지 음악 슬롯은 비어 있다.
+- **아침에 직접 확인할 일** — 실행 파일의 1번이 해린, 2번이 미나다. 선택 화면에서 얼굴을 비교하고, 출격 후 Z를 누르면 전신 자세와 장갑 발사구를 확인할 수 있다.
+
+## 이전 웹툰풍 캐릭터 빌드
+
+[당시 캐릭터 원화](qa/previews/Studio-pilots.png) · [당시 Windows 선택 화면](qa/previews/Studio-pilot-selection.png)
 
 - **한 일** — 해린(29)은 높은 포니테일, 청록색 머리핀과 진주빛 겹깃 재킷을 입은 시험비행사로 그렸다. 미나(32)는 짧은 허쉬컷, 일체형 바이저와 살구색 후드 바람막이를 착용한 항만 구조기사로 그렸다. 얼굴 비율, 눈매, 미소와 자세에 맞춰 초상화 6장과 전신 비행 스프라이트 18장을 새로 렌더링했다.
 - **화면 검수** — 첫 렌더를 보고 두 사람의 볼 음영을 옅게 하고 눈의 세로 폭과 앞머리 낱가닥을 조정했다. 에디터는 가는 선을 최종 픽셀의 3배 해상도로 그린 뒤 축소한다. 실제 Windows 파일럿 선택과 보스전 창을 1280×720으로 캡처했다. [캐릭터 선택](qa/previews/Studio-pilot-selection.png) · [서울 보스전](qa/previews/Studio-Yun-railway.png) · [부산 보스전](qa/previews/Studio-Seo-harbor.png)
@@ -42,23 +70,6 @@
 - 새 일반 Windows 프로세스에서 출격 36회, 클리어 35회, 게임오버 1회를 확인했다. 모두 1스테이지로 재시작했다. 선택·전투·결과 화면 360장의 고정 영역 468곳을 대조했다. 출격 검수를 마쳤다. [출격별 화면](Logs/NightRelease/20261202-0052/REVIEW.md) · [검증 시각과 빌드](Logs/NightRelease/20261202-0052/verified.json) · [상태](Logs/NightRelease/20261202-0052/status.json)
 - 출고 파일과 일치하는 소스는 `13f6e567`이다. 마지막 검수 커밋 `b21b6a19`의 새 사본에서 Unity batchmode 컴파일과 EditMode 35개를 아침에 다시 통과했다. [원본 파일 대조](Logs/Overnight/20261201-165427/morning-sources.json) · [컴파일](Logs/Morning-Compile.log) · [EditMode](Logs/Morning-EditMode.xml)
 - 129~141회차의 테스트 플레이어 종료 여부를 확인했다. 마지막 회차에서는 테스트 11개가 통과한 뒤 남은 플레이어 1개를 종료 처리했다. 07:01에 남아 있는 야간 테스트 플레이어는 0개였다. [회차별 종료 기록](Logs/ReviewProcess-Evidence/observed-rounds.jsonl) · [마감 확인](Logs/ReviewProcess-Evidence/terminal.json)
-
-## 단계별 완료 현황
-
-| 단계 | 구현 | Unity 검증 | 커밋 |
-|---|---|---|---|
-| 00 | 설치된 2D 템플릿 설정과 별도 Git 초기화 | batchmode 컴파일 통과 | `547c46f` |
-| 01 | 화면 제한 이동과 기본 샷 | 컴파일, EditMode 2개 통과 | `576b89b` |
-| 02 | 부채꼴 보조탄, 차지, 폭탄 | 컴파일, EditMode 3개 통과 | `2e49913` |
-| 03 | 3개 패럴랙스 레이어 | 컴파일, EditMode 4개 통과 | `4437e70` |
-| 04 | 적 이동 3종과 조준탄 | 컴파일, EditMode 7개 통과 | `47079a9` |
-| 05 | 탄·적·이펙트 풀링 | 컴파일, EditMode 8개 통과 | `122a2ce` |
-| 06 | 충돌·피격·무적시간·목숨 | 컴파일, EditMode 10개 통과 | `0d0b994` |
-| 07 | 시간·장소 기반 웨이브 에셋 | 컴파일, EditMode 11개 통과 | `cf1bfe1` |
-| 08 | 3단계 보스 탄막과 데이터 | 컴파일, EditMode 12개 통과 | `868c9fe` |
-| 09 | 3스테이지 진행과 난이도 상승 | 컴파일, EditMode 13개 통과 | `7f26e99` |
-| 10 | 파일럿 2종과 피격 이미지 교체 | 컴파일, EditMode 14개 통과 | `c155c52` |
-| 11 | HUD·결과 화면·씬 생성 메뉴 | 컴파일, EditMode 16개 통과 | `555dec6` |
 
 <details>
 <summary>추가 구현과 검수 기록</summary>
