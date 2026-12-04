@@ -1,5 +1,7 @@
 # 아침에 할 일
 
+- [ ] 아이폰에서 설치 없이 플레이하려면 Safari로 [게임 열기](https://yjmjeminq.github.io/brasswind-shooter/)를 누른다. 가로로 돌리고 비행사를 골라 **출격**을 누른다. 왼쪽은 드래그 이동, 오른쪽은 차지·폭탄이며 기본탄은 자동 발사된다.
+
 [부산 보스 크기 전후 비교](qa/previews/BossScale-Busan-compare.jpg) · [한강 파수기관](qa/previews/BossScale-HanRiver.png) · [부산 청동 이무기](qa/previews/BossScale-Busan.png) · [일식 천문기](qa/previews/BossScale-Foundry.png)
 
 1280×720에서 보스가 차지하는 가로 폭은 한강 30.0%, 부산 34.5%, 주조소 35.6%다. 부산 사진은 일반 Windows 실행 파일에서 미나로 세 번째 패턴을 상대한 장면이다. 한강·주조소 사진과 부산 전후 비교는 Windows 테스트 플레이어에서 해린으로 두 번째 패턴을 촬영했다.
@@ -32,11 +34,13 @@
 | 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
 | GitHub 공개 | 소스와 Windows ZIP을 공개하고 로그인 없이 받을 수 있게 함 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일 확인. 공개 전환 후 비로그인 Git 접근과 Windows ZIP 전체 다운로드·SHA-256 일치 확인 | [공개 저장소](https://github.com/yjmjeminq/brasswind-shooter) · [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
 | iPhone | 가로 화면, 안전 영역, 멀티터치, 개인 서명용 IPA 공개 | Unity 컴파일, EditMode 47개·PlayMode 13개 통과. Xcode 기기용 ARM64 빌드 성공. 공개 파일을 로그인 없이 다시 받아 SHA-256 대조 | [iPhone 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/ios-1.0-b1) · [iPhone 빌드 기록](#12월-4일-iphone-빌드) |
+| 웹 브라우저 | GitHub Pages에서 설치 없이 터치·키보드 플레이 | Unity 웹 빌드와 모바일 Chromium 공개 주소 테스트 통과 | [지금 플레이](https://yjmjeminq.github.io/brasswind-shooter/) · [검증 기록](#12월-4일-safari-웹-버전) |
 
 ## 12월 4일 Safari 웹 버전
 
 - **한 일** — 기존 Unity 씬과 두 비행사·세 전장을 WebAssembly로 빌드했다. 터치 기기는 왼쪽 드래그·자동 사격·차지·폭탄을 쓰고 PC 브라우저는 키보드를 사용한다. 세로로 돌리면 전투를 일시정지한다. 브라우저용 도현체와 배포용 라이선스를 묶었다. [글꼴 출처](Assets/ThirdParty/DoHyeon/LICENSE_SOURCE.txt)
 - **검증 결과** — Unity batchmode 컴파일, EditMode 47개와 PlayMode 13개를 통과했다. 로컬 HTTP로 실제 웹 빌드를 열고 Chromium 터치 에뮬레이션에서 비행사 변경·출격·충전·폭탄·일시정지·재개·회전 일시정지를 확인했다.
+- **화면 수정** — 가로·세로 캡처를 보고 세로 안내에서 비행사의 얼굴이 보이도록 배경 위치를 옮겼다. 글꼴에 없던 구분점은 슬래시로 바꿨다.
 - **직접 빌드할 때** — Unity 6000.3.27f1의 Web Build Support를 설치한 환경에서 **Tools > Shooter > Build Browser Game**을 실행하면 `Builds/Web`에 정적 호스팅용 결과가 생긴다.
 - **실기기** — 실제 아이폰의 성능·스피커 출력은 검증 안 됨.
 

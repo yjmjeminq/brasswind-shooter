@@ -26,7 +26,7 @@ namespace Brasswind
             var font = native ? characterFont : null;
             Label(new Rect(x, 34, 370, 33), "BRASSWIND  /  YARD PATROL", 21, Text, bold: true);
 
-            var identity = native ? $"{pilot.displayName}    ·    {pilot.age}세" : $"Age {pilot.age}";
+            var identity = native ? $"{pilot.displayName}    /    {pilot.age}세" : $"Age {pilot.age}";
             Label(new Rect(x + 2, 164, 362, 32), identity, 20, Text, font: font);
             Label(new Rect(x - 3, 192, 391, 96), native ? pilot.nativeName : pilot.displayName,
                 native ? 71 : 54, Text, bold: true, font: font);
@@ -37,8 +37,8 @@ namespace Brasswind
                 17, Text, TextAnchor.UpperLeft, wrap: true, font: font);
 
             var kit = pilot.weapons;
-            var shot = kit.shotLanes == 1 ? (native ? "집중 사격 · 좁은 부채꼴" : "Narrow spread")
-                : (native ? "쌍열 사격 · 넓은 부채꼴" : "Twin wide spread");
+            var shot = kit.shotLanes == 1 ? (native ? "집중 사격 / 좁은 부채꼴" : "Narrow spread")
+                : (native ? "쌍열 사격 / 넓은 부채꼴" : "Twin wide spread");
             var charge = kit.chargePierces ? (native ? "관통 광창" : "Piercing lance")
                 : (native ? "분산 탄막" : "Scatter burst");
             var bomb = kit.bombDamage > 60 ? (native ? "고출력 폭발" : "High damage")
