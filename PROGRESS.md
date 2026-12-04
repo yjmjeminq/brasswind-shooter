@@ -33,6 +33,13 @@
 | GitHub 공개 | 소스와 Windows ZIP을 공개하고 로그인 없이 받을 수 있게 함 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일 확인. 공개 전환 후 비로그인 Git 접근과 Windows ZIP 전체 다운로드·SHA-256 일치 확인 | [공개 저장소](https://github.com/yjmjeminq/brasswind-shooter) · [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
 | iPhone | 가로 화면, 안전 영역, 멀티터치, 개인 서명용 IPA 공개 | Unity 컴파일, EditMode 47개·PlayMode 13개 통과. Xcode 기기용 ARM64 빌드 성공. 공개 파일을 로그인 없이 다시 받아 SHA-256 대조 | [iPhone 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/ios-1.0-b1) · [iPhone 빌드 기록](#12월-4일-iphone-빌드) |
 
+## 12월 4일 Safari 웹 버전
+
+- **한 일** — 기존 Unity 씬과 두 비행사·세 전장을 WebAssembly로 빌드했다. 터치 기기는 왼쪽 드래그·자동 사격·차지·폭탄을 쓰고 PC 브라우저는 키보드를 사용한다. 세로로 돌리면 전투를 일시정지한다. 브라우저용 도현체와 배포용 라이선스를 묶었다. [글꼴 출처](Assets/ThirdParty/DoHyeon/LICENSE_SOURCE.txt)
+- **검증 결과** — Unity batchmode 컴파일, EditMode 47개와 PlayMode 13개를 통과했다. 로컬 HTTP로 실제 웹 빌드를 열고 Chromium 터치 에뮬레이션에서 비행사 변경·출격·충전·폭탄·일시정지·재개·회전 일시정지를 확인했다.
+- **직접 빌드할 때** — Unity 6000.3.27f1의 Web Build Support를 설치한 환경에서 **Tools > Shooter > Build Browser Game**을 실행하면 `Builds/Web`에 정적 호스팅용 결과가 생긴다.
+- **실기기** — 실제 아이폰의 성능·스피커 출력은 검증 안 됨.
+
 ## 12월 4일 iPhone 빌드
 
 - **한 일** — iPhone에서는 자동 사격한다. 왼쪽을 누른 자리에서 드래그해 이동하고 오른쪽 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. 오른쪽 위 일시정지 버튼으로 전투를 멈춘다. 비행사 선택·출격·재시작·재개도 터치할 수 있다. 가로 양방향을 지원하며 카메라와 터치 조작은 같은 안전 영역을 사용한다.

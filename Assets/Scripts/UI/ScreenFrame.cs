@@ -9,7 +9,14 @@ namespace Brasswind
         public const float Height = 720f;
         private Camera view;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern int BrasswindPrimaryTouch();
+
+        public static bool Phone { get; } = BrasswindPrimaryTouch() != 0;
+#else
         public static bool Phone => Application.platform == RuntimePlatform.IPhonePlayer;
+#endif
         public static Rect Current
         {
             get

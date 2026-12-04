@@ -93,6 +93,14 @@ namespace Brasswind
         {
             if (ScreenFrame.Phone)
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // 브라우저가 세로 안내를 띄우면 보이지 않는 곳에서 전투가 진행되지 않게 한다.
+                if (Screen.height > Screen.width)
+                {
+                    if (State == RunState.Playing && !Paused) OnApplicationPause(true);
+                    return;
+                }
+#endif
                 TouchControls.Read(State == RunState.Playing && !Paused);
                 AdvanceTouch(Time.deltaTime);
                 return;
@@ -130,6 +138,13 @@ namespace Brasswind
             if (TouchControls.ChargeCanceled) pilot.CancelCharge();
             Advance(flying ? TouchControls.Flight : default, delta);
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) OnApplicationPause(true);
+        }
+#endif
 
         private void OnApplicationPause(bool backgrounded)
         {

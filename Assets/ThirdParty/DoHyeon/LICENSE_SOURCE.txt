@@ -1,0 +1,6 @@
+Do Hyeon Regular
+Copyright 2018 The Do Hyeon Project Authors
+SIL Open Font License 1.1
+https://github.com/google/fonts/tree/1fe07bb1588837d35fbff38e1f3c2b18761ec72e/ofl/dohyeon
+https://raw.githubusercontent.com/google/fonts/1fe07bb1588837d35fbff38e1f3c2b18761ec72e/ofl/dohyeon/OFL.txt
+DoHyeon-Regular.ttf SHA-256 35644be7f28e0a68a447b1f7af351dcde5674b870f24f7b5f43e26d00b4ab653

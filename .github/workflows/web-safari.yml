@@ -1,0 +1,64 @@
+name: Test public game in iPhone Safari
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 16
+    steps:
+      - name: Check out the Safari test from this revision
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git sparse-checkout init --cone
+          git sparse-checkout set qa/Safari
+          git fetch --quiet --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Open the public game on an iPhone simulator
+        run: |
+          set -euo pipefail
+          uid="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; rows=[(r,x) for r,xs in d.items() for x in xs if ".iOS-18-" in r and x["name"]=="iPhone 16"]; rows.sort(key=lambda pair:("18-5" not in pair[0],pair[0])); print(rows[0][1]["udid"])')"
+          echo "SIMULATOR_ID=$uid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$uid"
+          xcrun simctl bootstatus "$uid" -b
+          xcrun simctl openurl "$uid" 'https://yjmjeminq.github.io/brasswind-shooter/'
+
+      - name: Select a pilot, launch and pause in Safari
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if xcodebuild test -project qa/Safari/SafariCheck.xcodeproj -scheme SafariFlow \
+               -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -parallel-testing-enabled NO \
+               -derivedDataPath "$RUNNER_TEMP/BrasswindSafariDerived" -resultBundlePath "$RUNNER_TEMP/BrasswindSafari.xcresult" \
+               > "$RUNNER_TEMP/BrasswindSafari.log" 2>&1; then
+            grep -E 'BRASSWIND_SAFARI|Executed [0-9]+ tests?|TEST SUCCEEDED' "$RUNNER_TEMP/BrasswindSafari.log" | tail -20
+          else
+            grep -Ei 'BRASSWIND_SAFARI|error:|failed|could not|test case' "$RUNNER_TEMP/BrasswindSafari.log" | tail -35 || true
+            tail -35 "$RUNNER_TEMP/BrasswindSafari.log"
+            exit 1
+          fi
+
+      - name: Record Safari screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/BrasswindSafari.xcresult"
+          [[ -d "$bundle" ]] || exit 0
+          frames="$RUNNER_TEMP/SafariFrames"
+          xcrun xcresulttool export attachments --path "$bundle" --output-path "$frames"
+          python3 - "$frames" <<'PY'
+          import base64, hashlib, pathlib, subprocess, sys, textwrap
+          directory=pathlib.Path(sys.argv[1])
+          for n,image in enumerate(sorted(directory.rglob("*.png"))[:6]):
+              dest=directory/("preview-"+str(n)+".jpg")
+              subprocess.run(["sips","-Z","1050","-s","format","jpeg","-s","formatOptions","73",str(image),"--out",str(dest)],stdout=subprocess.DEVNULL,check=True)
+              data=dest.read_bytes()
+              print("BRASSWIND_FRAME",n,image.name,hashlib.sha256(data).hexdigest())
+              for part in textwrap.wrap(base64.b64encode(data).decode(),2200):
+                  print("BRASSWIND_JPEG",n,part)
+          PY
