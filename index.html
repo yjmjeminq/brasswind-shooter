@@ -26,7 +26,7 @@
     button { padding: 12px 22px; border: 0; margin-top: 10px; color: #132029; background: #ffc275; font: inherit; cursor: pointer }
     #rotate { display: none }
     @media (orientation: portrait) and (pointer: coarse) {
-      #rotate { display: grid; background-position: 58% center }
+      #rotate { display: grid; background-position: 84% center }
       #rotate strong { font-size: clamp(24px, 7vw, 42px) }
     }
   </style>
@@ -69,9 +69,9 @@
     loader.onerror = () => failed("게임 로더를 내려받을 수 없습니다.");
     loader.onload = () => {
       createUnityInstance(canvas, {
-        dataUrl: "Build/c800acf47e2e8f475d23c9508d176431.data.unityweb",
+        dataUrl: "Build/246be6b724db7a050df7fa393454fac4.data.unityweb",
         frameworkUrl: "Build/fb6dd69ba62f1ade280ffa632667c6f2.framework.js.unityweb",
-        codeUrl: "Build/f7e25ef185f4f163b4bb12a92ca7e197.wasm.unityweb",
+        codeUrl: "Build/6fb066ee9fe4326044813cfa192f09a8.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Brasswind",
         productName: "Brasswind Yard Patrol",
