@@ -1,0 +1,149 @@
+{
+  "sha256": "282f315cb4d57c16b903e973d63e7d7206d01217447a24a1c0a7ebee44a982a9",
+  "bytes": 37110388,
+  "entries": 40,
+  "app": "Payload/Brasswind.app/",
+  "bundle": "com.yjmjeminq.brasswindshooter",
+  "display_name": "Brasswind",
+  "version": "1.0",
+  "build": "1",
+  "platform": "iphoneos",
+  "minimum": "15.0",
+  "device_family": [
+    1
+  ],
+  "orientations": [
+    "UIInterfaceOrientationLandscapeRight",
+    "UIInterfaceOrientationLandscapeLeft"
+  ],
+  "xcode": "1640",
+  "xcode_build": "16F6",
+  "sdk": "iphoneos18.5",
+  "executable": {
+    "architecture": "arm64",
+    "platform": "iOS",
+    "minimum": [
+      15,
+      0,
+      0
+    ],
+    "type": 2
+  },
+  "framework": {
+    "architecture": "arm64",
+    "platform": "iOS",
+    "minimum": [
+      15,
+      0,
+      0
+    ],
+    "type": 6
+  },
+  "asset_locations": {
+    "globalgamemanagers": "Payload/Brasswind.app/Data/globalgamemanagers",
+    "level0": "Payload/Brasswind.app/Data/level0",
+    "global-metadata.dat": "Payload/Brasswind.app/Data/Managed/Metadata/global-metadata.dat",
+    "sharedassets0.assets": "Payload/Brasswind.app/Data/sharedassets0.assets",
+    "Assets.car": "Payload/Brasswind.app/Assets.car"
+  },
+  "profile_embedded": false,
+  "run": "https://github.com/yjmjeminq/brasswind-shooter/actions/runs/47291722529",
+  "commit": "44a6f405bfb8a54efb7b05b6d4b656bc5179b1f8",
+  "download": "https://github.com/yjmjeminq/brasswind-shooter/releases/download/ios-1.0-b1/Brasswind-iPhone-unsigned.ipa",
+  "anonymous_download_verified": true,
+  "unity": "6000.3.27f1",
+  "tests": {
+    "EditMode": {
+      "passed": 47,
+      "failed": 0,
+      "cases": [
+        "Brasswind.Tests.AudioAssetTests.ImportedCombatCuesDecodeToAnAudibleWaveform(\"Assets/ThirdParty/GurumJoseon\",2)",
+        "Brasswind.Tests.AudioAssetTests.ImportedCombatCuesDecodeToAnAudibleWaveform(\"Assets/ThirdParty/KenneySciFi\",8)",
+        "Brasswind.Tests.BackdropTests.LongFrameWrapsTheScrollOffset",
+        "Brasswind.Tests.BackdropTests.TilesCoverTheViewportAtEveryOffsetWithAnOffCenterPivot(12,9,1.0f)",
+        "Brasswind.Tests.BackdropTests.TilesCoverTheViewportAtEveryOffsetWithAnOffCenterPivot(16,9,1.0f)",
+        "Brasswind.Tests.BackdropTests.TilesCoverTheViewportAtEveryOffsetWithAnOffCenterPivot(32,9,2.0f)",
+        "Brasswind.Tests.BossTests.ChangingPatternsPreservesTheFlightArcAndReuseRestartsIt",
+        "Brasswind.Tests.BossTests.ConfiguredBossUsesThreeHealthPhasesAndFiresDifferentPatterns",
+        "Brasswind.Tests.BossTests.SplitVolleyAnnouncesBothLaunchPositionsAndClearsSignalsOnReuse",
+        "Brasswind.Tests.EnemyTests.ClockworkButterflyShootsFromItsHubAcrossWingPoses",
+        "Brasswind.Tests.EnemyTests.EachMovementPatternMovesAsAuthoredAndFiresAtTheTarget(Sentry)",
+        "Brasswind.Tests.EnemyTests.EachMovementPatternMovesAsAuthoredAndFiresAtTheTarget(Sine)",
+        "Brasswind.Tests.EnemyTests.EachMovementPatternMovesAsAuthoredAndFiresAtTheTarget(Straight)",
+        "Brasswind.Tests.FlightTests.ChargeAndBombArtworkFollowThePilotAndClearWhenCombatEnds(\"Seo\")",
+        "Brasswind.Tests.FlightTests.ChargeAndBombArtworkFollowThePilotAndClearWhenCombatEnds(\"Yun\")",
+        "Brasswind.Tests.FlightTests.DamagedEngineEmitsSteamAndANewRunPurgesThePlume",
+        "Brasswind.Tests.FlightTests.EntireCraftStaysInsideVisiblePlayAreaAtEveryCorner(\"Seo\")",
+        "Brasswind.Tests.FlightTests.EntireCraftStaysInsideVisiblePlayAreaAtEveryCorner(\"Yun\")",
+        "Brasswind.Tests.FlightTests.HeldFireUsesCooldownAndMovementStaysInsideTheField",
+        "Brasswind.Tests.FlightTests.OnlyFullChargeFiresOnReleaseAndBombSweepsHostileProjectiles",
+        "Brasswind.Tests.FlightTests.ReplacementSpriteFitsOnTheFirstSpawnOrDamageFrame(False)",
+        "Brasswind.Tests.FlightTests.ReplacementSpriteFitsOnTheFirstSpawnOrDamageFrame(True)",
+        "Brasswind.Tests.FlightTests.TwinShotsStartAtTheConfiguredGloves(0.0f)",
+        "Brasswind.Tests.FlightTests.TwinShotsStartAtTheConfiguredGloves(0.18f)",
+        "Brasswind.Tests.HitTests.AHitConsumesOneLifeThenGrantsBriefInvulnerability",
+        "Brasswind.Tests.HitTests.CapsuleSweepUsesTheFirstSideOrEndContact",
+        "Brasswind.Tests.HitTests.SweptHitDetectsCrossingEvenWhenNeitherEndpointOverlaps",
+        "Brasswind.Tests.PilotDataTests.DamageIndexSaturatesAndEmptySlotsFallBack",
+        "Brasswind.Tests.PilotDataTests.FlyingPoseFollowsDamageAndPreservesAReplacedInspectorSprite",
+        "Brasswind.Tests.PlayfieldTests.ClampingKeepsTheHitboxWithinTheField",
+        "Brasswind.Tests.PoolTests.RecycledBulletStartsWithFreshAllegianceAndPosition",
+        "Brasswind.Tests.PrototypeSceneTests.BossMechanismLoopsAndReturnsToItsOpeningPoseWhenReused(1)",
+        "Brasswind.Tests.PrototypeSceneTests.BossMechanismLoopsAndReturnsToItsOpeningPoseWhenReused(2)",
+        "Brasswind.Tests.PrototypeSceneTests.BossMechanismLoopsAndReturnsToItsOpeningPoseWhenReused(3)",
+        "Brasswind.Tests.PrototypeSceneTests.BuilderSceneHasTwoPilotsAndThreeIncreasingStagesWithValidReferences",
+        "Brasswind.Tests.PrototypeSceneTests.DefaultExplosionFramesKeepTheWholeCanvasAndTheSamePivot",
+        "Brasswind.Tests.PrototypeSceneTests.MechanicalButterflyFlapsAndRestartsAtItsFirstFrameWhenReused",
+        "Brasswind.Tests.PrototypeSceneTests.StagedHullFitsTheArenaAndItsPortsMatchTheSplitVolley(1,0.29f,-0.51f)",
+        "Brasswind.Tests.PrototypeSceneTests.StagedHullFitsTheArenaAndItsPortsMatchTheSplitVolley(2,0.32f,0.0f)",
+        "Brasswind.Tests.PrototypeSceneTests.StagedHullFitsTheArenaAndItsPortsMatchTheSplitVolley(3,0.35f,0.046f)",
+        "Brasswind.Tests.PrototypeSceneTests.WideAndTallDisplaysPreserveThePlayfieldAspect",
+        "Brasswind.Tests.StageTests.ThreeBossClearsAdvanceInOrderAndKeepTheScore",
+        "Brasswind.Tests.TouchFlightTests.CanceledChargeAndPauseDoNotLeakIntoTheNextMenu",
+        "Brasswind.Tests.TouchFlightTests.LandscapeSafeAreaMapsToTheSameCameraHudAndTouchCoordinates(1334,750,0,0)",
+        "Brasswind.Tests.TouchFlightTests.LandscapeSafeAreaMapsToTheSameCameraHudAndTouchCoordinates(2796,1290,159,63)",
+        "Brasswind.Tests.TouchFlightTests.MoveChargeAndBombWorkTogetherWithoutSwitchingFingers",
+        "Brasswind.Tests.WaveTests.TimetableHandlesUnsortedEntriesAndSpawnsAllCrossedTimestamps"
+      ]
+    },
+    "PlayMode": {
+      "passed": 13,
+      "failed": 0,
+      "cases": [
+        "Brasswind.Tests.FlightPlayTests.BothPilotsCanClearAllStagesUsingMovementAndWeapons",
+        "Brasswind.Tests.FlightPlayTests.BurstSparksFreezeWithTheExplosionAndResetWhenReused",
+        "Brasswind.Tests.FlightPlayTests.DamageBlinkExpiresAfterTheBossFalls",
+        "Brasswind.Tests.FlightPlayTests.DamagedPilotSteamFreezesInThePauseMenu",
+        "Brasswind.Tests.FlightPlayTests.IdleRunLosesAllLivesAndCanRestart",
+        "Brasswind.Tests.FlightPlayTests.InspectorCanStartAtThirdStage",
+        "Brasswind.Tests.FlightPlayTests.LastHitPlaysItsBurstAndClearsThePilotsChargeAndSteam",
+        "Brasswind.Tests.FlightPlayTests.StageBossesFitTheViewportAfterEntry",
+        "Brasswind.Tests.MixerPlayTests.BombingEightEnemiesKeepsTheStereoMixWithinFullScale",
+        "Brasswind.Tests.MixerPlayTests.EmptyCueStaysSilentAndPilotShotReachesTheListener",
+        "Brasswind.Tests.MixerPlayTests.PausedCombatCuesResumeAndAreDiscardedOnPilotSelection",
+        "Brasswind.Tests.RestartPlayTests.AlternatingPilotsReuseTheSameObjectsAcrossTwelveSorties",
+        "Brasswind.Tests.TouchFlightPlayTests.TouchFlightDrivesBothPilotsWeaponsAndPause"
+      ]
+    },
+    "WindowsTouchHudPreview": {
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        "Brasswind.Tests.IPhoneHudReview.MobileRosterLaunchFlightAndResumeThroughTheHud"
+      ]
+    },
+    "PublishEditMode": {
+      "passed": 47,
+      "failed": 0
+    }
+  },
+  "device_tested": false,
+  "hud_preview": {
+    "runtime": "Windows Unity test player with simulated iPhone layout and injected touch events",
+    "size": [
+      1400,
+      650
+    ],
+    "image": "previews/iPhone-Hud-DesktopPreview.jpg"
+  }
+}

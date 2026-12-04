@@ -4,6 +4,7 @@
 
 1280×720에서 보스가 차지하는 가로 폭은 한강 30.0%, 부산 34.5%, 주조소 35.6%다. 부산 사진은 일반 Windows 실행 파일에서 미나로 세 번째 패턴을 상대한 장면이다. 한강·주조소 사진과 부산 전후 비교는 Windows 테스트 플레이어에서 해린으로 두 번째 패턴을 촬영했다.
 
+- [ ] iPhone에서 플레이하려면 [iPhone IPA](https://github.com/yjmjeminq/brasswind-shooter/releases/download/ios-1.0-b1/Brasswind-iPhone-unsigned.ipa)를 받아 본인 기기에 유효한 Apple 개발 서명과 프로비저닝 프로파일을 적용한다. iOS 15.0 이상, 가로 화면용이다. 비행사를 탭해 출격하면 자동 사격한다. 왼쪽 드래그로 이동하고 오른쪽에서 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. 실기기 설치·조작감·스피커 출력은 검증 안 됨. [Apple 기기 서명 안내](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices#Set-up-code-signing-for-physical-devices)
 - [ ] GitHub에서 받으려면 [Windows x64 ZIP](https://github.com/yjmjeminq/brasswind-shooter/releases/download/windows-113bbbe/Brasswind-Windows-x64-113bbbe.zip)의 압축을 풀고 `Brasswind.exe`를 연다. 개발 PC에서는 [로컬 실행 파일](Builds/Windows/Brasswind.exe)을 바로 열 수 있다. `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
@@ -30,13 +31,15 @@
 | 전투 화면 개편 | 새 전장 세 곳, 기계 적·보스, 발사 예고와 한국어 계기판 | 컴파일·씬 생성, EditMode 39개, PlayMode 11개, Windows 플레이어 11개 통과 | [실제 화면 및 검증 기록](#12월-3일-전투-화면-개편) |
 | 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
 | GitHub 공개 | 소스와 Windows ZIP을 공개하고 로그인 없이 받을 수 있게 함 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일 확인. 공개 전환 후 비로그인 Git 접근과 Windows ZIP 전체 다운로드·SHA-256 일치 확인 | [공개 저장소](https://github.com/yjmjeminq/brasswind-shooter) · [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
-| iPhone | 가로 화면, 안전 영역, 멀티터치, iOS 기기용 Xcode 내보내기 | Unity 컴파일, EditMode 47개·PlayMode 13개 통과, 기기용 Xcode 프로젝트 생성 | [iPhone 빌드 기록](#12월-4일-iphone-빌드) |
+| iPhone | 가로 화면, 안전 영역, 멀티터치, 개인 서명용 IPA 공개 | Unity 컴파일, EditMode 47개·PlayMode 13개 통과. Xcode 기기용 ARM64 빌드 성공. 공개 파일을 로그인 없이 다시 받아 SHA-256 대조 | [iPhone 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/ios-1.0-b1) · [iPhone 빌드 기록](#12월-4일-iphone-빌드) |
 
 ## 12월 4일 iPhone 빌드
 
 - **한 일** — iPhone에서는 자동 사격한다. 왼쪽을 누른 자리에서 드래그해 이동하고 오른쪽 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. 오른쪽 위 일시정지 버튼으로 전투를 멈춘다. 비행사 선택·출격·재시작·재개도 터치할 수 있다. 가로 양방향을 지원하며 카메라와 터치 조작은 같은 안전 영역을 사용한다.
-- **Unity 검증** — Unity 6000.3.27f1에서 컴파일했다. 좌표 변환, 손가락별 이동·차지·폭탄, 취소와 메뉴 탭을 포함한 EditMode 47개를 통과했다. 두 비행사의 터치 입력을 게임 세션에 넣어 무기와 일시정지를 확인하는 검사를 포함해 PlayMode 13개를 통과했다. 별도 사본에서 ARM64 기기용 Xcode 프로젝트, 게임 씬, 한강 출격 원화에서 만든 앱 아이콘과 가로 방향 설정을 확인했다. [EditMode 결과](Logs/IPhone/EditMode.xml) · [PlayMode 결과](Logs/IPhone/PlayMode.xml)
-- **실패·보류** — Apple 서명 인증서와 프로비저닝 프로파일이 설정되지 않아 개인 서명용 IPA를 대상으로 한다. iPhone 실기기 설치와 터치 감각, 스피커 출력은 검증 안 됨.
+- **Unity 검증** — Unity 6000.3.27f1에서 컴파일했다. 좌표 변환, 손가락별 이동·차지·폭탄, 취소와 메뉴 탭을 포함한 EditMode 47개를 통과했다. 두 비행사의 터치 입력을 게임 세션에 넣어 무기와 일시정지를 확인하는 검사를 포함해 PlayMode 13개를 통과했다. 별도 사본에서 ARM64 기기용 Xcode 프로젝트, 게임 씬, 한강 출격 원화에서 만든 앱 아이콘과 가로 방향 설정을 확인했다. 공개 시점에 batchmode 컴파일과 EditMode 47개를 다시 통과했다. [IPA 검사와 테스트 기록](qa/iPhone-1.0-b1.json)
+- **IPA 검증** — 게임 커밋 `44a6f40`을 macOS의 Xcode로 빌드했다. 공개 파일은 37,110,388바이트다. 로그인 없이 다시 내려받아 SHA-256이 로컬 IPA와 일치하는지 확인했다. ZIP 항목 전체의 CRC, 앱과 UnityFramework의 ARM64 기기용 Mach-O, iPhone 전용·양방향 가로·최소 iOS 15.0 설정, 첫 게임 씬과 IL2CPP 메타데이터, 아이콘을 검사했다. SHA-256은 `282f315cb4d57c16b903e973d63e7d7206d01217447a24a1c0a7ebee44a982a9`이다. [Mac 빌드 기록](https://github.com/yjmjeminq/brasswind-shooter/actions/runs/47291722529) · [GitHub 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/ios-1.0-b1)
+- **터치 화면 검수** — Windows 테스트 플레이어에 가로 1400×650과 모의 안전 영역을 적용했다. 터치 좌표로 두 번째 비행사를 골라 출격하고 이동·충전 뒤 일시정지와 재개까지 확인했다. [전투 화면](qa/previews/iPhone-Hud-DesktopPreview.jpg)
+- **실패·보류** — 개인 서명용으로 빌드했다. 실제 설치에는 기기에 유효한 Apple 서명과 프로비저닝 프로파일이 필요하다. iPhone 실기기 설치와 터치 감각, 스피커 출력은 검증 안 됨.
 - **직접 빌드할 때** — Unity에서 **Tools > Shooter > Export iPhone Xcode Project**를 실행한다. 출력은 `Builds/iOS/Xcode`이며 번들 ID는 `com.yjmjeminq.brasswindshooter`다.
 
 ## 12월 3일 보스 크기 조정
