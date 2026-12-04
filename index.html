@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Brasswind · 한강 철도 순찰대</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #070d11; color: #f6f1e5 }
+    body { font-family: system-ui, -apple-system, sans-serif; overscroll-behavior: none }
+    main { position: fixed; inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
+    canvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none; -webkit-touch-callout: none }
+    .cover { position: absolute; inset: 0; display: grid; align-items: end; background: linear-gradient(0deg, #0b1520 0%, #0b1520aa 35%, transparent 80%), url(launch.jpg) center / cover }
+    [hidden] { display: none !important }
+    .card { margin: clamp(20px, 6vmin, 80px); max-width: 460px }
+    h1 { margin: 0; font: 800 clamp(32px, 9vmin, 90px)/1 system-ui, sans-serif; letter-spacing: -.045em }
+    p { margin: .8em 0; line-height: 1.5; font-size: clamp(14px, 2.2vmin, 20px) }
+    progress { appearance: none; display: block; width: min(58vw, 370px); height: 4px; border: 0; color: #ffc275; background: #52616a }
+    progress::-webkit-progress-bar { background: #52616a }
+    progress::-webkit-progress-value { background: #ffc275 }
+    progress::-moz-progress-bar { background: #ffc275 }
+    button { padding: 12px 22px; border: 0; margin-top: 10px; color: #132029; background: #ffc275; font: inherit; cursor: pointer }
+    #rotate { display: none }
+    @media (orientation: portrait) and (pointer: coarse) {
+      #rotate { display: grid; background-position: 58% center }
+      #rotate strong { font-size: clamp(24px, 7vw, 42px) }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="1280" height="720" tabindex="0" aria-label="브라스윈드 가로 스크롤 슈팅 게임"></canvas>
+    <section id="boot" class="cover">
+      <div class="card">
+        <h1>BRASSWIND</h1>
+        <p id="status" role="status">게임을 불러오는 중…</p>
+        <progress id="progress" value="0" max="1" aria-label="게임 로딩"></progress>
+        <button id="retry" type="button" hidden>다시 시도</button>
+      </div>
+    </section>
+    <aside id="rotate" class="cover" aria-label="화면 방향">
+      <div class="card"><strong>가로로 돌려 주세요</strong><p>가로 화면에서 비행사를 골라 출격하세요.</p></div>
+    </aside>
+  </main>
+  <script>
+    const canvas = document.getElementById("game");
+    const boot = document.getElementById("boot");
+    const statusText = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const retry = document.getElementById("retry");
+    retry.addEventListener("click", () => location.reload());
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+
+    function failed(detail) {
+      console.error(detail);
+      document.documentElement.dataset.player = "failed";
+      boot.hidden = false;
+      statusText.textContent = "게임을 열 수 없습니다. 연결을 확인하고 최신 Safari 또는 Chrome에서 다시 시도해 주세요.";
+      progress.hidden = true;
+      retry.hidden = false;
+    }
+
+    const loader = document.createElement("script");
+    loader.src = "Build/4218b551e840d90209c0d34c48f7025f.loader.js";
+    loader.onerror = () => failed("게임 로더를 내려받을 수 없습니다.");
+    loader.onload = () => {
+      createUnityInstance(canvas, {
+        dataUrl: "Build/c800acf47e2e8f475d23c9508d176431.data.unityweb",
+        frameworkUrl: "Build/fb6dd69ba62f1ade280ffa632667c6f2.framework.js.unityweb",
+        codeUrl: "Build/f7e25ef185f4f163b4bb12a92ca7e197.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Brasswind",
+        productName: "Brasswind Yard Patrol",
+        productVersion: "1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      }, value => { progress.value = value; }).then(() => {
+        document.documentElement.dataset.player = "ready";
+        boot.hidden = true;
+        canvas.focus({ preventScroll: true });
+      }).catch(failed);
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>
