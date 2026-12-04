@@ -1,12 +1,12 @@
 # 아침에 할 일
 
-- [ ] 아이폰에서 설치 없이 플레이하려면 Safari로 [게임 열기](https://yjmjeminq.github.io/brasswind-shooter/)를 누른다. 가로로 돌리고 비행사를 골라 **출격**을 누른다. 왼쪽은 드래그 이동, 오른쪽은 차지·폭탄이며 기본탄은 자동 발사된다.
+- [ ] 아이폰에 설치하려면 PC에서 [Brasswind IPA 파일](https://github.com/yjmjeminq/brasswind-shooter/releases/download/ios-1.0-b1/Brasswind-iPhone-unsigned.ipa)을 받는다. iLoader에서 본인 Apple 계정으로 로그인하고 USB로 연결한 아이폰을 선택한다. **IPA 가져오기**로 `Brasswind-iPhone-unsigned.ipa`를 고르면 iLoader가 서명하고 설치한다. [iLoader 공식 안내](https://github.com/nab138/iloader#how-to-use)
 
 [부산 보스 크기 전후 비교](qa/previews/BossScale-Busan-compare.jpg) · [한강 파수기관](qa/previews/BossScale-HanRiver.png) · [부산 청동 이무기](qa/previews/BossScale-Busan.png) · [일식 천문기](qa/previews/BossScale-Foundry.png)
 
 1280×720에서 보스가 차지하는 가로 폭은 한강 30.0%, 부산 34.5%, 주조소 35.6%다. 부산 사진은 일반 Windows 실행 파일에서 미나로 세 번째 패턴을 상대한 장면이다. 한강·주조소 사진과 부산 전후 비교는 Windows 테스트 플레이어에서 해린으로 두 번째 패턴을 촬영했다.
 
-- [ ] iPhone에서 플레이하려면 [iPhone IPA](https://github.com/yjmjeminq/brasswind-shooter/releases/download/ios-1.0-b1/Brasswind-iPhone-unsigned.ipa)를 받아 본인 기기에 유효한 Apple 개발 서명과 프로비저닝 프로파일을 적용한다. iOS 15.0 이상, 가로 화면용이다. 비행사를 탭해 출격하면 자동 사격한다. 왼쪽 드래그로 이동하고 오른쪽에서 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. 실기기 설치·조작감·스피커 출력은 검증 안 됨. [Apple 기기 서명 안내](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices#Set-up-code-signing-for-physical-devices)
+- [ ] 설치한 **Brasswind**를 연다. iOS 15.0 이상, 가로 화면용이다. 비행사를 탭해 출격하면 자동 사격한다. 왼쪽 드래그로 이동하고 오른쪽에서 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. iLoader를 통한 실기기 설치·조작감·스피커 출력은 검증 안 됨.
 - [ ] GitHub에서 받으려면 [Windows x64 ZIP](https://github.com/yjmjeminq/brasswind-shooter/releases/download/windows-113bbbe/Brasswind-Windows-x64-113bbbe.zip)의 압축을 풀고 `Brasswind.exe`를 연다. 개발 PC에서는 [로컬 실행 파일](Builds/Windows/Brasswind.exe)을 바로 열 수 있다. `1` / `2` 또는 좌우 방향키로 파일럿을 고른 뒤 `Enter`로 출격한다.
 - [ ] 방향키 / WASD로 이동, `Z`를 누르면 기본탄과 부채꼴 보조탄 발사, `X`를 끝까지 충전한 뒤 떼면 차지 공격, `C`로 폭탄. `Esc`는 일시정지 또는 재개, 결과 화면에서는 `R` / `Enter`로 재시작한다. 일시정지·결과 화면에서 `Tab`을 누르면 파일럿을 다시 고를 수 있다.
 - [ ] Unity에서 편집하려면 이 폴더를 Unity 6000.3.27f1로 열고 **Tools > Shooter > Build Prototype Scene**을 클릭한 뒤 Play를 누른다. 씬은 `Assets/Scenes/Brasswind.unity`다.
