@@ -1,0 +1,90 @@
+name: Package iPhone IPA
+run-name: iPhone IPA · ${{ inputs.release_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Draft release containing this commit's Unity Xcode export
+        required: true
+        type: string
+      asset_id:
+        description: Numeric ID of the Xcode archive
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the Xcode archive
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    env:
+      RELEASE_ID: ${{ inputs.release_id }}
+      ASSET_ID: ${{ inputs.asset_id }}
+      ARCHIVE_HASH: ${{ inputs.sha256 }}
+    steps:
+      - name: Retrieve the verified Unity export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ && "$ASSET_ID" =~ ^[0-9]+$ && "$ARCHIVE_HASH" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" | jq -e --arg ref "$GITHUB_SHA" --argjson id "$ASSET_ID" \
+            '.draft and .target_commitish == $ref and any(.assets[]; .id == $id and .name == "unity-iphone-xcode.tar.gz")' > /dev/null
+          archive="$RUNNER_TEMP/iphone-xcode.tar.gz"
+          gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" > "$archive"
+          printf '%s  %s\n' "$ARCHIVE_HASH" "$archive" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/BrasswindXcode"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/BrasswindXcode"
+          test -f "$RUNNER_TEMP/BrasswindXcode/Unity-iPhone.xcodeproj/project.pbxproj"
+
+      - name: Archive the iPhone device build with Xcode
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! xcodebuild -project "$RUNNER_TEMP/BrasswindXcode/Unity-iPhone.xcodeproj" \
+            -scheme Unity-iPhone -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Brasswind.xcarchive" -derivedDataPath "$RUNNER_TEMP/BrasswindDerived" -jobs 3 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO archive > "$RUNNER_TEMP/BrasswindXcode.log" 2>&1; then
+            grep -Ein 'error:|not found|permission denied|failed|exception' "$RUNNER_TEMP/BrasswindXcode.log" | tail -100 || true
+            tail -45 "$RUNNER_TEMP/BrasswindXcode.log"
+            exit 1
+          fi
+
+      - name: Validate the app and package the unsigned IPA
+        run: |
+          set -euo pipefail
+          apps=("$RUNNER_TEMP/Brasswind.xcarchive"/Products/Applications/*.app)
+          [[ ${#apps[@]} -eq 1 && -d "${apps[0]}" ]]
+          app="${apps[0]}"
+          plist="$app/Info.plist"
+          [[ "$(plutil -extract CFBundleIdentifier raw "$plist")" == com.yjmjeminq.brasswindshooter ]]
+          [[ "$(plutil -extract DTPlatformName raw "$plist")" == iphoneos ]]
+          executable="$(plutil -extract CFBundleExecutable raw "$plist")"
+          xcrun lipo "$app/$executable" -verify_arch arm64
+          xcrun lipo "$app/Frameworks/UnityFramework.framework/UnityFramework" -verify_arch arm64
+          test -s "$app/Data/globalgamemanagers" || test -s "$app/Frameworks/UnityFramework.framework/Data/globalgamemanagers"
+          mkdir -p "$RUNNER_TEMP/BrasswindPackage/Payload"
+          ditto "$app" "$RUNNER_TEMP/BrasswindPackage/Payload/$(basename "$app")"
+          cd "$RUNNER_TEMP/BrasswindPackage"
+          /usr/bin/zip -qry "$RUNNER_TEMP/Brasswind-iPhone-unsigned.ipa" Payload
+          /usr/bin/unzip -tq "$RUNNER_TEMP/Brasswind-iPhone-unsigned.ipa"
+          shasum -a 256 "$RUNNER_TEMP/Brasswind-iPhone-unsigned.ipa"
+
+      - name: Return the IPA to the same draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" | jq -e --arg ref "$GITHUB_SHA" '.draft and .target_commitish == $ref' > /dev/null
+          curl --fail --silent --show-error -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+            --data-binary "@$RUNNER_TEMP/Brasswind-iPhone-unsigned.ipa" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=Brasswind-iPhone-unsigned.ipa" \
+            | jq -e '.state == "uploaded" and .size > 0'

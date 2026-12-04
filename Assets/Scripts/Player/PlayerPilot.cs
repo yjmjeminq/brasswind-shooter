@@ -70,6 +70,13 @@ namespace Brasswind
             RefreshWeaponField();
         }
 
+        public void CancelCharge()
+        {
+            charging = false;
+            chargeTime = 0f;
+            RefreshWeaponField();
+        }
+
         public bool TryHit(BattleWorld world)
         {
             if (!Alive || Invulnerable) return false;

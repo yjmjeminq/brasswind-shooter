@@ -26,6 +26,7 @@ namespace Brasswind
         public float BombFlash => world.BombFlash;
         public Color BombTint => world.BombTint;
         public int Score => world.Score;
+        public TouchFlightControls TouchControls { get; } = new();
 
         private void Start()
         {
@@ -42,6 +43,7 @@ namespace Brasswind
 
         public void OpenSelection()
         {
+            TouchControls.Reset();
             world.ClearBattle();
             Paused = false;
             ChangeMusic(null);
@@ -55,6 +57,7 @@ namespace Brasswind
         {
             if (PilotCount == 0 || stages.Length == 0) return;
 
+            TouchControls.Reset();
             Paused = false;
             world.ResetScore();
             pilot.gameObject.SetActive(true);
@@ -70,6 +73,7 @@ namespace Brasswind
             if (State != RunState.Playing) return;
 
             Paused = !Paused;
+            TouchControls.Reset();
             world.SetCuesPaused(Paused);
             if (musicSource == null) return;
             if (Paused) musicSource.Pause();
@@ -87,6 +91,13 @@ namespace Brasswind
 
         private void Update()
         {
+            if (ScreenFrame.Phone)
+            {
+                TouchControls.Read(State == RunState.Playing && !Paused);
+                AdvanceTouch(Time.deltaTime);
+                return;
+            }
+
             if (State == RunState.Selection)
             {
                 if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Select(SelectedIndex + 1);
@@ -105,6 +116,30 @@ namespace Brasswind
             }
 
             Advance(FlightInput.ReadKeyboard(), Time.deltaTime);
+        }
+
+        public void AdvanceTouch(float delta)
+        {
+            var flying = State == RunState.Playing && !Paused;
+            if (flying && TouchControls.PausePressed)
+            {
+                pilot.CancelCharge();
+                TogglePause();
+                return;
+            }
+            if (TouchControls.ChargeCanceled) pilot.CancelCharge();
+            Advance(flying ? TouchControls.Flight : default, delta);
+        }
+
+        private void OnApplicationPause(bool backgrounded)
+        {
+            if (!backgrounded || !ScreenFrame.Phone) return;
+            TouchControls.Reset();
+            if (State == RunState.Playing && !Paused)
+            {
+                pilot.CancelCharge();
+                TogglePause();
+            }
         }
 
         public void Advance(FlightInput input, float delta)

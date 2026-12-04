@@ -30,6 +30,14 @@
 | 전투 화면 개편 | 새 전장 세 곳, 기계 적·보스, 발사 예고와 한국어 계기판 | 컴파일·씬 생성, EditMode 39개, PlayMode 11개, Windows 플레이어 11개 통과 | [실제 화면 및 검증 기록](#12월-3일-전투-화면-개편) |
 | 보스 크기 조정 | 세 보스의 크기·진입 위치·피격 범위·발사구 조정 | 컴파일·씬 생성, EditMode 43개, PlayMode 12개, Windows 플레이어 12개 통과 | [크기 실측과 검증](#12월-3일-보스-크기-조정) |
 | GitHub 공개 | 소스와 Windows ZIP을 공개하고 로그인 없이 받을 수 있게 함 | batchmode 컴파일·EditMode 43개 재통과, 게임 커밋 `113bbbe` 원격 대조, ZIP 안의 141개 파일 확인. 공개 전환 후 비로그인 Git 접근과 Windows ZIP 전체 다운로드·SHA-256 일치 확인 | [공개 저장소](https://github.com/yjmjeminq/brasswind-shooter) · [Windows 릴리스](https://github.com/yjmjeminq/brasswind-shooter/releases/tag/windows-113bbbe) |
+| iPhone | 가로 화면, 안전 영역, 멀티터치, iOS 기기용 Xcode 내보내기 | Unity 컴파일, EditMode 47개·PlayMode 13개 통과, 기기용 Xcode 프로젝트 생성 | [iPhone 빌드 기록](#12월-4일-iphone-빌드) |
+
+## 12월 4일 iPhone 빌드
+
+- **한 일** — iPhone에서는 자동 사격한다. 왼쪽을 누른 자리에서 드래그해 이동하고 오른쪽 차지를 길게 눌렀다 떼거나 폭탄을 탭한다. 오른쪽 위 일시정지 버튼으로 전투를 멈춘다. 비행사 선택·출격·재시작·재개도 터치할 수 있다. 가로 양방향을 지원하며 카메라와 터치 조작은 같은 안전 영역을 사용한다.
+- **Unity 검증** — Unity 6000.3.27f1에서 컴파일했다. 좌표 변환, 손가락별 이동·차지·폭탄, 취소와 메뉴 탭을 포함한 EditMode 47개를 통과했다. 두 비행사의 터치 입력을 게임 세션에 넣어 무기와 일시정지를 확인하는 검사를 포함해 PlayMode 13개를 통과했다. 별도 사본에서 ARM64 기기용 Xcode 프로젝트, 게임 씬, 한강 출격 원화에서 만든 앱 아이콘과 가로 방향 설정을 확인했다. [EditMode 결과](Logs/IPhone/EditMode.xml) · [PlayMode 결과](Logs/IPhone/PlayMode.xml)
+- **실패·보류** — Apple 서명 인증서와 프로비저닝 프로파일이 설정되지 않아 개인 서명용 IPA를 대상으로 한다. iPhone 실기기 설치와 터치 감각, 스피커 출력은 검증 안 됨.
+- **직접 빌드할 때** — Unity에서 **Tools > Shooter > Export iPhone Xcode Project**를 실행한다. 출력은 `Builds/iOS/Xcode`이며 번들 ID는 `com.yjmjeminq.brasswindshooter`다.
 
 ## 12월 3일 보스 크기 조정
 

@@ -32,7 +32,8 @@ namespace Brasswind
                 button = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 17 };
             }
 
-            var frame = ScreenFrame.Fit(Screen.width, Screen.height);
+            var frame = ScreenFrame.Current;
+            frame.y = Screen.height - frame.yMax;
             Fill(new Rect(0f, 0f, Screen.width, frame.y), Color.black);
             Fill(new Rect(0f, frame.yMax, Screen.width, Screen.height - frame.yMax), Color.black);
             Fill(new Rect(0f, frame.y, frame.x, frame.height), Color.black);
@@ -71,12 +72,17 @@ namespace Brasswind
             var accent = session.Paused || won ? Brass : Red;
             Label(new Rect(383, 231, 514, 65), heading, 42, accent, TextAnchor.MiddleCenter, true);
             Label(new Rect(383, 299, 514, 42), $"SCORE   {session.Score:0000000}", 24, Text, TextAnchor.MiddleCenter);
-            if (Action(new Rect(418, 364, 444, 49), session.Paused ? "RESUME   [ ESC ]" : "RESTART   [ ENTER / R ]", accent))
+            var phone = ScreenFrame.Phone;
+            var primary = session.Paused ? "RESUME" : "RESTART";
+            if (!phone) primary += session.Paused ? "   [ ESC ]" : "   [ ENTER / R ]";
+            var first = phone ? new Rect(404, 348, 230, 98) : new Rect(418, 364, 444, 49);
+            var second = phone ? new Rect(646, 348, 230, 98) : new Rect(418, 426, 444, 42);
+            if (Action(first, primary, accent))
             {
                 if (session.Paused) session.TogglePause();
                 else session.BeginRun();
             }
-            if (Action(new Rect(418, 426, 444, 42), "PILOT SELECT   [ TAB ]", Muted)) session.OpenSelection();
+            if (Action(second, phone ? "PILOT SELECT" : "PILOT SELECT   [ TAB ]", Muted)) session.OpenSelection();
         }
 
         private bool Action(Rect rect, string value, Color accent)
@@ -84,7 +90,17 @@ namespace Brasswind
             Card(rect, rect.Contains(Event.current.mousePosition) ? new Color(0.12f, 0.20f, 0.24f) : Ink, accent);
             button.normal.textColor = accent;
             button.hover.textColor = button.active.textColor = Text;
+            if (ScreenFrame.Phone)
+            {
+                Label(rect, value, 22, accent, TextAnchor.MiddleCenter, true);
+                return session.TouchControls.ConsumeTap(rect);
+            }
             return GUI.Button(rect, value, button);
+        }
+
+        private bool MenuButton(Rect rect)
+        {
+            return ScreenFrame.Phone ? session.TouchControls.ConsumeTap(rect) : GUI.Button(rect, GUIContent.none, GUIStyle.none);
         }
 
         private static void Card(Rect rect, Color background, Color border)

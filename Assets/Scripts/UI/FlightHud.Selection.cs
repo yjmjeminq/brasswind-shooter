@@ -99,7 +99,8 @@ namespace Brasswind
             Fill(new Rect(0, 604, 1280, 116), Deck);
             Fill(new Rect(0, 604, 1280, 1), Frame);
             Label(new Rect(50, 623, 171, 25), native ? "비행사 선택" : "SELECT PILOT", 19, Text, bold: true, font: font);
-            Label(new Rect(51, 649, 170, 23), "1 / 2     ←  →", 16, Muted, font: font);
+            var phone = ScreenFrame.Phone;
+            if (!phone) Label(new Rect(51, 649, 170, 23), "1 / 2     ←  →", 16, Muted, font: font);
 
             for (var index = 0; index < session.PilotCount; index++)
             {
@@ -114,16 +115,20 @@ namespace Brasswind
                 var name = native && !string.IsNullOrEmpty(data.nativeName) ? data.nativeName : data.displayName;
                 Label(new Rect(tab.x + 62, tab.y + 6, 99, 48), name, native ? 20 : 16,
                     active ? Text : Muted, bold: active, font: font);
-                if (GUI.Button(tab, GUIContent.none, GUIStyle.none)) session.Select(index);
+                if (MenuButton(phone ? new Rect(tab.x, 601, tab.width, 95) : tab)) session.Select(index);
             }
 
             var launch = new Rect(994, 620, 234, 62);
             Fill(launch, launch.Contains(Event.current.mousePosition) ? Text : Brass);
-            Label(launch, native ? "출격   [ Enter ]" : "LAUNCH   [ ENTER ]", 20, Deck, TextAnchor.MiddleCenter, true, font: font);
-            if (GUI.Button(launch, GUIContent.none, GUIStyle.none)) session.BeginRun();
-            Label(new Rect(50, 688, 1178, 27), native ? "이동  WASD / 방향키       사격  Z       차지  X 길게 누른 뒤 떼기       폭탄  C"
-                : "WASD / Arrows   Move        Z   Fire        Hold / release X   Charge        C   Bomb",
-                14, Muted, font: font);
+            var launchText = native ? "출격" : "LAUNCH";
+            if (!phone) launchText += native ? "   [ Enter ]" : "   [ ENTER ]";
+            Label(launch, launchText, 20, Deck, TextAnchor.MiddleCenter, true, font: font);
+            if (MenuButton(phone ? new Rect(launch.x, 601, launch.width, 95) : launch)) session.BeginRun();
+            var controls = native ? "이동  WASD / 방향키       사격  Z       차지  X 길게 누른 뒤 떼기       폭탄  C"
+                : "WASD / Arrows   Move        Z   Fire        Hold / release X   Charge        C   Bomb";
+            if (phone) controls = native ? "왼쪽 드래그 이동     자동 사격     차지는 길게 누른 뒤 떼기"
+                : "Drag on the left to move     Auto fire     Hold and release CHARGE";
+            Label(new Rect(50, 688, 1178, 27), controls, phone ? 17 : 14, Muted, font: font);
         }
     }
 }

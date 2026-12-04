@@ -37,7 +37,8 @@ namespace Brasswind
             Meter(new Rect(749, 22, 155, 10), pilot.ChargeFraction, accent);
             for (var i = 1; i < 5; i++) Fill(new Rect(749 + 31 * i, 22, 1, 10), ConsoleInk);
             Label(new Rect(949, 7, 69, 39), native ? "점수" : "SCORE", 14, Muted, font: font);
-            Label(new Rect(1020, 3, 232, 47), $"{session.Score:0000000}", 29, Text, TextAnchor.MiddleRight, true);
+            var phone = ScreenFrame.Phone;
+            Label(new Rect(1020, 3, phone ? 152 : 232, 47), $"{session.Score:0000000}", 29, Text, TextAnchor.MiddleRight, true);
 
             if (session.State == RunState.Playing && stage.Phase == StagePhase.Boss && stage.Boss != null)
             {
@@ -63,9 +64,10 @@ namespace Brasswind
             var edge = 1258f;
             if (Debug.isDebugBuild && !Application.isEditor)
                 edge = ScreenFrame.Width - 142f * ScreenFrame.Width / Mathf.Max(1f, ScreenFrame.Fit(Screen.width, Screen.height).width);
-            Label(new Rect(480, 690, edge - 480, 29),
-                native ? "Z 사격      X 차지      C 폭탄      Esc 일시정지" : "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE",
-                14, Muted, TextAnchor.MiddleRight, font: font);
+            if (phone) DrawTouchControls(accent, native, font);
+            else Label(new Rect(480, 690, edge - 480, 29),
+                    native ? "Z 사격      X 차지      C 폭탄      Esc 일시정지" : "Z  FIRE     X  CHARGE     C  BOMB     ESC  PAUSE",
+                    14, Muted, TextAnchor.MiddleRight, font: font);
 
             if (stage.Phase == StagePhase.Intro || stage.Phase == StagePhase.Transfer)
             {
@@ -78,6 +80,32 @@ namespace Brasswind
                     bold: true, font: font);
                 Label(new Rect(52, 513, 305, 50), stageName, 29, Text, bold: true, font: font);
             }
+        }
+
+        private void DrawTouchControls(Color accent, bool native, Font font)
+        {
+            var controls = session.TouchControls;
+            var ink = new Color(.035f, .07f, .09f, .72f);
+            var pause = TouchFlightControls.PauseButton;
+            Card(new Rect(pause.x + 12, 5, pause.width - 24, 43), ink, Frame);
+            Fill(new Rect(pause.center.x - 10, 13, 6, 26), Text);
+            Fill(new Rect(pause.center.x + 4, 13, 6, 26), Text);
+
+            var charge = TouchFlightControls.ChargeButton;
+            var bomb = TouchFlightControls.BombButton;
+            Card(charge, ink, controls.Charging ? accent : Frame);
+            Card(bomb, ink, session.Pilot.Bombs > 0 ? Brass : Frame);
+            Label(charge, native ? "차지" : "CHARGE", 24, accent, TextAnchor.MiddleCenter, true, font: font);
+            Label(bomb, native ? "폭탄" : "BOMB", 24, session.Pilot.Bombs > 0 ? Brass : Muted, TextAnchor.MiddleCenter, true, font: font);
+            Meter(new Rect(charge.x + 15, charge.yMax - 16, charge.width - 30, 5), session.Pilot.ChargeFraction, accent);
+
+            var origin = controls.Moving ? controls.StickOrigin : new Vector2(116, 603);
+            var stick = origin + controls.StickOffset;
+            Fill(new Rect(origin.x - 32, origin.y - 1, 64, 2), Muted);
+            Fill(new Rect(origin.x - 1, origin.y - 32, 2, 64), Muted);
+            Card(new Rect(stick.x - 10, stick.y - 10, 20, 20), ink, accent);
+            Label(new Rect(540, 690, 708, 29), native ? "좌측 드래그 이동     자동 사격" : "DRAG TO MOVE     AUTO FIRE",
+                17, Muted, TextAnchor.MiddleRight, font: font);
         }
 
         private void LoadoutCounter(float x, string title, int count, int capacity, Color accent, Font font)
