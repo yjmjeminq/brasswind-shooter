@@ -1,0 +1,59 @@
+{
+  "engine": "Unity 6000.3.27f1 Windows Mono",
+  "clock": "simulated seconds at 60 Hz",
+  "controller": "FlightPlayTests.ChooseMove; same movement and weapon policy in both builds",
+  "stageBossSeconds": {
+    "Yun Haerin": {
+      "before": [
+        3.77,
+        11.32,
+        10.68
+      ],
+      "after": [
+        12.13,
+        22.55,
+        22.78
+      ]
+    },
+    "Seo Mina": {
+      "before": [
+        4.13,
+        5.15,
+        5.98
+      ],
+      "after": [
+        9.15,
+        15.2,
+        18.33
+      ]
+    }
+  },
+  "afterLives": [
+    3,
+    2
+  ],
+  "afterScore": [
+    23780,
+    23150
+  ],
+  "nativeChecks": [
+    "both campaigns cleared",
+    "short / partial / full charge for both pilots",
+    "nonlethal impact",
+    "carrier drop",
+    "P increases power",
+    "B refills bomb",
+    "overflow score",
+    "hurt, camera feedback, invulnerability",
+    "restart"
+  ],
+  "keyboardPauseChangedPixels": {
+    "paused": 0,
+    "resumed": 73440
+  },
+  "editor": {
+    "exitCode": 198,
+    "reason": "No valid Unity Editor license found"
+  },
+  "windowsZipSHA256": "e51a6a7c78992162c5ac822dc17167012921c6648e70fc27c21c544c525c5e94"
+}

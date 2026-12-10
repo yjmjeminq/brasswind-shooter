@@ -51,7 +51,10 @@ namespace Brasswind
                 Meter(new Rect(295, 65, 816, 10), (float)boss.Health / boss.MaxHealth, Red);
                 Fill(new Rect(566, 64, 2, 12), BossInk);
                 Fill(new Rect(838, 64, 2, 12), BossInk);
-                Label(new Rect(1118, 55, 135, 29), native ? $"단계  {boss.Phase} / 3" : $"PHASE  {boss.Phase} / 3",
+                var status = boss.Entering ? (native ? "보스 접근" : "INBOUND")
+                    : boss.Regrouping ? (native ? "재정비" : "REARMING")
+                    : native ? $"단계  {boss.Phase} / 3" : $"PHASE  {boss.Phase} / 3";
+                Label(new Rect(1118, 55, 135, 29), status,
                     14, Text, TextAnchor.MiddleRight, true, font: font);
             }
 
@@ -59,7 +62,22 @@ namespace Brasswind
             Fill(new Rect(0, 690, 1280, 1), InstrumentLine);
             Fill(new Rect(0, 691, 6, 29), accent);
             var callsign = native && !string.IsNullOrEmpty(data.nativeName) ? data.nativeName : data.displayName;
-            Label(new Rect(20, 690, 475, 29), $"{callsign}   /   {data.craftName}", 14, accent, bold: true, font: font);
+            var power = native ? "화력" : "PWR";
+            Label(new Rect(20, 690, 475, 29), $"{callsign}   /   {data.craftName}      {power}  {pilot.PowerLevel}", 14, accent, bold: true, font: font);
+            if (session.SupplyCue > 0f)
+            {
+                var message = session.StockWasFull ? "+750" : session.LastSupply == SupplyKind.Power
+                    ? $"{power}  {pilot.PowerLevel}   +250" : native ? "폭탄 +1   +250" : "BOMB +1   +250";
+                Fill(new Rect(30,95,189,36), ConsoleInk);
+                Label(new Rect(36,95,176,36),message,20,Brass,TextAnchor.MiddleCenter,true,font:font);
+            }
+            if (session.DamageCue > 0f)
+            {
+                var warning = new Color(1f,.16f,.08f,Mathf.Clamp01(session.DamageCue/.38f)*.84f);
+                Fill(new Rect(0,55,9,635), warning);
+                Fill(new Rect(1271,55,9,635), warning);
+                Fill(new Rect(0,682,1280,8), warning);
+            }
             if (session.State != RunState.Playing || session.Paused) return;
             var edge = 1258f;
             if (Debug.isDebugBuild && !Application.isEditor)
@@ -95,7 +113,8 @@ namespace Brasswind
             var bomb = TouchFlightControls.BombButton;
             Card(charge, ink, controls.Charging ? accent : Frame);
             Card(bomb, ink, session.Pilot.Bombs > 0 ? Brass : Frame);
-            Label(charge, native ? "차지" : "CHARGE", 24, accent, TextAnchor.MiddleCenter, true, font: font);
+            var chargeLabel = session.Pilot.ChargeFraction >= 1f ? (native ? "발사" : "RELEASE") : (native ? "차지" : "CHARGE");
+            Label(charge, chargeLabel, 24, accent, TextAnchor.MiddleCenter, true, font: font);
             Label(bomb, native ? "폭탄" : "BOMB", 24, session.Pilot.Bombs > 0 ? Brass : Muted, TextAnchor.MiddleCenter, true, font: font);
             Meter(new Rect(charge.x + 15, charge.yMax - 16, charge.width - 30, 5), session.Pilot.ChargeFraction, accent);
 

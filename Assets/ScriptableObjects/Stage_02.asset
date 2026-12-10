@@ -29,3 +29,5 @@ MonoBehaviour:
   enemyHealthScale: 1.23
   projectileSpeedScale: 1.14
   music: {fileID: 0}
+  bossEndurance: 3.25
+  bossTempo: 0.71

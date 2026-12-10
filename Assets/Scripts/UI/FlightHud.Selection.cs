@@ -124,9 +124,9 @@ namespace Brasswind
             if (!phone) launchText += native ? "   [ Enter ]" : "   [ ENTER ]";
             Label(launch, launchText, 20, Deck, TextAnchor.MiddleCenter, true, font: font);
             if (MenuButton(phone ? new Rect(launch.x, 601, launch.width, 95) : launch)) session.BeginRun();
-            var controls = native ? "이동  WASD / 방향키       사격  Z       차지  X 길게 누른 뒤 떼기       폭탄  C"
-                : "WASD / Arrows   Move        Z   Fire        Hold / release X   Charge        C   Bomb";
-            if (phone) controls = native ? "왼쪽 드래그 이동     자동 사격     차지는 길게 누른 뒤 떼기"
+            var controls = native ? "이동  WASD / 방향키       사격  Z       X 누른 시간에 따라 차지 발사       C 폭탄       P 화력 · B 폭탄 보급"
+                : "WASD / Arrows   Move        Z   Fire        Hold / release X   Charge        C   Bomb        P   Power up     B   Bomb refill";
+            if (phone) controls = native ? "왼쪽 드래그 이동     자동 사격     차지는 손을 떼면 발사     P 화력 · B 폭탄 보급"
                 : "Drag on the left to move     Auto fire     Hold and release CHARGE";
             Label(new Rect(50, 688, 1178, 27), controls, phone ? 17 : 14, Muted, font: font);
         }

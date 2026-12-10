@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -34,9 +35,11 @@ namespace Brasswind.Tests
             session.enabled = false;
             session.BeginRun();
             world.Burst(Vector2.zero, Color.white, .47f);
-            var burst = world.GetComponentInChildren<BurstEffect>();
+            var burst = world.GetComponentsInChildren<BurstEffect>().FirstOrDefault(effect =>
+                effect.GetComponentsInChildren<SpriteRenderer>().Any(sprite =>
+                    sprite.enabled && sprite.gameObject.name != "Impact"));
             var particles = burst.GetComponent<ParticleSystem>();
-            var explosion = burst.GetComponentInChildren<SpriteRenderer>();
+            var explosion = burst.GetComponentsInChildren<SpriteRenderer>().First(sprite => sprite.enabled && sprite.gameObject.name != "Impact");
             var samples = new ParticleSystem.Particle[64];
             var count = particles.GetParticles(samples);
             Assert.That(count, Is.EqualTo(42), "Bomb sparks on first frame");
@@ -326,18 +329,23 @@ namespace Brasswind.Tests
                 var usedBomb = false;
                 var releasedCharge = false;
                 var bossPhases = 0;
+                var encounterTime = new float[3];
                 var frames = 0;
                 var lastCapturedBoss = 0;
                 var bombCapture = false;
                 var lastCapturedStage = 1;
-                for (; frames < 7200 && session.State == RunState.Playing; frames++)
+                for (; frames < 14400 && session.State == RunState.Playing; frames++)
                 {
                     var director = session.Director;
                     var flying = director.CombatActive;
                     bool charge = flying && director.Number == 1 && director.Phase == StagePhase.Waves &&
                         frames >= 120 && frames <= 195;
                     if (flying && !charge && session.Pilot.ChargeFraction >= 0.99f) releasedCharge = true;
-                    if (director.Phase == StagePhase.Boss) bossPhases |= 1 << director.Boss.Phase;
+                    if (director.Phase == StagePhase.Boss)
+                    {
+                        encounterTime[director.Number - 1] += Step;
+                        bossPhases |= 1 << director.Boss.Phase;
+                    }
 
                     var move = Vector2.zero;
                     var bomb = false;
@@ -379,6 +387,7 @@ namespace Brasswind.Tests
 
                 Debug.Log($"Pilot {pilot + 1}: {session.State}, stage {session.Director.Number}, " +
                     $"phase {session.Director.Phase}, lives {session.Pilot.Lives}, score {session.Score}, simulation frames {frames}");
+                foreach (var seconds in encounterTime) Assert.That(seconds, Is.InRange(9f, 60f));
                 Assert.That(releasedCharge, Is.True, "Charge input never reached release");
                 Assert.That(usedBomb, Is.True, "Bomb path was not exercised");
                 Assert.That(session.State, Is.EqualTo(RunState.Clear));

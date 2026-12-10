@@ -25,6 +25,10 @@ namespace Brasswind
         public bool Paused { get; private set; }
         public float BombFlash => world.BombFlash;
         public Color BombTint => world.BombTint;
+        public float DamageCue => world.DamageCue;
+        public float SupplyCue => world.SupplyCue;
+        public SupplyKind LastSupply => world.LastSupply;
+        public bool StockWasFull => world.StockWasFull;
         public int Score => world.Score;
         public TouchFlightControls TouchControls { get; } = new();
 

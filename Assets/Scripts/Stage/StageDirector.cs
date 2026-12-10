@@ -53,7 +53,8 @@ namespace Brasswind
                     if (wave.Complete && world.EnemyCount == 0)
                     {
                         world.ClearBullets();
-                        Boss = world.SpawnBoss(Current.boss, Current.projectileSpeedScale);
+                        Boss = world.SpawnBoss(Current.boss, Current.projectileSpeedScale,
+                            Current.BossEndurance, Current.BossTempo);
                         Phase = StagePhase.Boss;
                     }
                     break;

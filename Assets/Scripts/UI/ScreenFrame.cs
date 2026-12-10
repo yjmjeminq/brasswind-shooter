@@ -8,6 +8,8 @@ namespace Brasswind
         public const float Width = 1280f;
         public const float Height = 720f;
         private Camera view;
+        private BattleWorld world;
+        private Vector3 restingPosition;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
@@ -51,10 +53,17 @@ namespace Brasswind
         private void Awake()
         {
             view = GetComponent<Camera>();
+            restingPosition = transform.localPosition;
             Apply();
         }
 
-        private void LateUpdate() => Apply();
+        private void Start() => world = FindFirstObjectByType<BattleWorld>();
+
+        private void LateUpdate()
+        {
+            Apply();
+            if (world != null) transform.localPosition = restingPosition + (Vector3)world.CameraOffset;
+        }
 
         private void Apply()
         {

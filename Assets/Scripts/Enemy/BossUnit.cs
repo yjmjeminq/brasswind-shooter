@@ -14,6 +14,11 @@ namespace Brasswind
         private float anchorX;
         private float visualScale;
         private int volley;
+        private float tempo;
+        private int activePhase;
+        private float recovery;
+        public bool Entering => Position.x > anchorX + .05f;
+        public bool Regrouping => recovery > 0f;
         private SpriteRenderer upperSignal;
         private SpriteRenderer lowerSignal;
 
@@ -21,7 +26,7 @@ namespace Brasswind
         public string DisplayName => spec.displayName;
         public string NativeName => spec.nativeName;
 
-        public void Activate(BossSpec config, float projectileScale, int id)
+        public void Activate(BossSpec config, float projectileScale, int id, float endurance = 1f, float pace = 1f)
         {
             spec = config;
             visualScale = Mathf.Max(.1f, spec.visualScale);
@@ -38,9 +43,12 @@ namespace Brasswind
             fireIn = 0.65f;
             flightAngle = 0f;
             volley = 0;
+            tempo = Mathf.Max(.35f, pace);
+            activePhase = 1;
+            recovery = 0;
             ShowSignal(upperSignal, false);
             ShowSignal(lowerSignal, false);
-            Begin(new Vector2(startX, 0f), spec.health, spec.score, spec.radius * visualScale,
+            Begin(new Vector2(startX, 0f), Mathf.RoundToInt(spec.health * endurance), spec.score, spec.radius * visualScale,
                 projectileScale, id, spec.sprite, spec.tint, spec.flightFrames, spec.framesPerSecond);
         }
 
@@ -49,20 +57,38 @@ namespace Brasswind
             var position = Position;
             position.x = Mathf.MoveTowards(position.x, anchorX, 4f * delta);
             // 패턴이 바뀌어도 현재 비행 각도에서 이어서 움직인다.
-            flightAngle = Mathf.Repeat(flightAngle + delta * (1.05f + Phase * 0.12f), 2f * Mathf.PI);
+            flightAngle = Mathf.Repeat(flightAngle + delta * tempo * (1.05f + Phase * 0.12f), 2f * Mathf.PI);
             position.y = Mathf.Sin(flightAngle) * spec.verticalTravel;
             transform.position = position;
             if (steam != null && spec.emitsSteam) steam.Advance(delta, .45f + Phase*.15f);
             if (position.x > anchorX + 0.05f) return;
 
-            fireIn -= delta * spec.patternSpeed;
-            UpdateSignals(fireIn / Mathf.Max(.1f, spec.patternSpeed));
+            if (activePhase != Phase)
+            {
+                activePhase = Phase;
+                volley = 0;
+                recovery = .85f;
+                fireIn = .58f;
+                ShowSignal(upperSignal, false);
+                ShowSignal(lowerSignal, false);
+                world.Stamp(position, Mark.Ring, Amber, 1.7f, .36f);
+            }
+            if (recovery > 0f)
+            {
+                var held = Mathf.Min(delta, recovery);
+                recovery -= held;
+                delta -= held;
+                if (delta <= 0f) return;
+            }
+            var cadence = spec.patternSpeed * tempo;
+            fireIn -= delta * cadence;
+            UpdateSignals(fireIn / Mathf.Max(.1f, cadence));
             if (fireIn > 0f) return;
 
             volley++;
             Vector2 muzzle = transform.TransformPoint(LocalMuzzle(0));
             var aim = Aim(muzzle, target);
-            var speed = spec.bulletSpeed * BulletSpeedScale;
+            var speed = spec.bulletSpeed * BulletSpeedScale * Mathf.Sqrt(tempo);
 
             // 체력이 줄수록 조준탄, 교차 부채꼴, 회전 탄막 순으로 전환한다.
             switch (Phase)
@@ -81,13 +107,14 @@ namespace Brasswind
                     var sweep = Mathf.Sin(volley * 0.74f) * 29f;
                     Fan(world, muzzle, Playfield.Angled(Vector2.left, sweep), speed, 3, 13f, Violet);
                     if (volley % 3 == 0) Fan(world, muzzle, aim, speed * 1.23f, 1, 8f, Vermilion);
+                    if (volley % 3 == 0) fireIn += .68f;
                     break;
             }
         }
 
         private void UpdateSignals(float remaining)
         {
-            const float warningTime = .30f;
+            const float warningTime = .50f;
             if (remaining <= 0 || remaining > warningTime || spec.volleySignal == null)
             {
                 ShowSignal(upperSignal, false);

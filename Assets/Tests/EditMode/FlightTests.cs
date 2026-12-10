@@ -150,18 +150,21 @@ namespace Brasswind.Tests
         }
 
         [Test]
-        public void OnlyFullChargeFiresOnReleaseAndBombSweepsHostileProjectiles()
+        public void ChargeStrengthFollowsHoldDurationAndBombOnlySweepsHostileProjectiles()
         {
             pilot.Advance(new FlightInput(Vector2.zero, charge: true), 0.3f, world);
             pilot.Advance(default, 0.1f, world);
-            Assert.That(world.BulletCount, Is.Zero);
+            Assert.That(world.BulletCount, Is.EqualTo(1));
+            pilot.Advance(new FlightInput(Vector2.zero, charge: true), 0.45f, world);
+            pilot.Advance(default, .01f, world);
+            Assert.That(world.BulletCount, Is.EqualTo(2));
 
             pilot.Advance(new FlightInput(Vector2.zero, charge: true), 0.8f, world);
             pilot.Advance(default, 0.1f, world);
             world.Fire(Vector2.zero, Vector2.left, 1f, false, 1);
             pilot.Advance(new FlightInput(Vector2.zero, bomb: true), 0.02f, world);
 
-            Assert.That(world.BulletCount, Is.EqualTo(1));
+            Assert.That(world.BulletCount, Is.EqualTo(3));
             Assert.That(pilot.Bombs, Is.EqualTo(2));
         }
 

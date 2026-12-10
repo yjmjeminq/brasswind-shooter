@@ -1,5 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+#if BRASSWIND_PACKED_SCENE
+// 이전 Windows 플레이어에 들어 있는 씬은 새 직렬화 슬롯을 포함하지 않는다.
+using CombatAssetField = System.NonSerializedAttribute;
+#else
+using CombatAssetField = UnityEngine.SerializeField;
+#endif
 
 namespace Brasswind
 {
@@ -11,6 +17,11 @@ namespace Brasswind
         [SerializeField] private BurstEffect effectPrefab;
         [SerializeField] private AudioSource fxAudio;
         [SerializeField] private AudioClip enemyBurstSound;
+        [CombatAssetField] private AudioClip strikeSound;
+        [CombatAssetField] private AudioClip heavyStrikeSound;
+        [CombatAssetField] private AudioClip hurtSound;
+        [CombatAssetField] private AudioClip chargeReadySound;
+        [CombatAssetField] private AudioClip supplySound;
         private readonly List<Bullet> bullets = new();
         private readonly List<EnemyUnit> enemies = new();
         private readonly List<BurstEffect> effects = new();
@@ -19,6 +30,21 @@ namespace Brasswind
         private ComponentPool<BossUnit> bossPool;
         private ComponentPool<BurstEffect> effectPool;
         private int nextTargetId;
+        private readonly List<SupplyDrop> supplies = new();
+        private readonly Stack<SupplyDrop> reserve = new();
+        private int formationSlot;
+        private float strikeCooldown;
+        private float shakeTime;
+        private float shakeSize;
+        private float shakeDuration;
+        [CombatAssetField] private Sprite powerBadge;
+        [CombatAssetField] private Sprite bombBadge;
+        public int SupplyCount => supplies.Count;
+        public float DamageCue { get; private set; }
+        public float SupplyCue { get; private set; }
+        public SupplyKind LastSupply { get; private set; }
+        public bool StockWasFull { get; private set; }
+        public Vector2 CameraOffset { get; private set; }
 
         public float BombFlash { get; private set; }
         public Color BombTint { get; private set; }
@@ -43,16 +69,19 @@ namespace Brasswind
             enemyPool ??= new ComponentPool<EnemyUnit>(enemyPrefab, transform);
             var enemy = enemyPool.Take();
             enemy.Activate(spec, position, healthScale, projectileScale, ++nextTargetId);
+            var slot = formationSlot++ % 8;
+            var cargo = slot == 4 ? SupplyKind.Bomb : slot == 1 || slot == 6 ? SupplyKind.Power : SupplyKind.None;
+            if (cargo != SupplyKind.None) enemy.SetCargo(cargo, Badge(cargo));
             enemy.gameObject.SetActive(true);
             enemies.Add(enemy);
             return enemy;
         }
 
-        public BossUnit SpawnBoss(BossSpec definition, float projectileScale)
+        public BossUnit SpawnBoss(BossSpec definition, float projectileScale, float endurance = 1f, float pace = 1f)
         {
             bossPool ??= new ComponentPool<BossUnit>(bossPrefab, transform);
             var boss = bossPool.Take();
-            boss.Activate(definition, projectileScale, ++nextTargetId);
+            boss.Activate(definition, projectileScale, ++nextTargetId, endurance, pace);
             boss.gameObject.SetActive(true);
             enemies.Add(boss);
             return boss;
@@ -73,6 +102,89 @@ namespace Brasswind
         public void PlayCue(AudioClip clip, float volume = 1f)
         {
             if (clip != null && fxAudio != null) fxAudio.PlayOneShot(clip, volume);
+        }
+
+        internal void Sound(CombatCue cue, float volume)
+        {
+            if (fxAudio == null) return;
+            var clip = cue switch
+            {
+                CombatCue.Strike => strikeSound,
+                CombatCue.Heavy => heavyStrikeSound,
+                CombatCue.Hurt => hurtSound,
+                CombatCue.Ready => chargeReadySound,
+                _ => supplySound
+            };
+            PlayCue(clip != null ? clip : CombatSounds.Get(cue), volume);
+        }
+
+        private Sprite Badge(SupplyKind kind) => kind == SupplyKind.Bomb
+            ? (bombBadge != null ? bombBadge : ArcadeArt.Get(Mark.Bomb))
+            : (powerBadge != null ? powerBadge : ArcadeArt.Get(Mark.Power));
+
+        private void DropSupply(EnemyUnit carrier)
+        {
+            SupplyDrop drop;
+            if (reserve.Count > 0) drop = reserve.Pop();
+            else
+            {
+                var token = new GameObject("Supply medal", typeof(SpriteRenderer), typeof(SupplyDrop));
+                token.transform.SetParent(transform, false);
+                drop = token.GetComponent<SupplyDrop>();
+            }
+            drop.Open(carrier.Cargo, Badge(carrier.Cargo), carrier.Position);
+            supplies.Add(drop);
+        }
+
+        private void ReturnSupply(int index)
+        {
+            var drop = supplies[index];
+            supplies.RemoveAt(index);
+            drop.gameObject.SetActive(false);
+            reserve.Push(drop);
+        }
+
+        private void AdvanceSupplies(float delta, PlayerPilot pilot)
+        {
+            for (int i = supplies.Count-1; i >= 0; i--)
+            {
+                var supply = supplies[i];
+                if (!supply.Advance(delta, pilot, out var collected)) continue;
+                if (collected)
+                {
+                    LastSupply = supply.Kind;
+                    StockWasFull = !pilot.Collect(LastSupply);
+                    Score += StockWasFull ? 750 : 250;
+                    SupplyCue = 1.15f;
+                    Stamp(pilot.Position, Mark.Ring, new Color(.6f,1f,.75f), .85f,.25f);
+                    Sound(CombatCue.Supply,.65f);
+                }
+                ReturnSupply(i);
+            }
+        }
+
+        internal void Stamp(Vector2 point, Mark mark, Color color, float size, float duration)
+        {
+            if (effectPrefab == null) return;
+            effectPool ??= new ComponentPool<BurstEffect>(effectPrefab, transform);
+            var effect = effectPool.Take();
+            effect.Stamp(point,mark,color,size,duration);
+            effects.Add(effect);
+        }
+
+        private void Kick(float size, float duration)
+        {
+            if (shakeTime > 0 && shakeSize * shakeTime/shakeDuration > size) return;
+            shakeSize = size;
+            shakeTime = shakeDuration = duration;
+        }
+
+        public void PilotImpact(Vector2 position)
+        {
+            DamageCue = .38f;
+            Kick(.19f,.27f);
+            Stamp(position, Mark.Ring, new Color(1f,.22f,.09f),1.65f,.28f);
+            Sound(CombatCue.Hurt,.9f);
         }
 
         public void SetCuesPaused(bool paused)
@@ -119,6 +231,14 @@ namespace Brasswind
 
         public void ClearBattle(bool letEffectsFinish = false)
         {
+            formationSlot = 0;
+            SupplyCue = strikeCooldown = 0f;
+            for (var i = supplies.Count-1; i >= 0; i--) ReturnSupply(i);
+            if (!letEffectsFinish)
+            {
+                DamageCue = shakeTime = 0f;
+                CameraOffset = Vector2.zero;
+            }
             BombFlash = 0f;
             ClearBullets();
             foreach (var enemy in enemies)
@@ -163,7 +283,15 @@ namespace Brasswind
                 {
                     enemiesDestroyed = true;
                     Score += enemy.ScoreValue;
-                    Burst(enemy.Position, new Color(1f, 0.72f, 0.42f), 0.22f);
+                    var isBoss = enemy is BossUnit;
+                    Burst(enemy.Position, new Color(1f,.72f,.42f), isBoss ? .74f : .31f);
+                    if (isBoss)
+                    {
+                        Kick(.14f,.34f);
+                        Stamp(enemy.Position, Mark.Ring, new Color(1f,.70f,.32f),3.2f,.46f);
+                        Sound(CombatCue.Heavy,.85f);
+                    }
+                    if (enemy.Cargo != SupplyKind.None) DropSupply(enemy);
                 }
                 enemies.RemoveAt(index);
                 if (enemy is BossUnit boss) bossPool.Return(boss);
@@ -172,11 +300,22 @@ namespace Brasswind
 
             // 같은 순간의 처치는 폭발음을 한 번 재생하고, 점수와 불꽃은 각 적에 적용한다.
             if (enemiesDestroyed) PlayCue(enemyBurstSound, 0.55f);
+            AdvanceSupplies(delta,pilot);
             AdvanceCosmetics(delta);
         }
 
         public void AdvanceCosmetics(float delta)
         {
+            DamageCue = Mathf.Max(0,DamageCue-delta);
+            SupplyCue = Mathf.Max(0,SupplyCue-delta);
+            strikeCooldown = Mathf.Max(0,strikeCooldown-delta);
+            shakeTime = Mathf.Max(0,shakeTime-delta);
+            if (shakeTime > 0)
+            {
+                var age = shakeDuration-shakeTime;
+                CameraOffset = new Vector2(Mathf.Cos(78f*age),Mathf.Sin(59f*age)) * (shakeSize*shakeTime/shakeDuration);
+            }
+            else CameraOffset = Vector2.zero;
             BombFlash = Mathf.Max(BombFlash - delta * 2.8f, 0f);
             for (var index = effects.Count - 1; index >= 0; index--)
             {
@@ -199,7 +338,7 @@ namespace Brasswind
 
                 if (bullet.Pierces)
                 {
-                    if (bullet.RegisterHit(enemy.TargetId)) enemy.TakeDamage(bullet.Damage);
+                    if (bullet.RegisterHit(enemy.TargetId)) Strike(enemy,bullet,entry);
                 }
                 else if (entry < firstTime)
                 {
@@ -210,8 +349,22 @@ namespace Brasswind
 
             if (first == null) return false;
 
-            first.TakeDamage(bullet.Damage);
+            Strike(first,bullet,firstTime);
             return true;
+        }
+
+        private void Strike(EnemyUnit enemy, Bullet bullet, float entry)
+        {
+            enemy.TakeDamage(bullet.Damage);
+            var contact = Vector2.Lerp(bullet.PreviousPosition,bullet.Position,entry);
+            var heavy = bullet.Charged;
+            Stamp(contact,Mark.Spark,Color.Lerp(bullet.Tint,Color.white,.65f),heavy ? 1.55f : .65f,heavy ? .18f : .105f);
+            if (heavy) Kick(.068f,.13f);
+            if (strikeCooldown > 0f && !heavy) return;
+            // 같은 산탄 묶음이 한 프레임에 다 맞아도 금속 충격음이 겹쳐 깨지지 않는다.
+            if (!heavy || strikeCooldown < .075f)
+                Sound(heavy ? CombatCue.Heavy : CombatCue.Strike,heavy ? .61f : .28f);
+            strikeCooldown = heavy ? .095f : .055f;
         }
 
         private bool HitPilot(Bullet bullet, PlayerPilot pilot)

@@ -10,11 +10,41 @@ namespace Brasswind
         private const float Duration = 0.48f;
         private float remaining;
         private bool animateExplosion;
+        private SpriteRenderer glyph;
+        private float glyphDuration;
+        private float glyphSize;
+        private Color glyphTint;
+        private bool expands;
+
+        internal void Stamp(Vector2 position, Mark mark, Color tint, float size, float seconds)
+        {
+            transform.position = position;
+            gameObject.SetActive(true);
+            animateExplosion = false;
+            if (explosion != null) explosion.enabled = false;
+            if (particles != null) particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (glyph == null)
+            {
+                var child = new GameObject("Impact");
+                child.transform.SetParent(transform, false);
+                glyph = child.AddComponent<SpriteRenderer>();
+                glyph.sortingOrder = 18;
+            }
+            glyph.enabled = true;
+            glyph.sprite = ArcadeArt.Get(mark);
+            glyphTint = tint;
+            glyph.color = tint;
+            glyphSize = size;
+            glyph.transform.localScale = Vector3.one * size;
+            expands = mark == Mark.Ring;
+            remaining = glyphDuration = seconds;
+        }
 
         public void Begin(Vector2 position, Color tint, float size)
         {
             transform.position = position;
             remaining = Duration;
+            if (glyph != null) glyph.enabled = false;
             gameObject.SetActive(true);
             animateExplosion = explosion != null && explosionFrames != null && explosionFrames.Length > 0 && size >= 0.21f;
             if (explosion != null)
@@ -38,8 +68,17 @@ namespace Brasswind
 
         public bool Advance(float delta)
         {
-            if (particles != null) particles.Simulate(delta, true, false, false);
             remaining -= delta;
+            if (glyph != null && glyph.enabled)
+            {
+                var left = Mathf.Clamp01(remaining/glyphDuration);
+                glyph.transform.localScale = Vector3.one * glyphSize * (expands ? 2.1f-1.1f*left : .45f+.55f*left);
+                var color = glyphTint;
+                color.a *= left;
+                glyph.color = color;
+                return remaining <= 0f;
+            }
+            if (particles != null) particles.Simulate(delta, true, false, false);
             if (animateExplosion)
             {
                 var frame = Mathf.FloorToInt((Duration - remaining) * 20f);

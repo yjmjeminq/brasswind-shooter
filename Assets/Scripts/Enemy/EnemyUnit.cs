@@ -12,6 +12,27 @@ namespace Brasswind
         private Sprite stillSprite;
         private Sprite[] flightFrames;
         private float frameRate;
+        private float flashTime;
+        private Color baseTint;
+        private SpriteRenderer badge;
+        public SupplyKind Cargo { get; private set; }
+
+        public void SetCargo(SupplyKind cargo, Sprite sprite)
+        {
+            Cargo = cargo;
+            if (cargo != SupplyKind.None && badge == null)
+            {
+                var child = new GameObject("Supply marker");
+                child.transform.SetParent(transform, false);
+                badge = child.AddComponent<SpriteRenderer>();
+                badge.sortingOrder = 16;
+            }
+            if (badge == null) return;
+            badge.enabled = cargo != SupplyKind.None;
+            badge.sprite = sprite;
+            badge.transform.localPosition = Vector3.up * (Radius+.26f);
+            badge.transform.localScale = Vector3.one*.46f;
+        }
 
         public Vector2 Position => transform.position;
         public Vector2 PreviousPosition { get; private set; }
@@ -46,6 +67,9 @@ namespace Brasswind
             BulletSpeedScale = projectileScale;
             TargetId = id;
             Age = 0f;
+            flashTime = 0f;
+            baseTint = tint;
+            SetCargo(SupplyKind.None, null);
             stillSprite = sprite;
             flightFrames = frames;
             frameRate = Mathf.Max(1f, framesPerSecond);
@@ -60,6 +84,11 @@ namespace Brasswind
         {
             PreviousPosition = Position;
             Age += delta;
+            if (flashTime > 0f)
+            {
+                flashTime = Mathf.Max(0f,flashTime-delta);
+                if (art != null && flashTime == 0f) art.color = baseTint;
+            }
             if (art != null && flightFrames != null && flightFrames.Length > 0)
             {
                 var frame = Mathf.FloorToInt(Age * frameRate) % flightFrames.Length;
@@ -70,7 +99,10 @@ namespace Brasswind
 
         public void TakeDamage(int damage)
         {
+            if (damage <= 0) return;
             Health = Mathf.Max(0, Health - damage);
+            flashTime = .075f;
+            if (art != null) art.color = new Color(1f,.50f,.29f);
         }
 
         public virtual bool IntersectsSweep(Vector2 from, Vector2 to, float movingRadius, out float entry)

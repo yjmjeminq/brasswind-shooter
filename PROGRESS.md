@@ -1,5 +1,29 @@
 # 아침에 할 일
 
+- [ ] **이번 전투 수정판은 Windows x64용이다.** 이 PC에서는 `Builds/Brasswind-Arcade-PC/Brasswind.exe`를 실행한다. 다른 PC에서는 [Windows 전투 수정판 ZIP](https://github.com/yjmjeminq/brasswind-shooter/releases/download/windows-arcade-20261210/Brasswind-Arcade-Windows-x64.zip)의 압축을 모두 풀고 같은 이름의 실행 파일을 연다.
+- [ ] 1 또는 2로 비행사를 고르고 Enter로 출격한다. WASD/방향키로 이동, Z로 연사, X를 눌렀다 떼어 차지샷, C로 폭탄을 쓴다. X를 짧게 누르면 단발, 충전 45%부터 약차지, 완충음을 듣고 떼면 해린은 관통탄, 미나는 다섯 갈래 확산탄을 쏜다.
+- [ ] P 또는 B 표식이 달린 적을 격추한 뒤 보급품 가까이 날아간다. P는 화력 3단계까지, B는 출격 때의 폭탄 수까지 보충한다. 최대치에서 획득하면 750점이다. 피격되면 화력 한 단계가 내려간다.
+- [ ] **알려진 검증 한계** — 이 회차의 Editor batchmode는 라이선스 확인에서 종료 코드 198로 중단됐다. 전체 EditMode·PlayMode 스위트와 스피커 청취는 검증 안 됨. 아래 IPA와 Safari판에는 이번 전투 변경이 포함되지 않았다.
+
+### 전투 수정판 검증
+
+| 항목 | 결과 |
+|---|---|
+| 명중·피격 | 명중점 불꽃과 선체 점멸, 차지 명중의 카메라 충격, 아군 피격의 가장자리 경고·충격음·무적 구현. Windows 장면에서 비치명 명중, 목숨·화력 감소, 카메라 변위, 연속 피격 방지 검사 통과 |
+| 차지샷 | 두 비행사의 단발·약차지·완충 발사 수, 피해량, 관통 속성 검사 통과 |
+| 보급품 | 운반기 격추, 표식별 드롭, 접근 회수, 화력 증가, 폭탄 보충, 초과 점수와 재시작 검사 통과 |
+| 보스전 | 두 비행사 모두 Windows 확인용 플레이어에서 3스테이지 클리어. 아래는 같은 자동 조작 정책과 1/60초 간격에서 잰 시뮬레이션 시간 |
+| 플레이어 실행 | 배포용 Windows 게임에서 키 입력으로 출격·폭탄·일시정지·재개 확인. 일시정지 1.1초 동안 관측 영역 변화 0픽셀, 재개 후 73,440픽셀 변화 |
+
+| 비행사 | 한강 전후(초) | 부산 전후(초) | 주조소 전후(초) |
+|---|---:|---:|---:|
+| 윤해린 | 3.77 → 12.13 | 11.32 → 22.55 | 10.68 → 22.78 |
+| 서미나 | 4.13 → 9.15 | 5.15 → 15.20 | 5.98 → 18.33 |
+
+**검증 방법.** 전투 기능과 테스트를 묶어서 수정한 뒤 Unity 6000.3.27f1의 C# 컴파일러로 게임 어셈블리를 만들었다. 첫 Windows 실행에서 기존 씬의 직렬화 형식과 새 인스펙터 슬롯이 충돌했다. 기존 패키지를 쓸 때만 추가 슬롯을 메모리 기본값으로 읽도록 고치고 다시 실행했다. 새 빌드는 같은 프로젝트의 기존 Windows 플레이어·씬·아트를 사용한다. 일반 Unity 프로젝트에서 다시 빌드할 때는 새 인스펙터 슬롯을 직렬화한다. 자동 캠페인은 Windows 테스트 플레이어의 실제 씬과 전투 입력 경로를 사용했다. 보급·피격 단독 검사는 적과 탄을 지정 위치에 생성했다. 캠페인 종료 시 해린은 잔기 3, 미나는 잔기 2였다. [전투 캡처](qa/previews/Arcade-Combat-Windows.jpg) · [측정값 및 ZIP 해시](qa/Arcade-Combat-Windows.json)
+
+### 기존 배포판과 에디터 실행
+
 - [ ] 아이폰에 설치하려면 PC에서 [Brasswind IPA 파일](https://github.com/yjmjeminq/brasswind-shooter/releases/download/ios-1.0-b1/Brasswind-iPhone-unsigned.ipa)을 받는다. iLoader에서 본인 Apple 계정으로 로그인하고 USB로 연결한 아이폰을 선택한다. **IPA 가져오기**로 `Brasswind-iPhone-unsigned.ipa`를 고르면 iLoader가 서명하고 설치한다. [iLoader 공식 안내](https://github.com/nab138/iloader#how-to-use)
 
 [부산 보스 크기 전후 비교](qa/previews/BossScale-Busan-compare.jpg) · [한강 파수기관](qa/previews/BossScale-HanRiver.png) · [부산 청동 이무기](qa/previews/BossScale-Busan.png) · [일식 천문기](qa/previews/BossScale-Foundry.png)
